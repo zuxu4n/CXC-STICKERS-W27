@@ -1,11 +1,10 @@
 """07 · OVERFIT: the band logo, bare foil on black.
 
-A model that has learned its training set by heart, drawn the way extreme metal draws a name.
-The letters stand on a comb of stems that is the same from both ends (E and F back to back about
-the R, the V against the I, the O against the T), and every stem runs on into a thorn. How long
-each thorn is comes from the textbook picture of overfitting: a polynomial put through fifteen
-samples of a bell curve is flawless at the samples and swings between them, wider toward the
-ends. Black ink on holographic vinyl; the logo is where there is no ink.
+A model that knows its training set by heart, drawn the way extreme metal draws a name. The stems
+stand at the same distances either side of the R, so the crown and the roots can mirror exactly
+although the letters do not. How long each thorn is comes from the textbook picture of overfitting:
+a polynomial put through fifteen samples of a bell curve is flawless at every sample and swings
+between them, wider and wider toward the ends. Black ink on holographic vinyl: the logo is the foil.
 """
 import math
 
@@ -22,9 +21,9 @@ from lib import fit_path, text_shape
 W, H = 840.0, 520.0                 # 84 × 52 mm artboard; the cut is found from the logo
 BLEED = 20
 BLACK = '#0A0A0C'
-# the foil as a screen shows it: one slow spectrum across the logo, silver where it turns over
-HOLO = (('0', '#F4F8FF'), ('.08', '#9BE9FF'), ('.2', '#8FB4FF'), ('.32', '#B9A2FF'), ('.44', '#F3A6F0'), ('.54', '#FFB3B8'),
-        ('.64', '#FFDDAA'), ('.74', '#F4FFC2'), ('.84', '#A8FFD0'), ('.93', '#9BE9FF'), ('1', '#F4F8FF'))
+# the foil as a screen shows it: silver first, with the spectrum only as a sheen passing over it
+HOLO = (('0', '#F5F7FA'), ('.09', '#BCC6D4'), ('.18', '#C4E6FB'), ('.27', '#F7F8FB'), ('.36', '#CFC6F4'), ('.46', '#F3CFE2'),
+        ('.55', '#F8F7F3'), ('.64', '#F3E6C4'), ('.73', '#CDEFE0'), ('.82', '#F5F7FA'), ('.91', '#B4BFCE'), ('1', '#F5F7FA'))
 
 STEM, BAR = 23.0, 14.5              # the two weights of the letters, where they are heaviest
 WAIST = 0.9                         # a stem at mid height, as a share of its width at the ends
@@ -36,7 +35,7 @@ DA, DB = 19.0, 17.0                 # the diamond at the end of a stem: half its
 DEGREE = 14                         # of the polynomial that sets the thorns
 SHORT, GROW = 34.0, 41.0            # the shortest thorn, and what ten times the error adds to it
 LIGHT = (0.5, 0.866)                # the way the light travels: from the upper left
-MARGIN, HOLLOW = 33.0, 800.0        # black around the logo, and the radius of the hollows in the cut
+MARGIN, HOLLOW = 33.0, 1600.0       # black around the logo, and the radius of the hollows in the cut
 
 
 # ── the lettering ─────────────────────────────────────────────────────────────────────────
@@ -98,7 +97,7 @@ def _blade(p, ang, ln, w, bend=0.0, body=0.45, sink=0.0, steps=26):
         left.append((px + ty * hw, py - tx * hw))
         right.append((px - ty * hw, py + tx * hw))
     if sink:                                                  # the root goes on back into the ink
-        px, py, tx, ty = mid[0]
+        tx, ty = mid[0][2:]
         left.insert(0, (left[0][0] - tx * sink, left[0][1] - ty * sink))
         right.insert(0, (right[0][0] - tx * sink, right[0][1] - ty * sink))
     return Polygon(left + right[-2::-1]).buffer(0), mid
@@ -264,8 +263,9 @@ def build():
     cut, logo, words = (affinity.translate(g, dx, dy) for g in (cut, logo, words))
 
     mid, dark = _faces(logo, (0.12, -0.62))
+    sheet = cut.buffer(BLEED - 0.2, quad_segs=24)             # the black: past the cut by the bleed, and no further
     foil = 'url(#overfit-holo)'
-    art = [f'<path d="{fit_path(cut.buffer(BLEED, quad_segs=24), 0.3)}" fill="{BLACK}"/>',
+    art = [f'<path d="{fit_path(sheet, 0.15)}" fill="{BLACK}"/>',
            f'<path d="{fit_path(logo, 0.15)}" fill="{foil}"/>',
            f'<path d="{fit_path(mid, 0.2)}" fill="{BLACK}" fill-opacity=".12"/>',
            f'<path d="{fit_path(dark, 0.2)}" fill="{BLACK}" fill-opacity=".18"/>',
@@ -274,7 +274,7 @@ def build():
             + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in HOLO) + '</linearGradient>')
     return dict(
         id='overfit', anchor='overfit', no='07', name='Overfit', w=W, h=H, bleed=BLEED, holo=True,
-        art=''.join(art), defs=holo, cut=fit_path(cut, 0.3), cut_shape=cut,
+        art=''.join(art), defs=holo, cut=fit_path(cut, 0.1), cut_shape=cut,
         kind='Metal logo', alt='Sticker 07: the word OVERFIT drawn as a symmetric metal band logo in holographic foil on black, '
                                'every stem running out into a fine thorn, over the line FLAWLESS ON THE TRAINING SET.',
     )
