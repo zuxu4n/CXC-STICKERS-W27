@@ -1,6 +1,6 @@
 # CXC W27 stickers
 
-Five sticker drafts for CXC W27, on one page. Open `index.html`.
+Four sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
@@ -8,7 +8,6 @@ Five sticker drafts for CXC W27, on one page. Open `index.html`.
 | 02 | Strata | The mark | Die cut | Gloss white vinyl | 82 × 49 mm |
 | 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
-| 05 | Notice | The sign | Kiss cut | Matte white vinyl | 76 × 55 mm |
 
 ## The page
 
@@ -26,7 +25,7 @@ pip install numpy scipy scikit-image shapely fonttools brotli uharfbuzz
 python tools/build.py
 ```
 
-- `tools/s01_goat.py` to `tools/s05_notice.py`: one module per sticker, artwork and notes together
+- `tools/s01_goat.py` to `tools/s04_detect.py`: one module per sticker, artwork and notes together
 - `tools/lib.py`: the shared kit (palette, the exact logo paths, the pixel goat, outlined text, die lines)
 - `tools/build.py` and `tools/page.html`: the page
 - `tools/preview.py`: one sticker on its own, for working on it

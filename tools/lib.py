@@ -354,8 +354,9 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-_FILES = {'grot': 'InterTight-latin.woff2', 'ital': 'InterTight-Italic-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2'}
 _faces = {}
+SIZES = []          # every size text() has set: build.py clears it, then reads off a sticker's smallest type
 
 
 def _face(key):
@@ -395,6 +396,7 @@ def text_w(s, size, font='grot', wght=800, ls=0.0, feats=None):
 def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#101010', feats=None, extra=''):
     """A line of type as one outlined path. (x, y) is the baseline; ls is tracking in em."""
     f, glyphs, w, upm = _shape(s, font, wght, ls, feats)
+    SIZES.append(size)
     k = size / upm
     x0 = x - (w * k if anchor == 'end' else w * k / 2 if anchor == 'middle' else 0)
     pen = SVGPathPen(None, ntos=lambda v: str(int(round(v))))
@@ -405,6 +407,6 @@ def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#10
     return f'<path transform="translate({n(x0, 2)} {n(y, 2)}) scale({k:.5f} {-k:.5f})" d="{d}"{fl}{extra}/>'
 
 
-CAP = {'grot': 1490 / 2048, 'ital': 1490 / 2048, 'mono': 0.668}   # cap height, in em
-XH = {'grot': 1118 / 2048, 'ital': 1118 / 2048, 'mono': 0.496}    # x-height, in em
-MONO_ADV = 0.632                                                  # the mono's advance, in em
+CAP = {'grot': 1490 / 2048, 'mono': 0.668}   # cap height, in em
+XH = {'grot': 1118 / 2048, 'mono': 0.496}    # x-height, in em
+MONO_ADV = 0.632                             # the mono's advance, in em

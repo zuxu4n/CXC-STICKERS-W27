@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CXC Stickers</title>
-<meta name="claude:search" content="Five sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box and a safety sign. The stickers lie in a pile you can drag, then each has a dimensioned proof with cut, safe and bleed lines, a magnifier and SVG or PNG export, and all five are shown to scale on a laptop lid. A print-shop style page in grey, black and blue with monospaced labels. A sticker sheet, merch mock-up or die-cut proof.">
-<meta name="description" content="Five sticker drafts for CXC W27, built on the CXC landing page and hacker dashboard design system.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map and a clear object-detection box. The stickers lie in a pile you can drag, then each has a dimensioned proof with cut, safe and bleed lines, a magnifier and SVG or PNG export, and all {{COUNT_L}} are shown to scale on a laptop lid. A print-shop style page in grey, black and blue with monospaced labels. A sticker sheet, merch mock-up or die-cut proof.">
+<meta name="description" content="{{COUNT}} sticker drafts for CXC W27, built on the CXC landing page and hacker dashboard design system.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
-<meta property="og:description" content="Five sticker drafts for CXC W27: a mascot, a mark, a badge, a detector and a sign.">
+<meta property="og:description" content="{{COUNT}} sticker drafts for CXC W27: {{KINDS}}.">
 <link rel="icon" href="{{FAVICON}}">
 <!--
-  CXC W27 · STICKERS · five drafts
+  CXC W27 · STICKERS · {{COUNT_L}} drafts
 
   VOICE   Nerdy, playful, print-shop precise. The same voice as the cloths, the ribbons and the photobooth strips.
-  IDEA    One sticker per job a laptop sticker does: a mascot, a mark, a badge, a joke and a sign.
-          Five shapes and four stocks, so they do not look like a set until they are next to each other.
+  IDEA    One sticker per job a laptop sticker does: {{KINDS}}.
+          {{COUNT}} shapes and {{STOCKS}} stocks, so they do not look like a set until they are next to each other.
   COLOUR  Smoke, the greys, black, and CXC blue with its two darker steps. The accents only ever mark cut, safe and bleed.
   TYPE    Atkinson Hyperlegible Mono for labels. Inter Tight 800 standing in for Alte Haas Grotesk, as on the merch pages.
           Every letter on a sticker is outlined, so the artwork does not depend on a font.
 
-  This file is generated. The stickers are drawn by tools/s01_goat.py … s05_notice.py and laid into
+  This file is generated. The stickers are drawn by tools/{{MOD_FIRST}} … {{MOD_LAST}} and laid into
   tools/page.html by tools/build.py. Edit those, then run:  python tools/build.py
 -->
 <style>
@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 ::selection{background:var(--blue);color:var(--smoke)}
 
-/* ── top bar: the same bar as the merch pages, with the five stickers and the cut-line switch ── */
+/* ── top bar: the same bar as the merch pages, with the stickers and the cut-line switch ── */
 .bar{position:sticky;top:0;z-index:40;background:rgba(232,232,232,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   border-bottom:1px solid rgba(16,16,16,.1)}
 .bar-in{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;
@@ -99,9 +99,9 @@ h1 span{display:inline-block;width:.158em;height:.158em;margin-left:.045em;backg
 .roll a:hover i,.roll a:hover span,.roll a:focus-visible i,.roll a:focus-visible span{color:inherit}
 
 .hero-r{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
-.pile{position:relative;container-type:inline-size;width:min(100%,calc((100vh - 150px) * 1.08));aspect-ratio:{{PILE_RATIO}};
+.pile{position:relative;container-type:inline-size;width:min(100%,calc((100vh - 150px) * {{PILE_FIT}}));aspect-ratio:{{PILE_RATIO}};
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@supports (height:100svh){.pile{width:min(100%,calc((100svh - 150px) * 1.08))}}
+@supports (height:100svh){.pile{width:min(100%,calc((100svh - 150px) * {{PILE_FIT}}))}}
 .pk{position:absolute;display:block;translate:calc(var(--fx,0) * 1cqw) calc(var(--fy,0) * 1cqw);rotate:var(--r);pointer-events:none;
   filter:drop-shadow(0 1px 1px rgba(16,16,16,.26)) drop-shadow(0 7px 12px rgba(16,16,16,.15));
   transition:scale .3s var(--ease),filter .3s;animation:slap .5s var(--ease) backwards;animation-delay:calc(var(--i) * 85ms + 120ms)}
@@ -281,6 +281,15 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
 }
 @media (max-width:400px){
   .bar-tabs a{padding:0 7px}
+  .order{font-size:11.5px}
+  .order th,.order td{padding-right:9px}
+  .order td:first-child{width:53px;padding-right:9px}
+  .order td:first-child svg{width:44px;height:36px}
+  .order td:nth-child(3){font-size:17px}
+}
+@media (max-width:340px){
+  .order td:first-child{width:42px;padding-right:8px}
+  .order td:first-child svg{width:34px;height:28px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -297,7 +306,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
 </head>
 <body>
 
-<!-- the five stickers, drawn once and reused everywhere on the page -->
+<!-- the stickers, drawn once and reused everywhere on the page -->
 <svg class="defs" aria-hidden="true" focusable="false">
   <defs>
     <filter id="lift" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
@@ -329,7 +338,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
   <div class="hero-l">
     <p class="kick">CXC W27 · Stickers · Draft 01</p>
     <h1>Peel<br>here<span aria-hidden="true"></span></h1>
-    <p class="lede">Five stickers for CXC W27: a mascot, a mark, a badge, a detector and a sign. Five shapes, four stocks, one blue.</p>
+    <p class="lede">{{COUNT}} stickers for CXC W27: {{KINDS}}. {{COUNT}} shapes, {{STOCKS}} stocks, one blue.</p>
     <ol class="roll">{{ROLL}}</ol>
   </div>
   <div class="hero-r">
@@ -348,7 +357,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
   <div class="lid lid-grid">
     {{LID}}
     <div class="notes lid-notes">
-      <p class="idea">All five on a 13-inch lid, at true size, with room left over for everyone else’s.</p>
+      <p class="idea">All {{COUNT_L}} on a 13-inch lid, at true size, with room left over for everyone else’s.</p>
       <ul class="look">
         <li>The hex is the standard 2-inch hex, so it tiles with the ones already there.</li>
         <li>The detector went over a scratch. Feature, 0.51.</li>
@@ -359,7 +368,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
 </section>
 
 <section class="st wrap" id="print">
-  <header class="st-bar k"><h2>[ Print notes ]</h2><span class="st-meta"><span>5 designs</span><i></i><span>4 stocks</span></span></header>
+  <header class="st-bar k"><h2>[ Print notes ]</h2><span class="st-meta"><span>{{N}} designs</span><i></i><span>{{N_STOCKS}} stocks</span></span></header>
   <div class="pr">
     <table class="order">
       <caption>The order, as drawn</caption>
@@ -368,7 +377,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
     </table>
     <div class="pr-notes">
       <article><h3>Colour</h3><p>CXC blue, <code>#1B66FF</code>, is brighter than CMYK reaches. Expect it a touch duller on vinyl, and ask for a printed proof before the run.</p></article>
-      <article><h3>Type</h3><p>Every letter is outlined, so the files need no fonts. The smallest type is {{MIN_PT}} pt, on 03 and 05. Headlines are Inter Tight 800, standing in for Alte Haas Grotesk the way the merch pages do.</p></article>
+      <article><h3>Type</h3><p>Every letter is outlined, so the files need no fonts. The smallest type is {{MIN_PT}} pt, on {{MIN_ON}}. Headlines are Inter Tight 800, standing in for Alte Haas Grotesk the way the merch pages do.</p></article>
       <article><h3>Cut, safe, bleed</h3><p>Live type stays 2 mm inside every cut. The die cuts carry their own white border. The hex bleeds 2 mm past its cut.</p></article>
       <article><h3>Foil and clear</h3><p>On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. On 04, white ink goes under everything printed except the tint inside the box.</p></article>
       <article><h3>Files</h3><p>SVG is vector, in millimetres. PNG is 600 dpi on transparent. Copy pastes into Figma as vectors. Switch <code>CUT LINES</code> on and the die line comes along, as its own layer.</p></article>

@@ -1,8 +1,8 @@
-"""CXC W27 stickers: draw the five stickers and write ../index.html.
+"""CXC W27 stickers: draw the stickers and write ../index.html.
 
     python tools/build.py
 
-Each sticker is a module (s01_goat … s05_notice) whose build() returns its artwork, its cut line
+Each sticker is a module, named in MODS, whose build() returns its artwork, its cut line
 and its notes. This file lays them into the page template (page.html): once as a pile on the desk,
 once each as a dimensioned proof, and once all together on a laptop lid.
 
@@ -19,12 +19,12 @@ from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import lib  # noqa: E402
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, LOGO_H, LOGO_W, logo_d, n, path, smooth_path  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_notice']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 SAFE = 20                # the safe zone, 2 mm inside the cut
-MIN_TYPE = 15.5          # the smallest type on any sticker, in units of font size
 CUT_C, SAFE_C, BLEED_C = '#EA42A0', '#68B859', '#FF5A4B'     # three of the accent colours in the design system
 
 # a pixel bug for the detector to look at. It lives on the desk, never on the sticker
@@ -45,6 +45,34 @@ def goat_d(x, y, cell):
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+# the page counts its stickers out loud, so the words come from the list and not from the template
+NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+
+def word(k):
+    return NUM[k] if k < len(NUM) else str(k)
+
+
+def listed(items):
+    """a, b, c and d"""
+    items = list(items)
+    return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+
+
+def a(kind):
+    """'The mascot' as 'a mascot'."""
+    noun = kind[4:] if kind.lower().startswith('the ') else kind
+    return ('an ' if noun[0].lower() in 'aeiou' else 'a ') + noun.lower()
+
+
+def draw(mod):
+    """Build one sticker, and note the smallest type it sets."""
+    lib.SIZES.clear()
+    st = importlib.import_module(mod).build()
+    st['min_type'] = min(lib.SIZES)
+    return prepare(st)
 
 
 def prepare(st):
@@ -182,18 +210,18 @@ def section(st, i, total):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 1900, 1740
+PILE_W, PILE_H = 1760, 1420
 PILE = {            # centre x, centre y, turn, stacking order
-    'notice': (455, 380, -7, 1),
-    'strata': (540, 1010, -4, 2),
-    'summit': (1100, 292, 9, 3),
-    'goat': (1512, 800, 6, 4),
-    'detect': (1010, 1420, 3, 5),
+    'strata': (1318, 930, 4, 1),
+    'goat': (420, 410, -6, 2),
+    'summit': (1190, 272, 9, 3),
+    'detect': (638, 1095, -3, 4),
 }
 
 
 def pile(sts):
     by = {s['id']: s for s in sts}
+    assert set(PILE) == set(by), 'PILE places exactly the stickers in MODS'
     o = []
     cx, cy, rot, _ = PILE['detect']            # the bug sits on the desk, where the detector is looking
     o.append(f'<svg class="bug" viewBox="-70 -60 140 120" style="left:{n((cx - 70) / PILE_W * 100, 3)}%;top:{n((cy - 60 + 10) / PILE_H * 100, 3)}%;'
@@ -212,19 +240,19 @@ def pile(sts):
 # ── a 13-inch lid, to scale ───────────────────────────────────────────────────────────────
 LID_W, LID_H = 3041, 2124
 LID = {             # centre x, centre y, turn: measured from the lid's top-left corner
-    'goat': (560, 640, -7),
-    'summit': (1290, 440, 8),
-    'notice': (650, 1560, -3),
-    'detect': (2330, 640, 2),
-    'strata': (1980, 1530, 4),
+    'goat': (610, 670, -7),
+    'summit': (740, 1545, 8),
+    'strata': (1790, 1590, 4),
+    'detect': (2290, 620, 2),
 }
 
 
 def lid(sts):
     by = {s['id']: s for s in sts}
+    assert set(LID) == set(by), 'LID places exactly the stickers in MODS'
     ox, oy = 90, 60
     VW, VH = LID_W + 2 * ox, LID_H + oy + 300
-    o = [f'<svg class="lid-svg" viewBox="0 0 {VW} {VH}" role="img" aria-label="All five stickers on the lid of a 13-inch laptop, at true scale.">',
+    o = [f'<svg class="lid-svg" viewBox="0 0 {VW} {VH}" role="img" aria-label="All {word(len(sts))} stickers on the lid of a 13-inch laptop, at true scale.">',
          '<defs><linearGradient id="lid-al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DDDDDB"/><stop offset=".5" stop-color="#CFCFCD"/>'
          '<stop offset="1" stop-color="#BEBEBC"/></linearGradient>'
          '<filter id="lid-sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="26" stdDeviation="32" flood-color="#101010" flood-opacity=".28"/></filter>'
@@ -289,9 +317,11 @@ def b64(name):
 
 
 def main():
-    sts = [prepare(importlib.import_module(m).build()) for m in MODS]
+    sts = [draw(m) for m in MODS]
     by = {s['id']: s for s in sts}
     total = len(sts)
+    stocks = len({(dict(s['spec'])['Stock'], dict(s['spec'])['Finish']) for s in sts})
+    small = min(s['min_type'] for s in sts)        # in units of font size: 10 units = 1 mm
     rep = {
         'FONT_GROT': b64('InterTight-latin.woff2'),
         'FONT_MONO': b64('AtkinsonHyperlegibleMono-latin.woff2'),
@@ -302,13 +332,19 @@ def main():
         'ROLL': ''.join(f'<li><a href="#{s["anchor"]}"><i>{s["no"]}</i><b>{s["name"]}</b><span>{s["kind"]}</span><em>{mm(s)}</em></a></li>' for s in sts),
         'PILE': pile(sts),
         'PILE_RATIO': f'{PILE_W}/{PILE_H}',
+        'PILE_FIT': f'{int((PILE_W / PILE_H - 0.01) * 100) / 100:.2f}',      # width per height, a hair under
         'SECTIONS': ''.join(section(s, i, total) for i, s in enumerate(sts)),
         'LID': lid(sts),
         'ORDER': order(sts),
         'FOOT_MARK': foot_mark(),
         'W_STRATA': f'{by["strata"]["mm"][0]:.0f}',
         'W_SUMMIT': f'{by["summit"]["mm"][0]:.0f}',
-        'MIN_PT': f'{MIN_TYPE / 10 * 72 / 25.4:.1f}',
+        'MIN_PT': f'{small / 10 * 72 / 25.4:.1f}',
+        'MIN_ON': listed(s['no'] for s in sts if s['min_type'] == small),
+        'COUNT': word(total).capitalize(), 'COUNT_L': word(total), 'N': str(total),
+        'STOCKS': word(stocks), 'N_STOCKS': str(stocks),
+        'KINDS': listed(a(s['kind']) for s in sts),
+        'MOD_FIRST': MODS[0] + '.py', 'MOD_LAST': MODS[-1] + '.py',
         'CUT_C': CUT_C, 'SAFE_C': SAFE_C, 'BLEED_C': BLEED_C,
     }
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
