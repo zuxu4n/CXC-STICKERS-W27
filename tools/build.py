@@ -141,6 +141,7 @@ def proof(st):
 
 
 DL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg>'
+COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg>'
 
 
 def section(st, i, total):
@@ -173,6 +174,7 @@ def section(st, i, total):
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="{st["id"]}" aria-label="Download {esc(st["name"])} as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span>{DL_ICON}</button>
         <button class="exp" type="button" data-dl="png" data-id="{st["id"]}" aria-label="Download {esc(st["name"])} as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span>{DL_ICON}</button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="{st["id"]}" aria-label="Copy {esc(st["name"])} as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span>{COPY_ICON}</button>
       </div>
     </div>
   </div>

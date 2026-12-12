@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CXC Stickers</title>
+<meta name="claude:search" content="Five sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box and a safety sign. The stickers lie in a pile you can drag, then each has a dimensioned proof with cut, safe and bleed lines, a magnifier and SVG or PNG export, and all five are shown to scale on a laptop lid. A print-shop style page in grey, black and blue with monospaced labels. A sticker sheet, merch mock-up or die-cut proof.">
 <meta name="description" content="Five sticker drafts for CXC W27, built on the CXC landing page and hacker dashboard design system.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -190,14 +191,16 @@ h1 span{display:inline-block;width:.158em;height:.158em;margin-left:.045em;backg
 .ink i.foil{background:linear-gradient(135deg,#8FE3FF,#C4B5FF 28%,#FFB3E4 50%,#FFE9A6 72%,#B0FFD6)}
 .ink i.none{background:repeating-conic-gradient(#fff 0 25%,#D5D5D5 0 50%) 0 0/9px 9px}
 .ink b{font-weight:400;color:var(--mid)}
-.dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:26px;max-width:420px}
-.exp{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;padding:0 14px 0 16px;border:0;text-align:left;
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:6px;margin-top:26px;max-width:580px}
+.exp{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 13px 0 15px;border:0;text-align:left;
   background:var(--black);color:var(--smoke);cursor:pointer;transition:background .15s,opacity .15s}
 .exp .lbl{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
 .exp b{font:800 18px/1 var(--grot);letter-spacing:-.015em}
 .exp small{font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.78;white-space:nowrap}
 .exp svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
 .exp:hover{background:var(--blue)}
+.exp.ghost{background:transparent;color:var(--black);box-shadow:inset 0 0 0 2px var(--black)}
+.exp.ghost:hover{background:var(--black);color:var(--smoke)}
 .exp[disabled]{opacity:.55;cursor:progress}
 
 /* ── to scale, and the notes for whoever prints these ── */
@@ -355,6 +358,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="goat" aria-label="Download LGTM as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
         <button class="exp" type="button" data-dl="png" data-id="goat" aria-label="Download LGTM as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="goat" aria-label="Copy LGTM as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg></button>
       </div>
     </div>
   </div>
@@ -375,6 +379,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="strata" aria-label="Download Strata as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
         <button class="exp" type="button" data-dl="png" data-id="strata" aria-label="Download Strata as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="strata" aria-label="Copy Strata as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg></button>
       </div>
     </div>
   </div>
@@ -395,6 +400,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="summit" aria-label="Download Summit as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
         <button class="exp" type="button" data-dl="png" data-id="summit" aria-label="Download Summit as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="summit" aria-label="Copy Summit as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg></button>
       </div>
     </div>
   </div>
@@ -415,6 +421,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="detect" aria-label="Download 0.51 as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
         <button class="exp" type="button" data-dl="png" data-id="detect" aria-label="Download 0.51 as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="detect" aria-label="Copy 0.51 as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg></button>
       </div>
     </div>
   </div>
@@ -435,6 +442,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <div class="dls">
         <button class="exp" type="button" data-dl="svg" data-id="notice" aria-label="Download Notice as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
         <button class="exp" type="button" data-dl="png" data-id="notice" aria-label="Download Notice as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg></button>
+        <button class="exp ghost" type="button" data-dl="copy" data-id="notice" aria-label="Copy Notice as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg></button>
       </div>
     </div>
   </div>
@@ -468,7 +476,7 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
       <article><h3>Type</h3><p>Every letter is outlined, so the files need no fonts. The smallest type is 4.4 pt, on 03 and 05. Headlines are Inter Tight 800, standing in for Alte Haas Grotesk the way the merch pages do.</p></article>
       <article><h3>Cut, safe, bleed</h3><p>Live type stays 2 mm inside every cut. The die cuts carry their own white border. The hex bleeds 2 mm past its cut.</p></article>
       <article><h3>Foil and clear</h3><p>On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. On 04, white ink goes under everything printed except the tint inside the box.</p></article>
-      <article><h3>Files</h3><p>SVG is vector, in millimetres. PNG is 600 dpi on transparent. Switch <code>CUT LINES</code> on and the die line exports too, as its own layer.</p></article>
+      <article><h3>Files</h3><p>SVG is vector, in millimetres. PNG is 600 dpi on transparent. Copy pastes into Figma as vectors. Switch <code>CUT LINES</code> on and the die line comes along, as its own layer.</p></article>
     </div>
   </div>
 </section>
@@ -563,7 +571,25 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
   // ── downloads: each sticker as a file of its own ──
   var toast=$('.toast'),tt;
   function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2600)}
-  function save(blob,name){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+  // a page shown inside a Claude artifact cannot start a download itself: there the host saves the file for it
+  var hosted=!!(window.claude&&typeof window.claude.use==='function'),saver=null,asked=false;
+  if(hosted){try{window.claude.use('downloads').then(function(d){saver=d||null;asked=true},function(){asked=true})}catch(_){asked=true}}
+  function save(blob,name,done){
+    if(hosted){
+      if(!saver){say(asked?'This view cannot save files. Copy the SVG instead.':'One moment, still loading.');return}
+      saver.save({filename:name,data:blob}).then(function(){say(done)},function(e){say(e&&e.code==='declined'?'Not saved.':'Could not save the file here.')});
+      return;
+    }
+    var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    say(done);
+  }
+  function copy(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text);
+    return new Promise(function(ok,no){
+      var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(t);t.select();var did=false;try{did=document.execCommand('copy')}catch(_){}t.remove();did?ok():no();
+    });
+  }
   function artwork(id,px){
     var sym=document.getElementById('st-'+id),vb=sym.getAttribute('viewBox'),S=new XMLSerializer(),out='';
     Array.prototype.forEach.call(sym.children,function(n){
@@ -578,13 +604,15 @@ footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
   $$('[data-dl]').forEach(function(b){
     b.addEventListener('click',function(){
       var id=b.getAttribute('data-id'),sym=document.getElementById('st-'+id),name=sym.getAttribute('data-file');
-      if(b.getAttribute('data-dl')==='svg'){save(new Blob([artwork(id)],{type:'image/svg+xml'}),name+'.svg');say('Saved '+name+'.svg');return}
+      var kind=b.getAttribute('data-dl');
+      if(kind==='copy'){copy(artwork(id)).then(function(){say('Copied '+name+' as SVG. Paste it into Figma.')},function(){say('Could not copy here. Use the SVG download.')});return}
+      if(kind==='svg'){save(new Blob([artwork(id)],{type:'image/svg+xml'}),name+'.svg','Saved '+name+'.svg');return}
       var w=Math.round(sym.getAttribute('data-w')/25.4*600),h=Math.round(sym.getAttribute('data-h')/25.4*600);
       var img=new Image(),u=URL.createObjectURL(new Blob([artwork(id,[w,h])],{type:'image/svg+xml'}));
       b.disabled=true;
       img.onload=function(){
         var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
-        c.toBlob(function(blob){b.disabled=false;if(blob){save(blob,name+'.png');say('Saved '+name+'.png · '+w+' × '+h+' px')}else say('Could not make the PNG here. The SVG will work.')},'image/png');
+        c.toBlob(function(blob){b.disabled=false;if(blob)save(blob,name+'.png','Saved '+name+'.png · '+w+' × '+h+' px');else say('Could not make the PNG here. The SVG will work.')},'image/png');
       };
       img.onerror=function(){b.disabled=false;URL.revokeObjectURL(u);say('Could not make the PNG here. The SVG will work.')};
       img.src=u;

@@ -15,7 +15,7 @@ Five sticker drafts for CXC W27, on one page. Open `index.html`.
 - Drag the stickers in the pile at the top. The clear one is clear.
 - `CUT LINES` (or the C key) shows the die line, the 2 mm safe zone and the bleed on every proof.
 - Point at a proof to look closer.
-- Every sticker downloads as SVG (vector, in millimetres) or PNG (600 dpi, transparent). With `CUT LINES` on, the die line is exported as its own layer.
+- Every sticker downloads as SVG (vector, in millimetres) or PNG (600 dpi, transparent), and Copy puts the SVG on the clipboard, which pastes into Figma as vectors. With `CUT LINES` on, the die line comes along as its own layer.
 
 ## Rebuilding
 
