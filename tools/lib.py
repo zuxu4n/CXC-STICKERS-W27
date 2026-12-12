@@ -4,9 +4,7 @@ Units: every sticker is drawn in tenths of a millimetre (10 user units = 1 mm), 
 line weight of 2.5 is a quarter of a millimetre on the printed sticker.
 
 Type is set with HarfBuzz and written out as outlines, the way artwork goes to a printer:
-the stickers look the same in every browser and need no fonts once exported. text() gives a
-line as a path; text_shape() gives it as a shape, to build on, and fit_path() turns any dense
-shape back into a few clean curves.
+the stickers look the same in every browser and need no fonts once exported.
 """
 import math
 import os
@@ -14,7 +12,6 @@ import re
 import tempfile
 
 import numpy as np
-import shapely
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -292,165 +289,6 @@ def sweep(g, dx, dy):
     return unary_union(parts)
 
 
-# ── shapes → curves: cubic Béziers fitted to a dense outline, corners kept ────────────────
-def _bez(b, t):
-    u = 1 - t
-    return ((u ** 3)[:, None] * b[0] + (3 * u * u * t)[:, None] * b[1]
-            + (3 * u * t * t)[:, None] * b[2] + (t ** 3)[:, None] * b[3])
-
-
-def _unit(v):
-    k = math.hypot(v[0], v[1])
-    return v / k if k > 1e-12 else np.array([1.0, 0.0])
-
-
-def _fit_run(pts, t1, t2, tol):
-    """Schneider's fit: the fewest cubics that stay within tol of a run of points.
-    t1 and t2 are the unit tangents at its two ends, each pointing into the run."""
-    p0, p3 = pts[0], pts[-1]
-    chord = math.hypot(*(p3 - p0))
-    if len(pts) == 2:
-        return [np.array([p0, p0 + t1 * chord / 3, p3 + t2 * chord / 3, p3])]
-    u = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
-    u /= u[-1]
-    i = len(pts) // 2
-    for go in range(5):
-        v = 1 - u
-        b1, b2 = 3 * u * v * v, 3 * u * u * v
-        a1, a2 = t1 * b1[:, None], t2 * b2[:, None]
-        rest = pts - (p0 * (v ** 3 + b1)[:, None] + p3 * (b2 + u ** 3)[:, None])
-        c00, c01, c11 = (a1 * a1).sum(), (a1 * a2).sum(), (a2 * a2).sum()
-        x0, x1 = (a1 * rest).sum(), (a2 * rest).sum()
-        det = c00 * c11 - c01 * c01
-        al1, al2 = ((x0 * c11 - x1 * c01) / det, (c00 * x1 - c01 * x0) / det) if abs(det) > 1e-12 else (0.0, 0.0)
-        if al1 < 1e-6 * chord or al2 < 1e-6 * chord:
-            al1 = al2 = chord / 3
-        bz = np.array([p0, p0 + t1 * al1, p3 + t2 * al2, p3])
-        off = _bez(bz, u) - pts
-        err = (off * off).sum(1)
-        i = int(err.argmax())
-        if err[i] <= tol * tol:
-            return [bz]
-        if err[i] > 25 * tol * tol or go == 4:
-            break
-        d1 = (3 * (v * v)[:, None] * (bz[1] - bz[0]) + 6 * (v * u)[:, None] * (bz[2] - bz[1])
-              + 3 * (u * u)[:, None] * (bz[3] - bz[2]))
-        d2 = 6 * v[:, None] * (bz[2] - 2 * bz[1] + bz[0]) + 6 * u[:, None] * (bz[3] - 2 * bz[2] + bz[1])
-        den = (d1 * d1).sum(1) + (off * d2).sum(1)
-        u = np.clip(u - np.where(np.abs(den) > 1e-12, (off * d1).sum(1) / np.where(den == 0, 1, den), 0), 0, 1)
-        u[0], u[-1] = 0.0, 1.0
-    i = min(max(i, 1), len(pts) - 2)
-    tc = _unit(pts[i - 1] - pts[i + 1])
-    return _fit_run(pts[:i + 1], t1, tc, tol) + _fit_run(pts[i:], -tc, t2, tol)
-
-
-def _fit_pts(pts, closed, tol, corner):
-    """A dense run of points → a list of pieces: ('L', end) or ('C', c1, c2, end), and the start point."""
-    pts = np.asarray(pts, float)
-    keep = np.concatenate([[True], np.hypot(*np.diff(pts, axis=0).T) > 1e-6])
-    pts = pts[keep]
-    if closed and len(pts) > 1 and math.hypot(*(pts[0] - pts[-1])) < 1e-6:
-        pts = pts[:-1]
-    k = len(pts)
-    if k < (3 if closed else 2):
-        return None, []
-    cosmin = math.cos(math.radians(corner))
-    if closed:
-        d = np.roll(pts, -1, 0) - pts
-        d /= np.maximum(np.hypot(*d.T), 1e-12)[:, None]
-        turn = (d * np.roll(d, 1, 0)).sum(1)                  # cosine of the turn at each point
-        cs = [int(v) for v in np.nonzero(turn < cosmin)[0]]
-        if not cs:
-            t = _unit(pts[1] - pts[-1])
-            runs = [(np.vstack([pts, pts[:1]]), t, -t)]
-        else:
-            runs = []
-            for a, b in zip(cs, cs[1:] + [cs[0] + k]):
-                run = pts[np.arange(a, b + 1) % k]
-                runs.append((run, _unit(run[1] - run[0]), _unit(run[-2] - run[-1])))
-        start = runs[0][0][0]
-    else:
-        d = np.diff(pts, axis=0)
-        d /= np.maximum(np.hypot(*d.T), 1e-12)[:, None]
-        turn = (d[1:] * d[:-1]).sum(1)
-        cs = [0] + [int(v) + 1 for v in np.nonzero(turn < cosmin)[0]] + [k - 1]
-        runs = [(pts[a:b + 1], _unit(pts[a + 1] - pts[a]), _unit(pts[b - 1] - pts[b])) for a, b in zip(cs, cs[1:]) if b > a]
-        start = pts[0]
-    out = []
-    for run, t1, t2 in runs:
-        for bz in _fit_run(run, t1, t2, tol):
-            ch = bz[3] - bz[0]
-            ln = math.hypot(*ch)
-            flat = ln < 1e-9 or max(abs(ch[0] * (q[1] - bz[0][1]) - ch[1] * (q[0] - bz[0][0])) for q in bz[1:3]) / max(ln, 1e-9) < tol / 3
-            out.append(('L', bz[3]) if flat else ('C', bz[1], bz[2], bz[3]))
-    return start, out
-
-
-def _num(vals, p):
-    """Numbers for a path command, packed the way SVG lets them be."""
-    s = ''
-    for v in vals:
-        t = n(v, p)
-        if t.startswith('0.'):
-            t = t[1:]
-        elif t.startswith('-0.'):
-            t = '-' + t[2:]
-        s += t if (not s or t[0] == '-') else ' ' + t
-    return s
-
-
-def _fit_d(pts, closed, tol, corner, p):
-    start, pieces = _fit_pts(pts, closed, tol, corner)
-    if start is None:
-        return ''
-    q = 10 ** p
-    cx, cy = round(start[0] * q) / q, round(start[1] * q) / q
-    o, last = [f'M{n(cx, p)} {n(cy, p)}'], ''
-    for pc in pieces:
-        ab = [(round(v[0] * q) / q, round(v[1] * q) / q) for v in pc[1:]]
-        rel = [w for x, y in ab for w in (x - cx, y - cy)]
-        cmd = pc[0].lower()
-        body = _num(rel, p)
-        o.append((cmd if cmd != last else ('' if body[0] == '-' else ' ')) + body)
-        last = cmd
-        cx, cy = ab[-1]
-    return ''.join(o) + ('z' if closed else '')
-
-
-def fit_path(g, tol=0.3, corner=30.0, p=1, gap=None):
-    """A shapely shape → compact path data: cubic Béziers within `tol` of the outline, with every corner
-    sharper than `corner` degrees kept as a corner. For outlines that are already dense (flattened
-    type, buffered shapes, contours). Lines are accepted too, and come back as open paths.
-    The crumbs that shape arithmetic leaves behind (rings of no length, stray points) are dropped."""
-    gap = gap or max(1.5, 6 * tol)
-    if g is None or g.is_empty:
-        return ''
-
-    def run(r, closed):
-        if r.length < 4 * tol:
-            return ''
-        try:
-            r = shapely.segmentize(r, gap)
-        except shapely.errors.GEOSException:
-            pass
-        return _fit_d(r.coords, closed, tol, corner, p)
-
-    out = []
-    for part in getattr(g, 'geoms', [g]):
-        if part.geom_type == 'Polygon':
-            out += [run(r, True) for r in [part.exterior, *part.interiors]]
-        elif part.geom_type in ('LineString', 'LinearRing'):
-            out.append(run(part, part.geom_type == 'LinearRing'))
-        elif hasattr(part, 'geoms'):
-            out.append(fit_path(part, tol, corner, p, gap))
-    return ''.join(out)
-
-
-def fit_open(pts, tol=0.3, corner=30.0, p=1):
-    """An open run of points → compact path data (see fit_path)."""
-    return _fit_d(pts, False, tol, corner, p)
-
-
 def rrect(x, y, w, h, r):
     """Rounded rectangle as a shapely shape."""
     r = min(r, w / 2, h / 2)
@@ -516,23 +354,19 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-# grot and mono are the faces of the CXC stickers and of the page. iserif_i is the face two of the
-# later stickers set their titles in; that file is kept exactly as its designers released it.
-_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'iserif_i': 'InstrumentSerif-Italic.ttf'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2'}
 _faces = {}
 
 
 def _face(key):
     if key not in _faces:
         src = os.path.join(FONT_DIR, _FILES[key])
-        if src.endswith('.woff2'):             # HarfBuzz wants the plain font: unpack it once
-            ttf = os.path.join(tempfile.gettempdir(), 'cxc-' + _FILES[key].replace('.woff2', '.ttf'))
-            if not os.path.exists(ttf) or os.path.getmtime(ttf) < os.path.getmtime(src):
-                f = TTFont(src)
-                f.flavor = None
-                f.save(ttf)
-            src = ttf
-        _faces[key] = hb.Face(hb.Blob.from_file_path(src))
+        ttf = os.path.join(tempfile.gettempdir(), 'cxc-' + _FILES[key].replace('.woff2', '.ttf'))
+        if not os.path.exists(ttf) or os.path.getmtime(ttf) < os.path.getmtime(src):
+            f = TTFont(src)
+            f.flavor = None
+            f.save(ttf)
+        _faces[key] = hb.Face(hb.Blob.from_file_path(ttf))
     return _faces[key]
 
 
@@ -569,51 +403,6 @@ def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#10
     d = pen.getCommands()
     fl = f' fill="{fill}"' if fill else ''
     return f'<path transform="translate({n(x0, 2)} {n(y, 2)}) scale({k:.5f} {-k:.5f})" d="{d}"{fl}{extra}/>'
-
-
-_glyphs = {}
-
-
-def _glyph(f, key, gid, step):
-    """One glyph as a shape, in font units with y up, filled the way type is filled (non-zero)."""
-    key = (*key, gid, round(step, 2))
-    if key not in _glyphs:
-        pen = SVGPathPen(None)
-        f.draw_glyph_with_pen(gid, pen)
-        rings = []
-        for r in flatten(pen.getCommands(), step):
-            if len(r) < 3:
-                continue
-            area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])) / 2
-            pg = Polygon(r).buffer(0)
-            if not pg.is_empty:
-                rings.append((abs(area), area > 0, pg))
-        rings.sort(key=lambda t: -t[0])
-        g = None
-        for _, turn, pg in rings:                  # the largest ring says which way round ink runs
-            g = pg if g is None else g.union(pg) if turn == rings[0][1] else g.difference(pg)
-        _glyphs[key] = g
-    return _glyphs[key]
-
-
-def text_shape(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', feats=None, step=0.5, each=False):
-    """A line of type as a shapely shape, for when the letters are material: to bend, thicken, cut or cast.
-    Arguments as for text(); step is how finely the curves are cut, in sticker units.
-    each=True gives the glyphs one by one in reading order, as (shape or None, left, right):
-    the shape, and where its advance starts and ends."""
-    f, glyphs, w, upm = _shape(s, font, wght, ls, feats)
-    k = size / upm
-    x0 = x - (w * k if anchor == 'end' else w * k / 2 if anchor == 'middle' else 0)
-    ends = [g[1] for g in glyphs[1:]] + [w + ls * upm]
-    out = []
-    for (gid, gx, gy), nx in zip(glyphs, ends):
-        g = _glyph(f, (font, wght), gid, step / k)
-        if g is not None:
-            g = affinity.affine_transform(g, [k, 0, 0, -k, x0 + gx * k, y - gy * k])
-        out.append((g, x0 + gx * k, x0 + (nx - ls * upm) * k))
-    if each:
-        return out
-    return unary_union([g for g, _, _ in out if g is not None])
 
 
 CAP = {'grot': 1490 / 2048, 'mono': 0.668}   # cap height, in em
