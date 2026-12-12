@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_hotfix', 's06_bias', 's07_overfit', 's08_wrong', 's09_seed']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_hotfix', 's06_descent', 's07_overfit', 's08_signal', 's09_outlier']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -112,10 +112,10 @@ WIDE = (2700, 1800, {
     'overfit': (1650, 390, -4, 5),
     'hotfix': (2330, 470, 7, 6),
     'strata': (760, 1010, 4, 1),
-    'wrong': (1420, 1000, -8, 7),
-    'seed': (2140, 1210, 5, 8),
+    'signal': (1420, 1000, -8, 7),
+    'outlier': (2140, 1210, 5, 8),
     'detect': (430, 1420, -3, 9),
-    'bias': (1210, 1480, 3, 4),
+    'descent': (1210, 1480, 3, 4),
 })
 TALL = (1700, 2800, {
     'goat': (430, 400, -6, 2),
@@ -123,10 +123,10 @@ TALL = (1700, 2800, {
     'overfit': (1120, 880, -4, 5),
     'hotfix': (400, 1250, 7, 6),
     'strata': (1180, 1400, 4, 1),
-    'wrong': (480, 1960, -8, 7),
-    'seed': (1220, 1930, 5, 8),
+    'signal': (480, 1960, -8, 7),
+    'outlier': (1220, 1930, 5, 8),
     'detect': (520, 2480, -3, 9),
-    'bias': (1230, 2500, 3, 4),
+    'descent': (1230, 2500, 3, 4),
 })
 
 

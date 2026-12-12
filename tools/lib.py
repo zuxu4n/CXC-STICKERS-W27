@@ -533,7 +533,7 @@ _FILES = {
     'marker': 'PermanentMarker-Regular.ttf', 'caveat': 'Caveat[wght].ttf', 'unbounded': 'Unbounded[wght].ttf',
     'archivo': 'Archivo-Italic[wdth,wght].ttf', 'kanit': 'Kanit-BlackItalic.ttf', 'anton': 'Anton-Regular.ttf',
     'michroma': 'Michroma-Regular.ttf', 'vt323': 'VT323-Regular.ttf', 'silk': 'Silkscreen-Regular.ttf',
-    'sharetech': 'ShareTechMono-Regular.ttf',
+    'sharetech': 'ShareTechMono-Regular.ttf', 'iserif': 'InstrumentSerif-Regular.ttf', 'iserif_i': 'InstrumentSerif-Italic.ttf',
 }
 _AXES = {'archivo': {'wdth': 125.0}}          # where a variable face sits on its other axes
 _faces = {}

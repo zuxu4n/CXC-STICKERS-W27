@@ -239,15 +239,18 @@ def build():
     art.append(_osd('FRI 16:59', W - 27, FT + 44, anchor='end'))
     art.append(f'<circle cx="34" cy="{n(BAR - 19 - 7.8)}" r="6.5" fill="{HEAT[8]}"/>' + _osd('PROD', 48, BAR - 19))
     # the palette, hot at the top
-    bx, by, bw, cell = 506.0, 444.4, 14.0, 11.0
-    for i, c in enumerate(reversed(HEAT)):
-        art.append(f'<rect x="{n(bx)}" y="{n(by + i * cell)}" width="{n(bw)}" height="{n(cell + 0.4)}" fill="{c}"/>')
+    by, bw, cell = 444.4, 14.0, 11.0
+    lx0, _, lx1, _ = text_shape(f'{T_HOT:.1f}', W - 27, 0, 28, 'vt323', 400, 0.02, 'end').bounds
+    bx = (lx0 + lx1) / 2 - bw / 2                                # under the middle of its own figures
+    for i, c in enumerate(reversed(HEAT)):                       # each cell tucks under the next, and under the rule
+        up = 0.6 if i == 0 else 0.0
+        art.append(f'<rect x="{n(bx - 0.6)}" y="{n(by + i * cell - up)}" width="{n(bw + 1.2)}" height="{n(cell + 0.6 + up)}" fill="{c}"/>')
     bh = cell * len(HEAT)
     art.append(f'<rect x="{n(bx - 1.3)}" y="{n(by - 1.3)}" width="{n(bw + 2.6)}" height="{n(bh + 2.6)}" fill="none" stroke="{WHITE}" stroke-width="2.6"/>')
     ty = by + bh * (T_HOT - reading) / (T_HOT - T_COLD)
     art.append(f'<path d="M{n(bx - 5)} {n(ty)}l-10 -6.5v13z" fill="{WHITE}"/>')
-    art.append(_osd(f'{T_HOT:.1f}', bx + bw / 2, by - 11, anchor='middle'))
-    art.append(_osd(f'{T_COLD:.1f}', bx + bw / 2, BAR - 19, anchor='middle'))      # on PROD's line
+    art.append(_osd(f'{T_HOT:.1f}', W - 27, by - 11, anchor='end'))
+    art.append(_osd(f'{T_COLD:.1f}', W - 27, BAR - 19, anchor='end'))            # on PROD's line
 
     # ── the status bar: the word, banded like everything else ─────────────────────────────
     size = 60.0
