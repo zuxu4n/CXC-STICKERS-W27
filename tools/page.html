@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CXC Stickers</title>
+<meta name="description" content="Five sticker drafts for CXC W27, built on the CXC landing page and hacker dashboard design system.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CXC Stickers">
+<meta property="og:description" content="Five sticker drafts for CXC W27: a mascot, a mark, a badge, a detector and a sign.">
+<link rel="icon" href="{{FAVICON}}">
+<!--
+  CXC W27 · STICKERS · five drafts
+
+  VOICE   Nerdy, playful, print-shop precise. The same voice as the cloths, the ribbons and the photobooth strips.
+  IDEA    One sticker per job a laptop sticker does: a mascot, a mark, a badge, a joke and a sign.
+          Five shapes and four stocks, so they do not look like a set until they are next to each other.
+  COLOUR  Smoke, the greys, black, and CXC blue with its two darker steps. The accents only ever mark cut, safe and bleed.
+  TYPE    Atkinson Hyperlegible Mono for labels. Inter Tight 800 standing in for Alte Haas Grotesk, as on the merch pages.
+          Every letter on a sticker is outlined, so the artwork does not depend on a font.
+
+  This file is generated. The stickers are drawn by tools/s01_goat.py … s05_notice.py and laid into
+  tools/page.html by tools/build.py. Edit those, then run:  python tools/build.py
+-->
+<style>
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;src:url(data:font/woff2;base64,{{FONT_GROT}}) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:200 800;src:url(data:font/woff2;base64,{{FONT_MONO}}) format('woff2')}
+:root{
+  --smoke:#F7F7F7;--grey:#E8E8E8;--grid:#DBDBDB;--semi:#CECECE;--mid:#757271;--dark:#333130;--black:#101010;
+  --blue:#1B66FF;--blue-d:#0E49C0;--navy:#082B71;
+  --cut:{{CUT_C}};--safe:{{SAFE_C}};--bleed:{{BLEED_C}};
+  --mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,monospace;
+  --grot:'Alte Haas Grotesk','Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --pad:clamp(16px,2.6vw,40px);
+  --gap:clamp(72px,11vh,136px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background-color:var(--grey);color:var(--black);font-family:var(--grot);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;
+  background-image:linear-gradient(rgba(16,16,16,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(16,16,16,.045) 1px,transparent 1px);
+  background-size:88px 88px;
+}
+svg.defs{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:100%;max-width:1640px;margin:0 auto;padding:0 var(--pad)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+::selection{background:var(--blue);color:var(--smoke)}
+
+/* ── top bar: the same bar as the merch pages, with the five stickers and the cut-line switch ── */
+.bar{position:sticky;top:0;z-index:40;background:rgba(232,232,232,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(16,16,16,.1)}
+.bar-in{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;
+  font:400 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.bar a{text-decoration:none}
+.bar-home{flex:none;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 12px 0 10px;margin-left:-10px;transition:background .15s,color .15s}
+.bar-home svg{display:block;flex:none;width:58px;height:17px;fill:currentColor}
+.bar-home:hover{background:var(--black);color:var(--smoke)}
+.bar-tabs{margin-left:auto;display:flex;gap:2px;min-width:0}
+.bar-tabs a{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s,background .15s,color .15s}
+.bar-tabs i{font-style:normal;color:var(--mid);transition:color .15s}
+.bar-tabs a:hover{box-shadow:inset 0 0 0 1px var(--black)}
+.bar-tabs a[aria-current]{background:var(--black);color:var(--smoke)}
+.bar-tabs a[aria-current] i{color:#A9A6A4}
+.cutsw{flex:none;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 13px 0 11px;border:0;background:none;cursor:pointer;
+  letter-spacing:inherit;text-transform:inherit;box-shadow:inset 0 0 0 1px var(--black);transition:background .15s,color .15s}
+.cutsw svg{display:block;width:16px;height:16px;overflow:visible}
+.cutsw rect{fill:none;stroke:var(--cut);stroke-width:1.7;stroke-dasharray:3.2 2.2;transition:stroke-dasharray .3s}
+.cutsw:hover{background:rgba(16,16,16,.06)}
+.cutsw[aria-pressed="true"]{background:var(--black);color:var(--smoke)}
+.cutsw[aria-pressed="true"] rect{stroke-dasharray:44 0}
+.cutsw .on{display:none}
+.cutsw[aria-pressed="true"] .on{display:inline}
+.cutsw[aria-pressed="true"] .off{display:none}
+
+/* ── the desk: the name on the left, the stickers themselves on the right ── */
+.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:clamp(24px,4vw,80px);align-items:center;
+  min-height:calc(100vh - 61px);min-height:calc(100svh - 61px);padding-top:clamp(20px,3.5vh,48px);padding-bottom:clamp(28px,5vh,64px)}
+.kick{display:flex;align-items:center;gap:10px;font:400 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dark)}
+.kick::before{content:"";flex:none;width:8px;height:8px;background:var(--blue)}
+h1{font:800 clamp(76px,min(11.2vw,21vh),200px)/.82 var(--grot);letter-spacing:-.058em;margin:.17em 0 .2em -.05em}
+h1 span{display:inline-block;width:.158em;height:.158em;margin-left:.045em;background:var(--blue)}
+.lede{font:400 16px/1.75 var(--mono);color:var(--dark);max-width:44ch;text-wrap:pretty}
+.roll{list-style:none;margin-top:clamp(22px,4vh,40px);border-top:1.5px solid var(--black);max-width:540px}
+.roll a{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:baseline;column-gap:14px;padding:12px 10px 10px 0;
+  border-bottom:1px solid rgba(16,16,16,.16);text-decoration:none;font:400 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  transition:background .15s,color .15s,padding .25s var(--ease)}
+.roll i{font-style:normal;font-weight:700;color:var(--blue);transition:color .15s}
+.roll b{font:800 21px/1 var(--grot);letter-spacing:-.025em;text-transform:none}
+.roll span{color:var(--mid);transition:color .15s}
+.roll em{font-style:normal;min-width:10ch;text-align:right}
+.roll a:hover,.roll a:focus-visible{background:var(--black);color:var(--smoke);padding-left:12px}
+.roll a:hover i,.roll a:hover span,.roll a:focus-visible i,.roll a:focus-visible span{color:inherit}
+
+.hero-r{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pile{position:relative;container-type:inline-size;width:min(100%,calc((100vh - 150px) * 1.08));aspect-ratio:{{PILE_RATIO}};
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@supports (height:100svh){.pile{width:min(100%,calc((100svh - 150px) * 1.08))}}
+.pk{position:absolute;display:block;translate:calc(var(--fx,0) * 1cqw) calc(var(--fy,0) * 1cqw);rotate:var(--r);pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(16,16,16,.26)) drop-shadow(0 7px 12px rgba(16,16,16,.15));
+  transition:scale .3s var(--ease),filter .3s;animation:slap .5s var(--ease) backwards;animation-delay:calc(var(--i) * 85ms + 120ms)}
+.pk svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pk use{pointer-events:visiblePainted;cursor:grab}
+.pk:hover{scale:1.02}
+.pk.held{scale:1.045;filter:drop-shadow(0 2px 2px rgba(16,16,16,.2)) drop-shadow(0 22px 28px rgba(16,16,16,.24))}
+.pk.held use{cursor:grabbing}
+.pk.clear{filter:drop-shadow(0 1px 1.5px rgba(16,16,16,.3))}
+.pk.clear.held{filter:drop-shadow(0 10px 10px rgba(16,16,16,.3))}
+.pk:focus-visible{outline:none}
+.pk:focus-visible svg{outline:2px solid var(--blue);outline-offset:4px}
+@keyframes slap{from{opacity:0;scale:1.22}60%{opacity:1}}
+.bug{position:absolute;display:block;height:auto;fill:var(--dark);pointer-events:none;rotate:-14deg}
+.hint{align-self:flex-end;display:flex;align-items:center;gap:10px;margin-top:6px;font:400 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+.hint svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+.hint .t{display:none}
+@media (hover:none){.hint .m{display:none}.hint .t{display:inline}}
+
+/* ── a sticker's section: a blue bar, its proof, its notes ── */
+.st{padding-top:var(--gap);scroll-margin-top:calc(84px - var(--gap))}
+.st-bar{display:flex;align-items:stretch;min-height:60px;background:var(--blue);color:var(--smoke);font-family:var(--mono);text-transform:uppercase}
+.st-bar.k{background:var(--black)}
+.st-no{display:flex;align-items:center;padding:0 18px 0 16px;font:700 38px/1 var(--mono);letter-spacing:-.03em}
+.st-bar h2{display:flex;align-items:center;font:700 17px/1 var(--mono);letter-spacing:.14em;white-space:nowrap}
+.st-bar.k h2{padding-left:18px}
+.st-meta{margin-left:auto;display:flex;align-items:center;gap:12px;padding:0 18px;font:400 11.5px/1.3 var(--mono);letter-spacing:.12em;text-align:right}
+.st-meta i{flex:none;width:5px;height:5px;background:currentColor}
+.st-grid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);column-gap:clamp(28px,4.6vw,88px);align-items:center;padding-top:clamp(22px,3vw,44px)}
+.st.rev .st-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr)}
+.st.rev .proof{order:2}
+
+.proof{position:relative;margin:0;--cl:16px;--co:9px}
+.sheet{position:relative}
+.sheet>svg{display:block;width:100%;height:auto;overflow:visible}
+.cm{position:absolute;width:0;height:0}
+.cm::before,.cm::after{content:"";position:absolute;background:var(--black)}
+.cm::before{width:var(--cl);height:1px}
+.cm::after{width:1px;height:var(--cl)}
+.cm.tl{left:0;top:0}.cm.tl::before{right:var(--co);top:0}.cm.tl::after{left:0;bottom:var(--co)}
+.cm.tr{right:0;top:0}.cm.tr::before{left:var(--co);top:0}.cm.tr::after{left:-1px;bottom:var(--co)}
+.cm.bl{left:0;bottom:0}.cm.bl::before{right:var(--co);top:-1px}.cm.bl::after{left:0;top:var(--co)}
+.cm.br{right:0;bottom:0}.cm.br::before{left:var(--co);top:-1px}.cm.br::after{left:-1px;top:var(--co)}
+.dim path{fill:none;stroke:var(--black)}
+.dim text,.pf-note text{font-family:var(--mono);font-weight:400;letter-spacing:.12em;fill:var(--black)}
+.pf-note path{fill:none;stroke:var(--mid)}
+.pf-note text{fill:var(--mid)}
+.ov path{opacity:0;transition:opacity .3s}
+.ov-cut{stroke:var(--cut);stroke-dasharray:1;stroke-dashoffset:1}
+.ov-safe{stroke:var(--safe)}
+.ov-bleed{stroke:var(--bleed)}
+.cuts .ov path{opacity:1}
+.cuts .ov-cut{stroke-dashoffset:0;transition:stroke-dashoffset 1.25s cubic-bezier(.65,0,.2,1),opacity .15s}
+.cuts .ov-safe,.cuts .ov-bleed{transition-delay:.7s}
+.proof figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:34px;padding-top:12px;border-top:1.5px solid var(--black);
+  font:400 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.legend{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 8px;opacity:0;transition:opacity .3s}
+.cuts .legend{opacity:1}
+.legend i{width:16px;height:0;border-top:2px solid var(--cut);margin-left:10px}
+.legend i:first-child{margin-left:0}
+.legend .l-safe{border-top:2px dashed var(--safe)}
+.legend .l-bleed{border-top:2px dashed var(--bleed)}
+.peek{margin-left:auto;color:var(--mid)}
+@media (hover:none){.peek{display:none}}
+
+.loupe{position:fixed;left:0;top:0;z-index:60;width:212px;height:212px;border-radius:50%;overflow:hidden;background:var(--grey);border:1.5px solid var(--black);
+  box-shadow:0 18px 40px -12px rgba(16,16,16,.45),inset 0 0 0 4px rgba(255,255,255,.55);pointer-events:none;opacity:0;scale:.6;transition:opacity .16s,scale .22s var(--ease)}
+.loupe.on{opacity:1;scale:1}
+.loupe svg{display:block;width:100%;height:100%}
+.loupe b{position:absolute;left:50%;bottom:9px;translate:-50% 0;padding:3px 6px 2px;background:var(--black);color:var(--smoke);font:400 10px/1 var(--mono);letter-spacing:.1em}
+.sheet.zoom{cursor:none}
+
+.notes{max-width:560px}
+.notes .kick{color:var(--blue)}
+.idea{margin-top:16px;font:600 clamp(20px,1.72vw,27px)/1.26 var(--grot);letter-spacing:-.02em;text-wrap:pretty}
+.idea b{font-weight:800;color:var(--blue);white-space:nowrap}
+.spec{margin-top:clamp(20px,2.4vw,30px);border-top:1.5px solid var(--black)}
+.spec div{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;padding:9px 0 8px;border-bottom:1px solid rgba(16,16,16,.16);font:400 12.5px/1.5 var(--mono)}
+.spec dt{padding-top:1.5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+.spec dd span{margin-left:12px;color:var(--mid)}
+.look{list-style:none;display:grid;gap:9px;margin-top:22px}
+.look li{position:relative;padding-left:18px;font:400 13.5px/1.65 var(--mono);color:var(--dark);text-wrap:pretty}
+.look li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--blue)}
+.inks{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:24px}
+.ink{display:inline-flex;align-items:center;gap:8px;font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ink i{flex:none;width:26px;height:26px;box-shadow:inset 0 0 0 1px rgba(16,16,16,.2)}
+.ink i.foil{background:linear-gradient(135deg,#8FE3FF,#C4B5FF 28%,#FFB3E4 50%,#FFE9A6 72%,#B0FFD6)}
+.ink i.none{background:repeating-conic-gradient(#fff 0 25%,#D5D5D5 0 50%) 0 0/9px 9px}
+.ink b{font-weight:400;color:var(--mid)}
+.dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:26px;max-width:420px}
+.exp{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;padding:0 14px 0 16px;border:0;text-align:left;
+  background:var(--black);color:var(--smoke);cursor:pointer;transition:background .15s,opacity .15s}
+.exp .lbl{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
+.exp b{font:800 18px/1 var(--grot);letter-spacing:-.015em}
+.exp small{font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.78;white-space:nowrap}
+.exp svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+.exp:hover{background:var(--blue)}
+.exp[disabled]{opacity:.55;cursor:progress}
+
+/* ── to scale, and the notes for whoever prints these ── */
+.lid{padding-top:clamp(22px,3vw,44px)}
+.lid-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:clamp(28px,4.6vw,88px);align-items:center}
+.lid-svg{display:block;width:100%;height:auto;overflow:visible}
+.lid-svg .scale text{font-family:var(--mono);font-size:40px;letter-spacing:.12em;fill:var(--black)}
+.lid-notes .idea{margin-top:0}
+.lid-notes .look{margin-top:20px}
+.pr{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);column-gap:clamp(28px,4.6vw,88px);align-items:start;padding-top:clamp(22px,3vw,44px)}
+.order{width:100%;border-collapse:collapse;font:400 12.5px/1.45 var(--mono)}
+.order caption{caption-side:top;text-align:left;padding-bottom:12px;font:400 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+.order th{padding:0 14px 9px 0;border-bottom:1.5px solid var(--black);font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--mid);white-space:nowrap}
+.order td{padding:11px 14px 10px 0;border-bottom:1px solid rgba(16,16,16,.16);vertical-align:baseline}
+.order td{vertical-align:middle}
+.order td:first-child{width:92px;padding:9px 18px 9px 0}
+.order td:first-child a{display:block}
+.order td:first-child svg{display:block;width:74px;height:58px;filter:drop-shadow(0 1px 1px rgba(16,16,16,.22)) drop-shadow(0 3px 5px rgba(16,16,16,.12))}
+.order td:nth-child(2){color:var(--blue);font-weight:700}
+.order td:nth-child(3){font:800 19px/1 var(--grot);letter-spacing:-.025em;white-space:nowrap}
+.order td:nth-child(3) a{text-decoration:none}
+.order td:nth-child(3) a:hover{color:var(--blue)}
+.order td:last-child,.order th:last-child{padding-right:0;text-align:right;white-space:nowrap}
+.pr-notes{display:grid;gap:22px}
+.pr-notes h3{display:flex;align-items:center;gap:10px;font:400 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.pr-notes h3::before{content:"";flex:none;width:6px;height:6px;background:var(--blue)}
+.pr-notes p{margin-top:7px;font:400 13.5px/1.65 var(--mono);color:var(--dark);text-wrap:pretty}
+.pr-notes code{font:inherit;background:var(--black);color:var(--smoke);padding:1px 6px}
+
+footer{margin-top:var(--gap);background:var(--black);color:var(--smoke)}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:36px 48px;padding-top:clamp(40px,6vw,84px);padding-bottom:clamp(28px,3.4vw,48px)}
+.foot-mark{display:block;width:min(100%,clamp(240px,30vw,430px));height:auto;overflow:visible}
+.foot-mark .lg{fill:var(--smoke)}
+.foot-mark .gt{fill:var(--blue)}
+.foot h2{margin-top:22px;font:800 clamp(24px,2.5vw,38px)/1 var(--grot);letter-spacing:-.035em}
+.foot ul{list-style:none;display:grid;gap:9px;font:400 11.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-align:right;color:#B9B6B4}
+.foot li:first-child{color:var(--smoke)}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--black);color:var(--smoke);
+  font:400 12px/1.4 var(--mono);letter-spacing:.06em;padding:12px 16px;max-width:calc(100vw - 32px);transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .bar-tabs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .bar-tabs i{color:inherit}
+}
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr);row-gap:28px;min-height:0}
+  .pile{width:min(100%,640px)}
+  .hint{align-self:center}
+  .st-grid,.st.rev .st-grid,.lid-grid,.pr{grid-template-columns:minmax(0,1fr);row-gap:30px}
+  .proof{--cl:10px;--co:5px}
+  .st.rev .proof{order:0}
+  .notes{max-width:640px}
+  .st-meta span:first-child,.st-meta i{display:none}
+}
+@media (max-width:620px){
+  :root{--gap:72px}
+  .bar-in{gap:8px}
+  .bar-home span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bar-home{padding-right:10px}
+  .bar-home svg{width:44px;height:12.8px}
+  .bar-tabs a{padding:0 9px}
+  .cutsw{padding:0 11px}
+  .cutsw span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lede{font-size:14.5px}
+  .roll a{grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px}
+  .roll span{display:none}
+  .st-bar{min-height:52px}
+  .st-no{font-size:30px;padding:0 13px 0 12px}
+  .st-bar h2{font-size:14.5px}
+  .st-meta{padding:0 12px;font-size:10.5px}
+  .dim text{font-size:calc(var(--u) * 25px)}
+  .order th:nth-child(3),.order td:nth-child(4),.order th:nth-child(5),.order td:nth-child(6){display:none}
+  .order td:first-child{width:66px;padding-right:12px}
+  .order td:first-child svg{width:54px;height:44px}
+  .foot ul{text-align:left}
+}
+@media (max-width:400px){
+  .bar-tabs a{padding:0 7px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pk{animation:none;transition:none}
+  .cuts .ov-cut,.cuts .ov-safe,.cuts .ov-bleed{transition:none}
+  .loupe,.roll a,.exp,.toast{transition:none}
+}
+@media print{
+  .bar,.hint,.dls,.loupe,.toast,.peek{display:none!important}
+  body{background:#fff}
+  .st{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- the five stickers, drawn once and reused everywhere on the page -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lift" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dy="11" result="far"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/>
+      <feOffset dy="1.6" result="near"/>
+      <feFlood flood-color="#101010" flood-opacity=".17"/><feComposite in2="far" operator="in" result="f"/>
+      <feFlood flood-color="#101010" flood-opacity=".3"/><feComposite in2="near" operator="in" result="n"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="n"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  {{SYMBOLS}}
+</svg>
+
+<header class="bar">
+  <div class="bar-in wrap">
+    <a class="bar-home" href="#top" aria-label="CXC stickers, back to top"><svg viewBox="0 0 559 163" aria-hidden="true" focusable="false"><path d="{{LOGO_D}}"/></svg><span>Stickers</span></a>
+    <nav class="bar-tabs" aria-label="Stickers">{{NAV}}</nav>
+    <button class="cutsw" type="button" aria-pressed="false" title="Show the die lines, safe zones and bleed">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="2" width="12" height="12" rx="3"/></svg>
+      <span>Cut lines <span class="off">off</span><span class="on">on</span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap" id="top">
+  <div class="hero-l">
+    <p class="kick">CXC W27 · Stickers · Draft 01</p>
+    <h1>Peel<br>here<span aria-hidden="true"></span></h1>
+    <p class="lede">Five stickers for CXC W27: a mascot, a mark, a badge, a detector and a sign. Five shapes, four stocks, one blue.</p>
+    <ol class="roll">{{ROLL}}</ol>
+  </div>
+  <div class="hero-r">
+    <div class="pile">{{PILE}}</div>
+    <p class="hint">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg>
+      <span class="m">Drag them around. The clear one is clear.</span><span class="t">To scale with each other. Tap one for its proof.</span>
+    </p>
+  </div>
+</section>
+
+{{SECTIONS}}
+
+<section class="st wrap" id="scale">
+  <header class="st-bar k"><h2>[ To scale ]</h2><span class="st-meta"><span>13-inch lid</span><i></i><span>304 × 212 mm</span></span></header>
+  <div class="lid lid-grid">
+    {{LID}}
+    <div class="notes lid-notes">
+      <p class="idea">All five on a 13-inch lid, at true size, with room left over for everyone else’s.</p>
+      <ul class="look">
+        <li>The hex is the standard 2-inch hex, so it tiles with the ones already there.</li>
+        <li>The detector went over a scratch. Feature, 0.51.</li>
+        <li>Largest is Strata at {{W_STRATA}} mm wide. Smallest is the hex at {{W_SUMMIT}}.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="st wrap" id="print">
+  <header class="st-bar k"><h2>[ Print notes ]</h2><span class="st-meta"><span>5 designs</span><i></i><span>4 stocks</span></span></header>
+  <div class="pr">
+    <table class="order">
+      <caption>The order, as drawn</caption>
+      <thead><tr><th colspan="2">No.</th><th>Sticker</th><th>Cut</th><th>Stock</th><th>Finish</th><th>Size</th></tr></thead>
+      <tbody>{{ORDER}}</tbody>
+    </table>
+    <div class="pr-notes">
+      <article><h3>Colour</h3><p>CXC blue, <code>#1B66FF</code>, is brighter than CMYK reaches. Expect it a touch duller on vinyl, and ask for a printed proof before the run.</p></article>
+      <article><h3>Type</h3><p>Every letter is outlined, so the files need no fonts. The smallest type is {{MIN_PT}} pt, on 03 and 05. Headlines are Inter Tight 800, standing in for Alte Haas Grotesk the way the merch pages do.</p></article>
+      <article><h3>Cut, safe, bleed</h3><p>Live type stays 2 mm inside every cut. The die cuts carry their own white border. The hex bleeds 2 mm past its cut.</p></article>
+      <article><h3>Foil and clear</h3><p>On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. On 04, white ink goes under everything printed except the tint inside the box.</p></article>
+      <article><h3>Files</h3><p>SVG is vector, in millimetres. PNG is 600 dpi on transparent. Switch <code>CUT LINES</code> on and the die line exports too, as its own layer.</p></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot wrap">
+    <div>
+      {{FOOT_MARK}}
+      <h2>Curious minds. Uncharted territory.</h2>
+    </div>
+    <ul>
+      <li>CXC W27 · Stickers · Draft 01</li>
+      <li>UW Data Science Club</li>
+      <li>Waterloo, ON · 43°28'N 80°32'W</li>
+    </ul>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var root=document.documentElement,$=function(s,el){return(el||document).querySelector(s)},$$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // ── cut lines: one switch for every proof on the page ──
+  var sw=$('.cutsw');
+  function cuts(on){root.classList.toggle('cuts',on);sw.setAttribute('aria-pressed',on?'true':'false')}
+  sw.addEventListener('click',function(){cuts(!root.classList.contains('cuts'))});
+  addEventListener('keydown',function(e){
+    if((e.key==='c'||e.key==='C')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))cuts(!root.classList.contains('cuts'));
+  });
+
+  // ── the pile: pick a sticker up and put it somewhere else. A short press is still a link to its proof ──
+  var pile=$('.pile'),top=10;
+  $$('.pk',pile).forEach(function(el){
+    var id=null,sx=0,sy=0,fx=0,fy=0,bx=0,by=0,moved=false;
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='touch'||e.button)return;
+      id=e.pointerId;sx=e.clientX;sy=e.clientY;bx=fx;by=fy;moved=false;
+      try{el.setPointerCapture(id)}catch(_){}
+      el.classList.add('held');el.style.zIndex=++top;
+    });
+    el.addEventListener('pointermove',function(e){
+      if(e.pointerId!==id)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy,w=pile.clientWidth||1;
+      if(!moved&&dx*dx+dy*dy<16)return;
+      moved=true;fx=bx+dx/w*100;fy=by+dy/w*100;
+      el.style.setProperty('--fx',fx.toFixed(3));el.style.setProperty('--fy',fy.toFixed(3));
+    });
+    function drop(e){if(e.pointerId!==id)return;id=null;el.classList.remove('held')}
+    el.addEventListener('pointerup',drop);el.addEventListener('pointercancel',drop);
+    el.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false}});
+    el.addEventListener('dragstart',function(e){e.preventDefault()});
+  });
+
+  // ── holographic foil: the gradient slides as the pointer or the page moves ──
+  var holo=document.getElementById('holo');
+  if(holo){
+    var px=0,py=0,queued=false;
+    var paint=function(){queued=false;var p=px*.34+py*.22+scrollY*.3;holo.setAttribute('gradientTransform','translate('+(p*.84).toFixed(1)+' '+(p*.55).toFixed(1)+')')};
+    var ask=function(){if(!queued){queued=true;requestAnimationFrame(paint)}};
+    addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;ask()},{passive:true});
+    addEventListener('scroll',ask,{passive:true});
+  }
+
+  // ── the loupe: point at a proof to look closer ──
+  var Z=2.6,D=212,lp=document.createElement('div');
+  lp.className='loupe';lp.setAttribute('aria-hidden','true');
+  lp.innerHTML='<svg viewBox="0 0 10 10"><use/></svg><b>×'+Z+'</b>';
+  document.body.appendChild(lp);
+  var lsvg=$('svg',lp),luse=$('use',lp),lon=null;
+  function look(svg,e){
+    var m=svg.getScreenCTM();if(!m)return;
+    var p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),r=D/2/(m.a*Z);
+    lsvg.setAttribute('viewBox',(p.x-r).toFixed(1)+' '+(p.y-r).toFixed(1)+' '+(2*r).toFixed(1)+' '+(2*r).toFixed(1));
+    lp.style.translate=(e.clientX-D/2)+'px '+(e.clientY-D/2)+'px';
+  }
+  function unlook(){if(lon){lon.classList.remove('zoom');lon=null}lp.classList.remove('on')}
+  $$('.sheet').forEach(function(sh){
+    var svg=$('svg',sh),g=$('g[id]',svg);
+    sh.addEventListener('pointermove',function(e){
+      if(e.pointerType!=='mouse')return;
+      if(lon!==sh){unlook();lon=sh;luse.setAttribute('href','#'+g.id);sh.classList.add('zoom');lp.classList.add('on')}
+      look(svg,e);
+    });
+    sh.addEventListener('pointerleave',unlook);
+  });
+  addEventListener('scroll',unlook,{passive:true});
+
+  // ── downloads: each sticker as a file of its own ──
+  var toast=$('.toast'),tt;
+  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2600)}
+  function save(blob,name){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+  function artwork(id,px){
+    var sym=document.getElementById('st-'+id),vb=sym.getAttribute('viewBox'),S=new XMLSerializer(),out='';
+    Array.prototype.forEach.call(sym.children,function(n){
+      if(n.classList.contains('film'))return;                    // the film's glare is the page's, not the printer's
+      if(n.classList.contains('art')&&n.hasAttribute('clip-path')){n=n.cloneNode(true);n.removeAttribute('clip-path')}   // keep the bleed
+      out+=S.serializeToString(n);
+    });
+    if(root.classList.contains('cuts'))out+='<path id="CutContour" d="'+sym.getAttribute('data-cut')+'" fill="none" stroke="#EC008C" stroke-width="0.9"/>';
+    var size=px?'width="'+px[0]+'" height="'+px[1]+'"':'width="'+sym.getAttribute('data-w')+'mm" height="'+sym.getAttribute('data-h')+'mm"';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" '+size+'>'+out+'</svg>';
+  }
+  $$('[data-dl]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=b.getAttribute('data-id'),sym=document.getElementById('st-'+id),name=sym.getAttribute('data-file');
+      if(b.getAttribute('data-dl')==='svg'){save(new Blob([artwork(id)],{type:'image/svg+xml'}),name+'.svg');say('Saved '+name+'.svg');return}
+      var w=Math.round(sym.getAttribute('data-w')/25.4*600),h=Math.round(sym.getAttribute('data-h')/25.4*600);
+      var img=new Image(),u=URL.createObjectURL(new Blob([artwork(id,[w,h])],{type:'image/svg+xml'}));
+      b.disabled=true;
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+        c.toBlob(function(blob){b.disabled=false;if(blob){save(blob,name+'.png');say('Saved '+name+'.png · '+w+' × '+h+' px')}else say('Could not make the PNG here. The SVG will work.')},'image/png');
+      };
+      img.onerror=function(){b.disabled=false;URL.revokeObjectURL(u);say('Could not make the PNG here. The SVG will work.')};
+      img.src=u;
+    });
+  });
+
+  // ── the bar marks whichever sticker is on screen ──
+  var tabs={};$$('.bar-tabs a').forEach(function(a){tabs[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var seen={},io=new IntersectionObserver(function(es){
+      es.forEach(function(e){seen[e.target.id]=e.isIntersecting});
+      Object.keys(tabs).forEach(function(k){if(seen[k])tabs[k].setAttribute('aria-current','true');else tabs[k].removeAttribute('aria-current')});
+    },{rootMargin:'-45% 0px -50% 0px'});
+    Object.keys(tabs).forEach(function(k){var s=document.getElementById(k);if(s)io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
