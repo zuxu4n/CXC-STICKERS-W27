@@ -102,14 +102,14 @@ def build():
         d = smooth_path(g, gap=5, sigma=1.1, tol=0.3)
         art.append(f'<path d="{d}" fill="{TINTS[i + 1]}"/>')
         if i == len(cuts) - 1:                             # the snow cap is bare foil
-            art.append(f'<path d="{d}" fill="url(#holo)" fill-opacity=".62"/>')
+            art.append(f'<path d="{d}" fill="url(#summit-holo)" fill-opacity=".62"/>')
         nxt = cuts[i + 1] if i + 1 < len(cuts) else hi
         if i < len(cuts) - 1:                              # two form lines inside every tint, bare foil too
             for f in (1 / 3, 2 / 3):
                 gg = _above(xs, ys, h, lv + (nxt - lv) * f)
                 if gg is not None:
                     lines.append(smooth_path(gg, gap=5, sigma=1.1, tol=0.3))
-    art.append(f'<path d="{"".join(lines)}" fill="none" stroke="url(#holo)" stroke-opacity=".5" stroke-width="1.15"/>')
+    art.append(f'<path d="{"".join(lines)}" fill="none" stroke="url(#summit-holo)" stroke-opacity=".5" stroke-width="1.15"/>')
     art.append('</g>')
 
     # where the summit is
@@ -145,7 +145,7 @@ def build():
 
     # ── the frame ─────────────────────────────────────────────────────────────────────────
     P = hexagon()
-    art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
+    art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#summit-holo)" stroke-width="2"/>')
     art.append(_edge_text('Curious minds.', P[5], P[0], FRAME + 13, 20.5, 'end', gap=36))
     art.append(_edge_text('Uncharted territory.', P[0], P[1], FRAME + 13, 20.5, 'start', gap=36))
     art.append(_edge_text("43°28'N", P[4], P[3], FRAME + 12, 15.5, 'end', 'mono', 600, 0.08, gap=54, top_out=False))
@@ -157,7 +157,7 @@ def build():
     art.append(text('W27', CX, 366 + lw * 163 / 559 + 26, 19, 'mono', 700, 0.14, 'middle', fill=WHT))
 
     cut = Polygon(hexagon())
-    holo = ('<linearGradient id="holo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150" spreadMethod="repeat">'
+    holo = ('<linearGradient id="summit-holo" data-holo="" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150" spreadMethod="repeat">'
             '<stop offset="0" stop-color="#8FE3FF"/><stop offset=".17" stop-color="#C4B5FF"/><stop offset=".34" stop-color="#FFB3E4"/>'
             '<stop offset=".5" stop-color="#FFE9A6"/><stop offset=".67" stop-color="#B0FFD6"/><stop offset=".84" stop-color="#8FE3FF"/>'
             '<stop offset="1" stop-color="#8FE3FF"/></linearGradient>')

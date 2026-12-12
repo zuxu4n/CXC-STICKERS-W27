@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_hotfix', 's06_bias', 's07_overfit', 's08_wrong', 's09_seed']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -105,31 +105,63 @@ def section(st):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 1760, 1420
-PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1318, 930, 4, 1),
-    'goat': (420, 410, -6, 2),
-    'summit': (1190, 272, 9, 3),
-    'detect': (638, 1095, -3, 4),
-}
+# Two desks, one wide and one for upright screens: (width, height, {sticker: centre x, centre y, turn, stacking order})
+WIDE = (2700, 1800, {
+    'goat': (420, 420, -6, 2),
+    'summit': (1010, 300, 9, 3),
+    'overfit': (1650, 390, -4, 5),
+    'hotfix': (2330, 470, 7, 6),
+    'strata': (760, 1010, 4, 1),
+    'wrong': (1420, 1000, -8, 7),
+    'seed': (2140, 1210, 5, 8),
+    'detect': (430, 1420, -3, 9),
+    'bias': (1210, 1480, 3, 4),
+})
+TALL = (1700, 2800, {
+    'goat': (430, 400, -6, 2),
+    'summit': (1250, 330, 9, 3),
+    'overfit': (1120, 880, -4, 5),
+    'hotfix': (400, 1250, 7, 6),
+    'strata': (1180, 1400, 4, 1),
+    'wrong': (480, 1960, -8, 7),
+    'seed': (1220, 1930, 5, 8),
+    'detect': (520, 2480, -3, 9),
+    'bias': (1230, 2500, 3, 4),
+})
 
 
 def pile(sts):
     by = {s['id']: s for s in sts}
-    assert set(PILE) == set(by), 'PILE places exactly the stickers in MODS'
+    desks = (('', WIDE), ('t', TALL))
+    for _, (_, _, places) in desks:
+        assert set(by) <= set(places), 'each desk has a place for every sticker'
+
+    def across(cx, w, desk, k):
+        return f'--{k}x:{n((cx - w / 2) / desk[0] * 100, 3)}%;--{k}w:{n(w / desk[0] * 100, 3)}%;'
+
     o = []
-    cx, cy, rot, _ = PILE['detect']            # the bug sits on the desk, where the detector is looking
-    o.append(f'<svg class="bug" viewBox="-70 -60 140 120" style="left:{n((cx - 70) / PILE_W * 100, 3)}%;top:{n((cy - 60 + 10) / PILE_H * 100, 3)}%;'
-             f'width:{n(140 / PILE_W * 100, 3)}%" aria-hidden="true"><path d="{bug_d(0, 0, 9)}"/></svg>')
-    for i, (sid, (cx, cy, rot, z)) in enumerate(sorted(PILE.items(), key=lambda kv: kv[1][3])):
+    spot = ''                                  # the bug sits on the desk, where the detector is looking
+    for k, desk in desks:
+        cx, cy, _, _ = desk[2]['detect']
+        spot += across(cx, 140, desk, k) + f'--{k}y:{n((cy - 60 + 10) / desk[1] * 100, 3)}%;'
+    o.append(f'<svg class="bug" viewBox="-70 -60 140 120" style="{spot}" aria-hidden="true"><path d="{bug_d(0, 0, 9)}"/></svg>')
+    for i, sid in enumerate(sorted(by, key=lambda sid: WIDE[2][sid][3])):
         st = by[sid]
         vx, vy, vw, vh = st['vb']
+        css = ''
+        for k, desk in desks:
+            cx, cy, rot, z = desk[2][sid]
+            css += across(cx, vw, desk, k) + f'--{k}y:{n((cy - vh / 2) / desk[1] * 100, 3)}%;--{k}r:{rot}deg;--{k}z:{z};'
         cls = 'pk' + (' clear' if st.get('backing') == 'clear' else '')
         o.append(f'<a class="{cls}" href="#{st["anchor"]}" draggable="false" aria-label="{st["no"]} {esc(st["name"])}, {esc(st["kind"].lower())}" '
-                 f'style="left:{n((cx - vw / 2) / PILE_W * 100, 3)}%;top:{n((cy - vh / 2) / PILE_H * 100, 3)}%;width:{n(vw / PILE_W * 100, 3)}%;'
-                 f'aspect-ratio:{n(vw, 1)}/{n(vh, 1)};--r:{rot}deg;--i:{i};z-index:{z}">'
+                 f'style="{css}aspect-ratio:{n(vw, 1)}/{n(vh, 1)};--i:{i}">'
                  f'<svg viewBox="0 0 {n(vw, 2)} {n(vh, 2)}" aria-hidden="true" focusable="false"><use href="#st-{sid}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></svg></a>')
     return ''.join(o)
+
+
+def fit(desk):
+    """Width per height of a desk, a hair under."""
+    return f'{int((desk[0] / desk[1] - 0.01) * 100) / 100:.2f}'
 
 
 def favicon():
@@ -145,8 +177,8 @@ def b64(name):
         return base64.b64encode(f.read()).decode()
 
 
-def main():
-    sts = [prepare(importlib.import_module(m).build()) for m in MODS]
+def render(sts):
+    """The page, from stickers that prepare() has seen."""
     count = NUM[len(sts)] if len(sts) < len(NUM) else str(len(sts))
     rep = {
         'FONT_GROT': b64('InterTight-latin.woff2'),
@@ -155,8 +187,10 @@ def main():
         'COUNT': count.capitalize(),
         'SYMBOLS': ''.join(symbol(s) for s in sts),
         'PILE': pile(sts),
-        'PILE_RATIO': f'{PILE_W}/{PILE_H}',
-        'PILE_FIT': f'{int((PILE_W / PILE_H - 0.01) * 100) / 100:.2f}',      # width per height, a hair under
+        'PILE_RATIO': f'{WIDE[0]}/{WIDE[1]}',
+        'PILE_FIT': fit(WIDE),
+        'TALL_RATIO': f'{TALL[0]}/{TALL[1]}',
+        'TALL_FIT': fit(TALL),
         'SECTIONS': ''.join(section(s) for s in sts),
     }
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
@@ -165,12 +199,22 @@ def main():
         page = page.replace('{{' + k + '}}', v)
     left = re.findall(r'\{\{[A-Z_]+\}\}', page)
     assert not left, left
+    return page
+
+
+def main():
+    here = [m for m in MODS if os.path.exists(os.path.join(HERE, m + '.py'))]
+    for m in MODS:
+        if m not in here:
+            print(f'  {m}: not drawn yet, left out')
+    sts = [prepare(importlib.import_module(m).build()) for m in here]
+    page = render(sts)
     out = os.path.join(os.path.dirname(HERE), 'index.html')
     with open(out, 'w', encoding='utf-8') as f:
         f.write(page)
     print(f'wrote {out}  {len(page.encode()) / 1024:.0f} KB')
     for s in sts:
-        print(f'  {s["no"]} {s["name"]:8} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm')
+        print(f'  {s["no"]} {s["name"]:10} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm  {len(s["art"]) / 1024:.0f} KB')
 
 
 if __name__ == '__main__':
