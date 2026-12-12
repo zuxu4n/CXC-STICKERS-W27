@@ -18,23 +18,20 @@ CX, CY = W / 2, 232.0               # the logo's axis, and the centre line of it
 BLEED = 20
 SEED = 27
 WORD = 'OVERFIT'
-FACE, SIZE = 'pirata', 205.0
+FACE, WGHT, SIZE, SQUASH = 'rocker', 400, 200.0, 0.74
 SCALES = (1.5, 1.24, 1.07, 1.0, 1.07, 1.24, 1.5)      # the letters swell toward both ends
 GAP = 5.0                           # air between letters, before the balance is struck
 BLACK = '#09090C'
 
 
 def _row():
-    """OVERFIT as seven shapes on a centre line, with the stem of the R standing on x = 0."""
-    cap = -text_shape('I', 0, 0, SIZE, FACE, 400)[0 if False else slice(None)].bounds[1] if False else None
-    gl = text_shape(WORD, 0, 0, SIZE, FACE, 400, each=True, step=0.4)
-    capb = text_shape('E', 0, 0, SIZE, FACE, 400).bounds
-    cap = -capb[1]
+    """OVERFIT as seven shapes on a centre line."""
+    cap = -text_shape('E', 0, 0, SIZE, FACE, WGHT).bounds[1]
     shapes = []
-    for (g, a, b), s in zip(gl, SCALES):
+    for (g, _, _), s in zip(text_shape(WORD, 0, 0, SIZE, FACE, WGHT, each=True, step=0.4), SCALES):
         x0, _, x1, _ = g.bounds
         g = affinity.translate(g, -(x0 + x1) / 2, cap / 2)            # the middle of its cap height on the origin
-        shapes.append(affinity.scale(g, s, s, origin=(0, 0)))
+        shapes.append(affinity.scale(g, s * SQUASH, s, origin=(0, 0)))
     return shapes
 
 
