@@ -37,10 +37,25 @@ python tools/build.py
 
 - `tools/s01_goat.py` to `tools/s04_detect.py`: one module per sticker
 - `tools/lib.py`: the shared kit (palette, the exact logo paths, the pixel goat, outlined text, die lines)
-- `tools/build.py` and `tools/page.html`: the page
+- `tools/build.py` and `tools/page.html`: the page, on its own and as a merch page
 - `tools/preview.py`: one sticker on its own, for working on it
 
 Units are tenths of a millimetre, so 10 units is 1 mm. All type on the stickers is outlined.
+
+### The page in the merch portfolio
+
+The same build writes the sticker page of the merch portfolio, given a checkout of CXC-MERCH-PORTFOLIO:
+
+```bash
+pip install resvg-py pillow
+python tools/build.py --merch ../CXC-MERCH-PORTFOLIO
+```
+
+- It writes `cxc-stickers.html` there: this page with the portfolio's top bar, its web fonts, and the author and link preview tags read from its `index.html`.
+- It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold.
+- A link from the main page such as `cxc-stickers.html#strata` opens the page with that sticker first.
+
+Change a sticker here, then run both commands, so the two pages stay the same.
 
 ## Fonts
 

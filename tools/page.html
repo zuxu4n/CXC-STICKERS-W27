@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{{#ALONE}}
 <title>CXC Stickers</title>
 <meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map and a clear object-detection box. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
@@ -10,6 +11,16 @@
 <meta property="og:title" content="CXC Stickers">
 <meta property="og:description" content="{{COUNT}} sticker drafts for CXC W27.">
 <link rel="icon" href="{{FAVICON}}">
+{{/ALONE}}
+{{#MERCH}}
+<title>CXC Stickers</title>
+<meta name="description" content="{{MERCH_TEXT}}">
+{{SHARED_HEAD}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@200..800&family=Inter+Tight:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+{{/MERCH}}
 <!--
   CXC W27 · STICKERS
 
@@ -18,12 +29,21 @@
   standing in for Alte Haas Grotesk, as on the merch pages. Every letter on a sticker is outlined,
   so the artwork does not depend on a font.
 
+{{#ALONE}}
   This file is generated. The stickers are drawn by the modules in tools/ and laid into
   tools/page.html by tools/build.py. Edit those, then run:  python tools/build.py
+{{/ALONE}}
+{{#MERCH}}
+  This file is generated, in the CXC-STICKERS-W27 repository. The stickers are drawn by the modules
+  in its tools/ folder and laid into tools/page.html by tools/build.py. Edit those, not this file,
+  then run there:  python tools/build.py --merch <this folder>
+{{/MERCH}}
 -->
 <style>
+{{#ALONE}}
 @font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;src:url(data:font/woff2;base64,{{FONT_GROT}}) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:200 800;src:url(data:font/woff2;base64,{{FONT_MONO}}) format('woff2')}
+{{/ALONE}}
 :root{
   /* the stickers on a grey desk, then each one as large as the screen lets it be, with its files under it */
   --grey:#E8E8E8;--smoke:#F7F7F7;--dark:#333130;--black:#101010;--blue:#1B66FF;
@@ -113,9 +133,20 @@ main{padding-bottom:var(--gap)}
   body{background:#fff}
   .st{break-inside:avoid}
 }
+{{#MERCH}}
+
+/* ── in the merch folder the top bar (nav.css) sits above the desk, so the pile gives up the bar's height ── */
+.top{padding-top:clamp(8px,1.6vw,24px);--room:calc(224px + 1.6 * clamp(14px,2vw,30px))}
+{{/MERCH}}
 </style>
 </head>
 <body>
+{{#MERCH}}
+
+<header class="cxnav" data-here="{{MERCH_FILE}}"><a class="cxnav-home" href="index.html"><span class="t">All merch</span></a></header>
+<script src="pages.js"></script>
+<script src="nav.js"></script>
+{{/MERCH}}
 
 <!-- the stickers, drawn once and reused everywhere on the page -->
 <svg class="defs" aria-hidden="true" focusable="false">
@@ -138,6 +169,19 @@ main{padding-bottom:var(--gap)}
 <div class="top" id="top"><div class="pile">{{PILE}}</div></div>
 {{SECTIONS}}
 </main>
+{{#MERCH}}
+<script>
+/* a sticker picked on the main page (#strata) comes first and lies on top of the pile, and the page opens at its top:
+   no element has that id, so the browser does not scroll */
+(function(){
+  var k='';try{k=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  var m=document.querySelector('main');if(!k||!m||!window.CSS)return;
+  var s=m.querySelector('section.st[data-key="'+CSS.escape(k)+'"]');if(!s)return;
+  m.insertBefore(s,m.querySelector('section.st'));
+  var p=m.querySelector('.pk[href="#'+s.id+'"]');if(p)p.style.zIndex=9;
+})();
+</script>
+{{/MERCH}}
 
 <div class="toast" role="status" aria-live="polite"></div>
 
@@ -181,15 +225,19 @@ main{padding-bottom:var(--gap)}
   // ── downloads: each sticker as a file of its own ──
   var toast=$('.toast'),tt;
   function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2600)}
+{{#ALONE}}
   // a page shown inside a Claude artifact cannot start a download itself: there the host saves the file for it
   var hosted=!!(window.claude&&typeof window.claude.use==='function'),saver=null,asked=false;
   if(hosted){try{window.claude.use('downloads').then(function(d){saver=d||null;asked=true},function(){asked=true})}catch(_){asked=true}}
+{{/ALONE}}
   function save(blob,name,done){
+{{#ALONE}}
     if(hosted){
       if(!saver){say(asked?'This view cannot save files. Copy the SVG instead.':'One moment, still loading.');return}
       saver.save({filename:name,data:blob}).then(function(){say(done)},function(e){say(e&&e.code==='declined'?'Not saved.':'Could not save the file here.')});
       return;
     }
+{{/ALONE}}
     var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
     say(done);
   }

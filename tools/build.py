@@ -1,6 +1,8 @@
-"""CXC W27 stickers: draw the stickers and write ../index.html.
+"""CXC W27 stickers: draw the stickers and write their page.
 
-    python tools/build.py
+    python tools/build.py                   the page on its own: ../index.html
+    python tools/build.py --merch FOLDER    the page as one of the merch pages: FOLDER/cxc-stickers.html,
+                                            and a picture of each sticker for the main page there
 
 Each sticker is a module, named in MODS, whose build() returns its artwork and its cut line.
 This file lays them into the page template (page.html): once together as a pile on the desk,
@@ -11,6 +13,7 @@ Units everywhere are tenths of a millimetre: 10 units = 1 mm.
 import base64
 import html
 import importlib
+import io
 import os
 import re
 import sys
@@ -24,6 +27,10 @@ from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+# in the merch folder: the page's file, its name on the buttons there, and the pictures of the stickers
+MERCH_FILE, MERCH_TITLE = 'cxc-stickers.html', 'Stickers'
+CARD_DIR, CARD_PPU, CARD_PAD = 'assets/index', 0.8, 4      # 8 pixels to the millimetre, and a little air round the cut
 
 # a pixel bug for the detector to look at. It lives on the desk, never on the sticker
 BUG = ['...#.....#...', '....#...#....', '.....###.....', '.#..#####..#.', '..####.####..', '...###.###...',
@@ -50,14 +57,11 @@ def prepare(st):
     return st
 
 
-def symbol(st):
-    """The sticker as an object: its backing, then its artwork. Everything else on the page is a <use> of this."""
+def inside(st):
+    """What a sticker is made of: its backing, then its artwork."""
     sid = st['id']
-    vx, vy, vw, vh = st['vb']
     clear = st.get('backing') == 'clear'
-    o = [f'<symbol id="st-{sid}" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" '
-         f'data-w="{n(vw / 10, 2)}" data-h="{n(vh / 10, 2)}" data-file="{st["file"]}">',
-         f'<defs>{st.get("defs", "")}']
+    o = [f'<defs>{st.get("defs", "")}']
     if st.get('bleed'):
         o.append(f'<clipPath id="{sid}-cut"><path d="{st["cut"]}"/></clipPath>')
     if clear:
@@ -72,27 +76,44 @@ def symbol(st):
     else:
         o.append(f'<path class="back" d="{st["cut"]}" fill="#FFFFFF"/>')
     clip = f' clip-path="url(#{sid}-cut)"' if st.get('bleed') else ''
-    o.append(f'<g class="art"{clip}>{st["art"]}</g></symbol>')
+    o.append(f'<g class="art"{clip}>{st["art"]}</g>')
     return ''.join(o)
+
+
+def symbol(st):
+    """The sticker as an object. Everything else on the page is a <use> of this."""
+    vx, vy, vw, vh = st['vb']
+    return (f'<symbol id="st-{st["id"]}" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" '
+            f'data-w="{n(vw / 10, 2)}" data-h="{n(vh / 10, 2)}" data-file="{st["file"]}">{inside(st)}</symbol>')
+
+
+def under(st):
+    """What lies on the desk beneath a clear sticker: something for the detector to find."""
+    if st.get('backing') != 'clear':
+        return ''
+    ax, ay = st['aim']
+    return f'<path d="{bug_d(ax, ay, 9)}" fill="#333130" transform="rotate(-14 {n(ax)} {n(ay)})"/>'
+
+
+def spot(st, merch):
+    """The id of a sticker's large view. A merch page keeps the sticker's own name free: a link from the main page
+    uses it (cxc-stickers.html#strata), and no element may answer to it, or the browser would scroll down to it."""
+    return f's{st["no"]}' if merch else st['anchor']
 
 
 DL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg>'
 COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg>'
 
 
-def section(st):
+def section(st, merch=False):
     """One sticker, large, and its download buttons."""
     sid, name = st['id'], esc(st['name'])
     vx, vy, vw, vh = st['vb']
-    clear = st.get('backing') == 'clear'
-    under = ''
-    if clear:      # something on the desk for the detector to find
-        ax, ay = st['aim']
-        under = f'<path d="{bug_d(ax, ay, 9)}" fill="#333130" transform="rotate(-14 {n(ax)} {n(ay)})"/>'
-    shadow = '' if clear else ' filter="url(#lift)"'
+    shadow = '' if st.get('backing') == 'clear' else ' filter="url(#lift)"'
+    key = f' data-key="{st["anchor"]}"' if merch else ''
     return f'''
-<section class="st" id="{st["anchor"]}" style="--ar:{vw / vh:.4f}">
-  <div class="big"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg></div>
+<section class="st" id="{spot(st, merch)}"{key} style="--ar:{vw / vh:.4f}">
+  <div class="big"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg></div>
   <div class="tag">
     <h2><i>{st["no"]}</i>{name}</h2>
     <div class="dls">
@@ -114,7 +135,7 @@ PILE = {            # centre x, centre y, turn, stacking order
 }
 
 
-def pile(sts):
+def pile(sts, merch=False):
     by = {s['id']: s for s in sts}
     assert set(PILE) == set(by), 'PILE places exactly the stickers in MODS'
     o = []
@@ -125,7 +146,7 @@ def pile(sts):
         st = by[sid]
         vx, vy, vw, vh = st['vb']
         cls = 'pk' + (' clear' if st.get('backing') == 'clear' else '')
-        o.append(f'<a class="{cls}" href="#{st["anchor"]}" draggable="false" aria-label="{st["no"]} {esc(st["name"])}, {esc(st["kind"].lower())}" '
+        o.append(f'<a class="{cls}" href="#{spot(st, merch)}" draggable="false" aria-label="{st["no"]} {esc(st["name"])}, {esc(st["kind"].lower())}" '
                  f'style="left:{n((cx - vw / 2) / PILE_W * 100, 3)}%;top:{n((cy - vh / 2) / PILE_H * 100, 3)}%;width:{n(vw / PILE_W * 100, 3)}%;'
                  f'aspect-ratio:{n(vw, 1)}/{n(vh, 1)};--r:{rot}deg;--i:{i};z-index:{z}">'
                  f'<svg viewBox="0 0 {n(vw, 2)} {n(vh, 2)}" aria-hidden="true" focusable="false"><use href="#st-{sid}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></svg></a>')
@@ -145,32 +166,117 @@ def b64(name):
         return base64.b64encode(f.read()).decode()
 
 
-def main():
-    sts = [prepare(importlib.import_module(m).build()) for m in MODS]
-    count = NUM[len(sts)] if len(sts) < len(NUM) else str(len(sts))
+def shared_head(folder, text):
+    """The part of a merch page's head that follows the main page there: who made it, where the pages live, and the
+    picture that link previews show. It is read from the main page, so this page never falls out of step with it."""
+    with open(os.path.join(folder, 'index.html'), encoding='utf-8') as f:
+        head = f.read().split('</head>')[0]
+    o = re.findall(r'<meta name="author"[^>]*>', head)[:1]
+    o += re.findall(r'<!-- link previews[^>]*-->', head)[:1]
+    o += ['<meta property="og:type" content="website">', '<meta property="og:title" content="CXC Stickers">',
+          f'<meta property="og:description" content="{text}">']
+    home = re.search(r'<meta property="og:url" content="([^"]+)"', head)
+    if home:
+        o.append(f'<meta property="og:url" content="{home.group(1).rstrip("/")}/{MERCH_FILE}">')
+    o += re.findall(r'<meta property="og:image[^"]*"[^>]*>', head)
+    o += re.findall(r'<meta name="twitter:card"[^>]*>', head)[:1]
+    return '\n'.join(o)
+
+
+def render(sts, folder=None):
+    """The page: on its own, or, given the merch folder, as one of the pages there."""
+    merch = folder is not None
+    count = (NUM[len(sts)] if len(sts) < len(NUM) else str(len(sts))).capitalize()
     rep = {
-        'FONT_GROT': b64('InterTight-latin.woff2'),
-        'FONT_MONO': b64('AtkinsonHyperlegibleMono-latin.woff2'),
-        'FAVICON': favicon(),
-        'COUNT': count.capitalize(),
+        'COUNT': count,
         'SYMBOLS': ''.join(symbol(s) for s in sts),
-        'PILE': pile(sts),
+        'PILE': pile(sts, merch),
         'PILE_RATIO': f'{PILE_W}/{PILE_H}',
         'PILE_FIT': f'{int((PILE_W / PILE_H - 0.01) * 100) / 100:.2f}',      # width per height, a hair under
-        'SECTIONS': ''.join(section(s) for s in sts),
+        'SECTIONS': ''.join(section(s, merch) for s in sts),
     }
+    if merch:
+        text = f'{count} sticker drafts for CXC W27, each as an SVG and a 600 dpi PNG.'
+        rep.update({'MERCH_FILE': MERCH_FILE, 'MERCH_TEXT': text, 'SHARED_HEAD': shared_head(folder, text)})
+    else:
+        rep.update({'FONT_GROT': b64('InterTight-latin.woff2'), 'FONT_MONO': b64('AtkinsonHyperlegibleMono-latin.woff2'), 'FAVICON': favicon()})
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
+    # {{#ALONE}} … {{/ALONE}} is kept only in the page on its own, {{#MERCH}} … {{/MERCH}} only in the merch page
+    keep = 'MERCH' if merch else 'ALONE'
+    page = re.sub(r'\{\{#(ALONE|MERCH)\}\}\n?(.*?)\{\{/\1\}\}\n?', lambda m: m.group(2) if m.group(1) == keep else '', page, flags=re.S)
     for k, v in rep.items():
         page = page.replace('{{' + k + '}}', v)
-    left = re.findall(r'\{\{[A-Z_]+\}\}', page)
+    left = re.findall(r'\{\{[#/]?[A-Z_]+\}\}', page)
     assert not left, left
-    out = os.path.join(os.path.dirname(HERE), 'index.html')
+    return page
+
+
+# ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
+# Left to right as the fan lies. The third card lies on top and the outer two at the bottom, so the narrow hexagon
+# goes third and the two widest go outside, where their ends show. The number is where a sticker sits in the height
+# of its picture: 0 at the head, 1 on the foot. The goat is the tallest, so it stands behind and looks over the rest.
+FAN = [('strata', 1), ('goat', 0), ('summit', 1), ('detect', 1)]
+FAN_ROOM = 1.12          # a picture's height, in tallest stickers: the room the goat needs to get its face clear
+
+
+def card(st, height, seat):
+    """One sticker alone on a transparent ground, trimmed to its cut at the sides: the picture of it that the main
+    merch page deals in a fan. Every picture is `height` tall, so the stickers stay to scale with each other."""
+    x0, y0, x1, y1 = st['cut_shape'].bounds
+    w = x1 - x0 + 2 * CARD_PAD
+    top = y0 - CARD_PAD - (height - 2 * CARD_PAD - (y1 - y0)) * seat
+    px = (round(w * CARD_PPU), round(height * CARD_PPU))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(x0 - CARD_PAD, 2)} {n(top, 2)} {n(w, 2)} {n(height, 2)}" '
+           f'width="{px[0]}" height="{px[1]}">{under(st)}{inside(st)}</svg>')
+    return svg, px
+
+
+def cards(sts, folder):
+    """Write the pictures for the main merch page, and say what its list of pages (pages.js) should hold."""
+    try:
+        import resvg_py
+        from PIL import Image
+    except ImportError as e:
+        raise SystemExit(f'the pictures for the main page need two more packages ({e.name} is missing):  pip install resvg-py pillow')
+    by = {s['id']: s for s in sts}
+    assert sorted(i for i, _ in FAN) == sorted(by), 'FAN deals exactly the stickers in MODS'
+    height = max(s['cut_shape'].bounds[3] - s['cut_shape'].bounds[1] for s in sts) * FAN_ROOM + 2 * CARD_PAD
+    os.makedirs(os.path.join(folder, CARD_DIR), exist_ok=True)
+    rows = []
+    wn, wa = max(len(s['name']) for s in sts) + 3, max(len(s['anchor']) for s in sts) + 4      # so the columns line up
+    for st, seat in ((by[i], seat) for i, seat in FAN):
+        svg, px = card(st, height, seat)
+        png = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=px[0], height=px[1]))
+        img = f'{CARD_DIR}/sticker-{st["anchor"]}.webp'
+        Image.open(io.BytesIO(png)).convert('RGBA').save(os.path.join(folder, img), 'WEBP', quality=88, method=6)
+        name, href = f"'{st['name']}',", f"'#{st['anchor']}',"
+        rows.append(f"      {{ name: {name:{wn}} href: {href:{wa}} img: '{img}' }}")
+        print(f'wrote {os.path.join(folder, img)}  {px[0]} × {px[1]} px')
+    print(f"\nthe entry for {os.path.join(folder, 'pages.js')}:\n  {{\n    href: '{MERCH_FILE}',\n    title: '{MERCH_TITLE}',\n    designs: [\n"
+          + ',\n'.join(rows) + '\n    ]\n  }')
+
+
+def main():
+    args = sys.argv[1:]
+    folder = None
+    if args:
+        if len(args) != 2 or args[0] != '--merch':
+            raise SystemExit(__doc__)
+        folder = os.path.abspath(args[1])
+        for need in ('index.html', 'pages.js', 'nav.js', 'nav.css'):
+            if not os.path.exists(os.path.join(folder, need)):
+                raise SystemExit(f'{folder} does not look like the merch folder: it has no {need}')
+    sts = [prepare(importlib.import_module(m).build()) for m in MODS]
+    page = render(sts, folder)
+    out = os.path.join(folder, MERCH_FILE) if folder else os.path.join(os.path.dirname(HERE), 'index.html')
     with open(out, 'w', encoding='utf-8') as f:
         f.write(page)
     print(f'wrote {out}  {len(page.encode()) / 1024:.0f} KB')
     for s in sts:
         print(f'  {s["no"]} {s["name"]:8} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm')
+    if folder:
+        cards(sts, folder)
 
 
 if __name__ == '__main__':
