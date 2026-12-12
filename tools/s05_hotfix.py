@@ -172,6 +172,12 @@ def _above(xs, ys, f, level, least=14.0):
     return out
 
 
+def _solid(g, least=5.0):
+    """Only the areas of a shape: what is left of it after a cut can include stray lines and specks."""
+    parts = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area >= least]
+    return unary_union(parts) if parts else None
+
+
 def _keyed(d, w=2.6, extra=''):
     """An overlay line: white, with a dark keyline so it holds on any band."""
     return (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{n(w + 2.8)}" stroke-linecap="round"{extra}/>'
@@ -197,16 +203,15 @@ def build():
            f'<path d="{fit_path(scene, 0.2)}" fill="{HEAT[0]}"/>']
     for i, lv in enumerate(LEVELS):
         g = _above(xs, ys, full, lv)
+        g = _solid(g.intersection(scene)) if g is not None else None
         if g is not None:
-            g = g.intersection(scene)
-            if not g.is_empty:
-                art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
+            art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
+    lap = outside.union(box(-M, FT - 1, W + M, FT + 1.2))        # the two halves of a horn overlap by a hair
     for i, lv in enumerate(LEVELS):                              # the horns again, where they are out of the frame
         g = _above(xs, ys, goat, lv)
+        g = _solid(g.intersection(lap if i > 3 else outside)) if g is not None else None
         if g is not None:
-            g = g.intersection(outside)
-            if not g.is_empty:
-                art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
+            art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
 
     # ── the goat's own marks: slot pupils, nostrils, the line of the mouth ────────────────
     hx = lambda v: CX + v * HS
@@ -232,7 +237,7 @@ def build():
     reading = T_COLD + (T_HOT - T_COLD) * (band + 0.5) / len(HEAT)
     art.append(_osd(f'SPOT {reading:.1f}°C', 27, FT + 44))
     art.append(_osd('FRI 16:59', W - 27, FT + 44, anchor='end'))
-    art.append(f'<circle cx="34" cy="{n(BAR - 30.5)}" r="6.5" fill="{HEAT[8]}"/>' + _osd('PROD', 48, BAR - 22))
+    art.append(f'<circle cx="34" cy="{n(BAR - 19 - 7.8)}" r="6.5" fill="{HEAT[8]}"/>' + _osd('PROD', 48, BAR - 19))
     # the palette, hot at the top
     bx, by, bw, cell = 506.0, 446.0, 14.0, 11.0
     for i, c in enumerate(reversed(HEAT)):
@@ -256,16 +261,15 @@ def build():
         px = np.linspace(x0 - 10, x1 + 10, 80)
         wave = yk + 2.4 * np.sin(px / 21.0 + k * 1.7) + 1.2 * np.sin(px / 8.3 + k)
         slab = Polygon([(x0 - 10, y0 - 10), *zip(px, wave), (x1 + 10, y0 - 10)])
-        art.append(f'<path d="{fit_path(word.intersection(slab), 0.2)}" fill="{tones[k]}"/>')
+        art.append(f'<path d="{fit_path(_solid(word.intersection(slab), 1.0), 0.2)}" fill="{tones[k]}"/>')
     art.append(_osd('CXC W27', W - 27, base - 3, 30, 'end'))
     tx = W - 27 - text_w('CXC W27', 30, 'vt323', 400, 0.02) - 50          # a battery on its last bar
     art.append(f'<rect x="{n(tx)}" y="{n(base - 20)}" width="30" height="16" fill="none" stroke="{WHITE}" stroke-width="2.6"/>'
                f'<rect x="{n(tx + 31.3)}" y="{n(base - 16)}" width="3.4" height="8" fill="{WHITE}"/>'
                f'<rect x="{n(tx + 3.6)}" y="{n(base - 16.4)}" width="5.6" height="8.8" fill="{HEAT[8]}"/>')
 
-    print('cut bounds', [round(v, 1) for v in cut.bounds])
     return dict(
         id='hotfix', anchor='hotfix', no='05', name='Hotfix', w=W, h=H, bleed=BLEED,
         art=''.join(art), defs='', cut=fit_path(cut, 0.15), cut_shape=cut,
-        kind='Thermal goat', alt='Sticker 05: a goat seen by a thermal camera.',
+        kind='Thermal goat', alt='Sticker 05: a goat seen head-on by a thermal camera, banded from cold violet to white-hot eyes, its ringed, curled horns breaking out of the top of the frame; the readout says Friday 16:59, PROD, HOTFIX.',
     )

@@ -427,19 +427,28 @@ def _fit_d(pts, closed, tol, corner, p):
 def fit_path(g, tol=0.3, corner=30.0, p=1, gap=None):
     """A shapely shape → compact path data: cubic Béziers within `tol` of the outline, with every corner
     sharper than `corner` degrees kept as a corner. For outlines that are already dense (flattened
-    type, warped or buffered shapes, contours). Lines are accepted too, and come back as open paths."""
+    type, warped or buffered shapes, contours). Lines are accepted too, and come back as open paths.
+    The crumbs that shape arithmetic leaves behind (rings of no length, stray points) are dropped."""
     gap = gap or max(1.5, 6 * tol)
-    out = []
     if g is None or g.is_empty:
         return ''
-    kinds = getattr(g, 'geoms', [g])
-    for part in kinds:
+
+    def run(r, closed):
+        if r.length < 4 * tol:
+            return ''
+        try:
+            r = shapely.segmentize(r, gap)
+        except shapely.errors.GEOSException:
+            pass
+        return _fit_d(r.coords, closed, tol, corner, p)
+
+    out = []
+    for part in getattr(g, 'geoms', [g]):
         if part.geom_type == 'Polygon':
-            for r in [part.exterior, *part.interiors]:
-                out.append(_fit_d(shapely.segmentize(r, gap).coords, True, tol, corner, p))
+            out += [run(r, True) for r in [part.exterior, *part.interiors]]
         elif part.geom_type in ('LineString', 'LinearRing'):
-            out.append(_fit_d(shapely.segmentize(part, gap).coords, part.geom_type == 'LinearRing', tol, corner, p))
-        else:
+            out.append(run(part, part.geom_type == 'LinearRing'))
+        elif hasattr(part, 'geoms'):
             out.append(fit_path(part, tol, corner, p, gap))
     return ''.join(out)
 

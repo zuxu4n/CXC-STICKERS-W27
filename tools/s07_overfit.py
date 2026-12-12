@@ -12,7 +12,7 @@ from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
-from lib import fit_path, n, text, text_shape, text_w
+from lib import fit_path, n, sweep, text, text_shape, text_w
 
 W, H = 840.0, 520.0                 # 84 × 52 mm artboard; the cut is found from the logo
 CX, CY = W / 2, 236.0               # the logo's axis, and the centre line of its letters
@@ -41,7 +41,7 @@ def _letters():
     y = r.bounds[1] + 0.3 * (r.bounds[3] - r.bounds[1])
     cross = r.intersection(LineString([(r.bounds[0] - 5, y), (r.bounds[2] + 5, y)]))
     first = min((s.bounds for s in getattr(cross, 'geoms', [cross])), key=lambda b: b[0])
-    return unary_union([affinity.translate(g, -(first[0] + first[2]) / 2, 0) for g in row])
+    return [affinity.translate(g, -(first[0] + first[2]) / 2, 0) for g in row]
 
 
 def _mirror(g):
@@ -51,7 +51,7 @@ def _mirror(g):
 def _parts(g):
     if g.is_empty:
         return []
-    return [g] if g.geom_type == 'Polygon' else [q for part in g.geoms for q in _parts(part)]
+    return [g] if g.geom_type == 'Polygon' else [q for part in getattr(g, 'geoms', []) for q in _parts(part)]
 
 
 def _clean(g, grid=0.02, tol=0.04):
@@ -69,34 +69,34 @@ def _runs(g, x):
 
 
 class Ground:
-    """The edge of the word, seen from above or from below. Ornament grows only beyond it, so that no
-    thorn ever crosses a letter: sky(True) is everything over the letters, sky(False) everything under."""
+    """The edge of the word, seen from above and from below. Ornament grows only beyond it, so no thorn
+    ever crosses a letter or falls into the slot between two: open(True) is everything over the letters,
+    open(False) everything under them."""
 
-    def __init__(self, ink, reach=9.0, step=1.0):
-        x0, _, x1, _ = ink.bounds
-        self.xs = np.arange(math.floor(x0) - 1, math.ceil(x1) + 1 + step, step)
-        self.edge = {}
-        k = int(reach / step)
+    def __init__(self, row):
+        self.ink = unary_union(row)
+        self.twin = _mirror(self.ink)
+        self.shade = {}
+        thin = self.ink.simplify(0.05)
         for top in (True, False):
-            ys = np.array([(r[0][0] if top else r[-1][1]) if r else np.nan for r in (_runs(ink, x) for x in self.xs)])
-            ok = np.nonzero(~np.isnan(ys))[0]
-            ys = np.interp(np.arange(len(ys)), ok, ys[ok])
-            win = np.lib.stride_tricks.sliding_window_view(np.pad(ys, k, mode='edge'), 2 * k + 1)
-            self.edge[top] = (ys, win.min(1) if top else win.max(1))
+            lids = []                                    # shut the slots between neighbours
+            for a, b in zip(row, row[1:]):
+                xa, xb = a.bounds[2] - 2.5, b.bounds[0] + 2.5
+                ya, yb = _runs(a, xa), _runs(b, xb)
+                ya, yb = (ya[0][0], yb[0][0]) if top else (ya[-1][1], yb[-1][1])
+                d = 5 if top else -5
+                lids.append(Polygon([(xa, ya), (xb, yb), (xb, yb + d), (xa, ya + d)]))
+            self.shade[top] = sweep(unary_union([thin, *lids]).buffer(0), 0, 1500 if top else -1500)
 
     def y(self, x, top):
-        """How far a root at x has to reach to be in ink on both halves."""
-        ys = self.edge[top][0]
-        a, b = np.interp(x, self.xs, ys), np.interp(-x, self.xs, ys)
-        return max(a, b) if top else min(a, b)
+        """How deep a root at x has to start so that it is in ink on both halves of the word."""
+        a, b = _runs(self.ink, x), _runs(self.twin, x)
+        assert a and b, f'no ink to root in at x = {x}'
+        return max(a[0][0], b[0][0]) if top else min(a[-1][1], b[-1][1])
 
-    def sky(self, top, lap=2.5):
-        env = self.edge[top][1]
-        far, lap = (-900, lap) if top else (900, -lap)
-        pts = [(self.xs[0] - 600, far), (self.xs[0] - 600, env[0] + lap)]
-        pts += [(x, y + lap) for x, y in zip(self.xs, env)]
-        pts += [(self.xs[-1] + 600, env[-1] + lap), (self.xs[-1] + 600, far)]
-        return Polygon(pts).buffer(0)
+    def open(self, top, lap=0.0):
+        """Everything beyond the letters on that side, and `lap` units into them."""
+        return box(-2000, -2000, 2000, 2000).difference(affinity.translate(self.shade[top], 0, lap if top else -lap))
 
 
 # ── thorns ────────────────────────────────────────────────────────────────────────────────
@@ -179,8 +179,9 @@ def _barb(mid, t, side, turn, ln, foot=None, hook=0.12, steps=10):
 
 
 def build():
-    ink = _letters()
-    gnd = Ground(ink)
+    row = _letters()
+    ink = unary_union(row)
+    gnd = Ground(row)
     rng = np.random.default_rng(SEED)
     tops, bots, mids = [], [], []               # the ornament of the right half; the left is its reflection
 
@@ -218,15 +219,14 @@ def build():
 
     tops = unary_union(tops)
     bots = unary_union(bots)
-    edge = Ground(ink, reach=0.0, step=0.5)     # the letters' own top and bottom edge
-    over = unary_union([tops, _mirror(tops), *axis_t]).intersection(edge.sky(True, 1.5))
-    under = unary_union([bots, _mirror(bots), *axis_b]).intersection(edge.sky(False, 1.5))
+    over = unary_union([tops, _mirror(tops), *axis_t]).intersection(gnd.open(True, 1.5))
+    under = unary_union([bots, _mirror(bots), *axis_b]).intersection(gnd.open(False, 1.5))
     orn = unary_union([over, under])
     logo = unary_union([ink, orn])
     # every joint gets a fillet, as if the thing were drawn in one piece: but never between two letters
     R = 4.5
     web = logo.buffer(R, quad_segs=16).buffer(-R, quad_segs=16)
-    web = web.intersection(unary_union([edge.sky(True, 0.0), edge.sky(False, 0.0)]))
+    web = web.intersection(unary_union([gnd.open(True), gnd.open(False)]))
     logo = _clean(unary_union([logo, web]))
     logo = affinity.translate(logo, CX, CY)
 

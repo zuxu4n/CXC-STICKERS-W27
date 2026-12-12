@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 from lib import MONO_ADV, _polys, fit_path, n, sweep, text, text_shape
@@ -26,7 +26,7 @@ TONES = 96                   # how finely the bevel is turned
 MITRE = 6.0                  # how long a mitre may run before it is cropped, in rim widths
 TOL = 0.25
 NAVY = '#0B0A2E'
-PINK, BLUE, CYAN = '#FF3EB5', '#2D5BFF', '#5FE3FF'
+PINK, BLUE = '#FF3EB5', '#2D5BFF'
 
 # what a bevel face shows, by the way it looks: 0 right, 90 down, 180 left, 270 up (degrees, on the sheet)
 BEVEL = [(0, '#3A3FD6'), (40, '#150D4F'), (70, '#0B0733'), (100, '#2A167F'), (135, '#5E54E6'),
@@ -95,7 +95,7 @@ def bevel(shape, width, tones=TONES, corner=24.0):
             runs = [(a, b) for a, b in zip(cs, cs[1:] + [cs[0] + k])] if cs else [(0, k)]
             for a, b in runs:
                 vi, ei = np.arange(a, b + 1) % k, np.arange(a, b) % k
-                V, Te, Me = P[vi].copy(), T[ei], M[ei]
+                V, Me = P[vi].copy(), M[ei]
                 VN = np.empty_like(V)
                 mid = Me[:-1] + Me[1:]
                 mid /= np.maximum(np.hypot(*mid.T), 1e-9)[:, None]
@@ -141,7 +141,7 @@ def bevel(shape, width, tones=TONES, corner=24.0):
         g = unary_union(parts).buffer(0.25).intersection(rim)
         if not g.is_empty:
             out[t] = g
-    return rim, out
+    return out
 
 
 def star(cx, cy, r, waist=0.16, turn=0.0):
@@ -156,15 +156,6 @@ def star(cx, cy, r, waist=0.16, turn=0.0):
         w, e = pts[i + 1], pts[(i + 2) % 8]
         d += f'Q{n(w[0])} {n(w[1])} {n(e[0])} {n(e[1])}'
     return d + 'Z'
-
-
-def star_shape(cx, cy, r, waist=0.16):
-    pts = []
-    for i in range(8):
-        a = math.radians(i * 45 - 90)
-        rr = r if i % 2 == 0 else r * waist
-        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-    return Polygon(pts)
 
 
 def build():
@@ -270,7 +261,7 @@ def build():
         o = [f'<path d="{d(key)}" fill="{NAVY}"/>',
              f'<path d="{d(body)}" fill="url(#seed-wall)"/>',
              f'<path d="{d(g)}" fill="#4A3FD0"/>']
-        _, faces = bevel(g, RIM)
+        faces = bevel(g, RIM)
         for t in sorted(faces):
             o.append(f'<path d="{d(faces[t])}" fill="{_ramp(BEVEL, 360 * t / TONES)}"/>')
         face = g.buffer(-RIM, join_style='mitre', mitre_limit=MITRE).buffer(0.3)
