@@ -126,7 +126,7 @@ def build():
 
     art.append(waypoint(*trail[0]))
     art.append(waypoint(*trail[4]))
-    art.append(text('IDEA', trail[0][0] + 14, trail[0][1] + 21, 17, 'mono', 700, 0.08, fill=WHT))
+    art.append(text('IDEA', trail[0][0] - 8, trail[0][1] + 27, 17, 'mono', 700, 0.08, fill=WHT))
     art.append(text('MVP', trail[4][0] + 15, trail[4][1] + 19, 17, 'mono', 700, 0.08, fill=WHT))
 
     # the summit: the goat got there first
@@ -148,8 +148,8 @@ def build():
     art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
     art.append(_edge_text('Curious minds.', P[5], P[0], FRAME + 13, 20.5, 'end', gap=36))
     art.append(_edge_text('Uncharted territory.', P[0], P[1], FRAME + 13, 20.5, 'start', gap=36))
-    art.append(_edge_text("43°28'N", P[4], P[3], FRAME + 12, 15.5, 'end', 'mono', 600, 0.08, gap=40, top_out=False))
-    art.append(_edge_text("80°32'W", P[3], P[2], FRAME + 12, 15.5, 'start', 'mono', 600, 0.08, gap=40, top_out=False))
+    art.append(_edge_text("43°28'N", P[4], P[3], FRAME + 12, 15.5, 'end', 'mono', 600, 0.08, gap=54, top_out=False))
+    art.append(_edge_text("80°32'W", P[3], P[2], FRAME + 12, 15.5, 'start', 'mono', 600, 0.08, gap=54, top_out=False))
 
     # ── the mark ──────────────────────────────────────────────────────────────────────────
     lw = 132

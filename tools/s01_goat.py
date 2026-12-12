@@ -153,17 +153,29 @@ def build():
     tuft = unary_union([Point(GX - 46, HY - 146).buffer(38), Point(GX + 4, HY - 164).buffer(46), Point(GX + 52, HY - 144).buffer(36)])
     legs = [rrect(GX + sx * 52 - 34, 716, 68, 74, 30) for sx in (-1, 1)]
     solid += [body, head, tuft, *legs]
+    horns = {side: horn(side) for side in (1, -1)}
+    bg, bsvg = bow(GX, 574)
+    tg, tsvg = tag(GX + 232, HY + 40, -6)
+
+    def shade(on, by, dx, dy):
+        """Where `by` throws a soft shadow onto `on`: a flat darker fleece, kept inside the outline."""
+        g = affinity.translate(by, dx, dy).intersection(on.buffer(-OUT / 2)).difference(by)
+        return f'<path d="{shape_d(g)}" fill="{FLEECE_SH}"/>' if not g.is_empty else ''
 
     # legs first, then the body over them
     for lg in legs:
         art.append(outlined(lg, FLEECE))
         hoof = lg.intersection(Polygon([(0, 766), (W, 766), (W, H), (0, H)]))
+        art.append(shade(lg.difference(hoof.buffer(OUT / 2)), body, 0, 14))
         art.append(f'<path d="{shape_d(hoof)}" fill="{HORN}" stroke="{INK}" stroke-width="{OUT}" stroke-linejoin="round"/>')
     art.append(outlined(body, FLEECE))
+    art.append(shade(body, unary_union([head, bg]), 0, 15))
+    art.append(shade(body, tg, -9, 6))
     for e, i in ears:
         art.append(outlined(e, FLEECE))
         art.append(f'<path d="{shape_d(i)}" fill="{PINK}"/>')
     art.append(outlined(head, FLEECE))
+    art.append(shade(head, unary_union([horns[1][0], horns[-1][0], tuft]), 0, 13))
 
     # curls in the wool, kept clear of the face
     curls = []
@@ -178,7 +190,7 @@ def build():
 
     # ── horns, in front of the head ───────────────────────────────────────────────────────
     for side in (1, -1):
-        hb, ribs, hi = horn(side)
+        hb, ribs, hi = horns[side]
         solid.append(hb)
         art.append(f'<path d="{shape_d(hb)}" fill="{HORN}"/>')
         art.append(f'<path d="{shape_d(hi.intersection(hb.buffer(-5)))}" fill="{HORN_HI}"/>')
@@ -201,9 +213,7 @@ def build():
     art.append(f'<path d="M{GX} {ny + 9}V{ny + 22}M{GX - 24} {ny + 20}Q{GX - 13} {ny + 34} {GX} {ny + 22}Q{GX + 13} {ny + 34} {GX + 24} {ny + 20}" fill="none" stroke="{INK}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>')
 
     # ── the ribbon and the ear tag ────────────────────────────────────────────────────────
-    bg, bsvg = bow(GX, 574)
     art.append(bsvg)
-    tg, tsvg = tag(GX + 232, HY + 40, -6)
     art.append(tsvg)
     solid += [bg, tg]
 

@@ -36,7 +36,7 @@ def build():
     art.append(text('instructions.', x, y + 66, bs, 'grot', 800, -0.022, fill=BLACK))
     art.append(text('Go make something.', x, y + 132, bs, 'grot', 800, -0.022, fill=BLUE))
     gw = text_w('Go make something.', bs, 'grot', 800, -0.022)
-    art.append(arrow(x + gw + 15, y + 132 - 1, 40, 10, BLUE))
+    art.append(arrow(x + gw + 15, y + 132 - 1, 42, 12.5, BLUE))
 
     fy = y + 132 + 42
     art.append(text('IGNOREZ TOUTES LES INSTRUCTIONS PRÉCÉDENTES.', x + 1, fy, 17.5, 'mono', 600, 0.05, fill=BLACK))

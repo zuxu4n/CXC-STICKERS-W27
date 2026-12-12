@@ -184,8 +184,8 @@ PILE_W, PILE_H = 1900, 1740
 PILE = {            # centre x, centre y, turn, stacking order
     'notice': (455, 380, -7, 1),
     'strata': (540, 1010, -4, 2),
-    'summit': (1130, 300, 9, 3),
-    'goat': (1490, 760, 6, 4),
+    'summit': (1100, 292, 9, 3),
+    'goat': (1512, 800, 6, 4),
     'detect': (1010, 1420, 3, 5),
 }
 
