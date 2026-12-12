@@ -9,7 +9,7 @@ import math
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from skimage import measure
 
@@ -239,15 +239,15 @@ def build():
     art.append(_osd('FRI 16:59', W - 27, FT + 44, anchor='end'))
     art.append(f'<circle cx="34" cy="{n(BAR - 19 - 7.8)}" r="6.5" fill="{HEAT[8]}"/>' + _osd('PROD', 48, BAR - 19))
     # the palette, hot at the top
-    bx, by, bw, cell = 506.0, 446.0, 14.0, 11.0
+    bx, by, bw, cell = 506.0, 444.4, 14.0, 11.0
     for i, c in enumerate(reversed(HEAT)):
         art.append(f'<rect x="{n(bx)}" y="{n(by + i * cell)}" width="{n(bw)}" height="{n(cell + 0.4)}" fill="{c}"/>')
     bh = cell * len(HEAT)
     art.append(f'<rect x="{n(bx - 1.3)}" y="{n(by - 1.3)}" width="{n(bw + 2.6)}" height="{n(bh + 2.6)}" fill="none" stroke="{WHITE}" stroke-width="2.6"/>')
     ty = by + bh * (T_HOT - reading) / (T_HOT - T_COLD)
     art.append(f'<path d="M{n(bx - 5)} {n(ty)}l-10 -6.5v13z" fill="{WHITE}"/>')
-    art.append(_osd(f'{T_HOT:.1f}', bx + bw / 2, by - 11, 26, 'middle'))
-    art.append(_osd(f'{T_COLD:.1f}', bx + bw / 2, by + bh + 25, 26, 'middle'))
+    art.append(_osd(f'{T_HOT:.1f}', bx + bw / 2, by - 11, anchor='middle'))
+    art.append(_osd(f'{T_COLD:.1f}', bx + bw / 2, BAR - 19, anchor='middle'))      # on PROD's line
 
     # ── the status bar: the word, banded like everything else ─────────────────────────────
     size = 60.0
@@ -262,11 +262,12 @@ def build():
         wave = yk + 2.4 * np.sin(px / 21.0 + k * 1.7) + 1.2 * np.sin(px / 8.3 + k)
         slab = Polygon([(x0 - 10, y0 - 10), *zip(px, wave), (x1 + 10, y0 - 10)])
         art.append(f'<path d="{fit_path(_solid(word.intersection(slab), 1.0), 0.2)}" fill="{tones[k]}"/>')
-    art.append(_osd('CXC W27', W - 27, base - 3, 30, 'end'))
+    mid = base - 0.644 * size / 2                                        # the small things sit on the word's middle
+    art.append(_osd('CXC W27', W - 27, mid + 0.56 * 30 / 2, 30, 'end'))
     tx = W - 27 - text_w('CXC W27', 30, 'vt323', 400, 0.02) - 50          # a battery on its last bar
-    art.append(f'<rect x="{n(tx)}" y="{n(base - 20)}" width="30" height="16" fill="none" stroke="{WHITE}" stroke-width="2.6"/>'
-               f'<rect x="{n(tx + 31.3)}" y="{n(base - 16)}" width="3.4" height="8" fill="{WHITE}"/>'
-               f'<rect x="{n(tx + 3.6)}" y="{n(base - 16.4)}" width="5.6" height="8.8" fill="{HEAT[8]}"/>')
+    art.append(f'<rect x="{n(tx)}" y="{n(mid - 8)}" width="30" height="16" fill="none" stroke="{WHITE}" stroke-width="2.6"/>'
+               f'<rect x="{n(tx + 31.3)}" y="{n(mid - 4)}" width="3.4" height="8" fill="{WHITE}"/>'
+               f'<rect x="{n(tx + 3.6)}" y="{n(mid - 4.4)}" width="5.6" height="8.8" fill="{HEAT[8]}"/>')
 
     return dict(
         id='hotfix', anchor='hotfix', no='05', name='Hotfix', w=W, h=H, bleed=BLEED,
