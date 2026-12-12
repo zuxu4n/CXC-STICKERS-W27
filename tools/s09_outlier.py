@@ -7,6 +7,7 @@ from lib import n, rrect, rrect_d, text, text_w
 
 W, H = 580, 404                      # 58 × 40 mm
 BLEED = 20
+CORNER = 26                          # the radius of the cut's corners
 GROUND, INK, RED = '#EEE9DF', '#161514', '#FF4A1C'
 COUNTS = [1, 2, 4, 6, 8, 7, 5, 3, 1]  # how many observations fell in each bin
 GAP = 3                              # empty bins between the bell and the one that got away
@@ -20,7 +21,7 @@ def dot(x, y, fill):
 
 
 def build():
-    art = [f'<rect x="{-BLEED}" y="{-BLEED}" width="{W + 2 * BLEED}" height="{H + 2 * BLEED}" fill="{GROUND}"/>']
+    art = [f'<rect x="{-BLEED}" y="{-BLEED}" width="{W + 2 * BLEED}" height="{H + 2 * BLEED}" rx="{CORNER + BLEED}" fill="{GROUND}"/>']
     base = Y0 - 9 - R                                    # the lowest dot rides a little above the axis
     for i, k in enumerate(COUNTS):
         for j in range(k):
@@ -48,6 +49,6 @@ def build():
 
     return dict(
         id='outlier', anchor='outlier', no='09', name='Outlier', w=W, h=H, bleed=BLEED,
-        art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, 26), cut_shape=rrect(0, 0, W, H, 26),
+        art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, CORNER), cut_shape=rrect(0, 0, W, H, CORNER),
         kind='Dot plot', alt='Sticker 09: a dot plot on warm white, black dots stacked into a bell and a single red dot far along the axis, marked outlier.',
     )

@@ -5,8 +5,8 @@ line weight of 2.5 is a quarter of a millimetre on the printed sticker.
 
 Type is set with HarfBuzz and written out as outlines, the way artwork goes to a printer:
 the stickers look the same in every browser and need no fonts once exported. text() gives a
-line as a path; text_shape() gives it as a shape, to bend (warp) or build on, and fit_path()
-turns any dense shape back into a few clean curves.
+line as a path; text_shape() gives it as a shape, to build on, and fit_path() turns any dense
+shape back into a few clean curves.
 """
 import math
 import os
@@ -292,13 +292,6 @@ def sweep(g, dx, dy):
     return unary_union(parts)
 
 
-def warp(g, fn, gap=2.0):
-    """Bend a shape: every point (x, y) moves to fn(x, y), which takes arrays and gives arrays.
-    Edges are first cut into runs no longer than `gap`, so that straight edges can bend too."""
-    out = shapely.transform(shapely.segmentize(g, gap), lambda a: np.column_stack(fn(a[:, 0], a[:, 1])))
-    return out if out.is_valid else out.buffer(0)
-
-
 # ── shapes → curves: cubic Béziers fitted to a dense outline, corners kept ────────────────
 def _bez(b, t):
     u = 1 - t
@@ -427,7 +420,7 @@ def _fit_d(pts, closed, tol, corner, p):
 def fit_path(g, tol=0.3, corner=30.0, p=1, gap=None):
     """A shapely shape → compact path data: cubic Béziers within `tol` of the outline, with every corner
     sharper than `corner` degrees kept as a corner. For outlines that are already dense (flattened
-    type, warped or buffered shapes, contours). Lines are accepted too, and come back as open paths.
+    type, buffered shapes, contours). Lines are accepted too, and come back as open paths.
     The crumbs that shape arithmetic leaves behind (rings of no length, stray points) are dropped."""
     gap = gap or max(1.5, 6 * tol)
     if g is None or g.is_empty:
@@ -523,19 +516,9 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-# grot and mono are the faces of the CXC stickers and of the page. The others are faces that single
-# stickers borrow; those files are kept exactly as their designers released them (licences in fonts/).
-_FILES = {
-    'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2',
-    'pirata': 'PirataOne-Regular.ttf', 'rocker': 'NewRocker-Regular.ttf', 'grenze': 'GrenzeGotisch[wght].ttf',
-    'fraktur': 'UnifrakturCook-Bold.ttf', 'capra': 'Caprasimo-Regular.ttf', 'shrik': 'Shrikhand-Regular.ttf',
-    'chango': 'Chango-Regular.ttf', 'pacifico': 'Pacifico-Regular.ttf', 'yellowtail': 'Yellowtail-Regular.ttf',
-    'marker': 'PermanentMarker-Regular.ttf', 'caveat': 'Caveat[wght].ttf', 'unbounded': 'Unbounded[wght].ttf',
-    'archivo': 'Archivo-Italic[wdth,wght].ttf', 'kanit': 'Kanit-BlackItalic.ttf', 'anton': 'Anton-Regular.ttf',
-    'michroma': 'Michroma-Regular.ttf', 'vt323': 'VT323-Regular.ttf', 'silk': 'Silkscreen-Regular.ttf',
-    'sharetech': 'ShareTechMono-Regular.ttf', 'iserif': 'InstrumentSerif-Regular.ttf', 'iserif_i': 'InstrumentSerif-Italic.ttf',
-}
-_AXES = {'archivo': {'wdth': 125.0}}          # where a variable face sits on its other axes
+# grot and mono are the faces of the CXC stickers and of the page. iserif_i is the face two of the
+# later stickers set their titles in; that file is kept exactly as its designers released it.
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'iserif_i': 'InstrumentSerif-Italic.ttf'}
 _faces = {}
 
 
@@ -556,7 +539,7 @@ def _face(key):
 def _shape(s, font, wght, ls, feats):
     face = _face(font)
     f = hb.Font(face)
-    f.set_variations({**_AXES.get(font, {}), 'wght': wght})
+    f.set_variations({'wght': wght})
     buf = hb.Buffer()
     buf.add_str(s)
     buf.guess_segment_properties()

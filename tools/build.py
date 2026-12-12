@@ -106,27 +106,27 @@ def section(st):
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
 # Two desks, one wide and one for upright screens: (width, height, {sticker: centre x, centre y, turn, stacking order})
-WIDE = (2700, 1800, {
-    'goat': (420, 420, -6, 2),
-    'summit': (1010, 300, 9, 3),
-    'overfit': (1650, 390, -4, 5),
-    'hotfix': (2330, 470, 7, 6),
-    'strata': (760, 1010, 4, 1),
-    'signal': (1420, 1000, -8, 7),
-    'outlier': (2140, 1210, 5, 8),
-    'detect': (430, 1420, -3, 9),
-    'descent': (1210, 1480, 3, 4),
+WIDE = (3240, 1720, {
+    'goat': (430, 440, -6, 3),
+    'summit': (1040, 330, 9, 4),
+    'overfit': (1690, 430, -3, 6),
+    'descent': (2340, 440, 5, 7),
+    'hotfix': (2870, 560, -4, 5),
+    'detect': (480, 1320, -3, 1),
+    'strata': (1260, 1160, 4, 2),
+    'signal': (2000, 1270, -7, 8),
+    'outlier': (2690, 1360, 5, 9),
 })
-TALL = (1700, 2800, {
-    'goat': (430, 400, -6, 2),
-    'summit': (1250, 330, 9, 3),
-    'overfit': (1120, 880, -4, 5),
-    'hotfix': (400, 1250, 7, 6),
-    'strata': (1180, 1400, 4, 1),
-    'signal': (480, 1960, -8, 7),
-    'outlier': (1220, 1930, 5, 8),
-    'detect': (520, 2480, -3, 9),
-    'descent': (1230, 2500, 3, 4),
+TALL = (1800, 3100, {
+    'goat': (450, 420, -6, 3),
+    'summit': (1330, 340, 9, 4),
+    'overfit': (1180, 900, -3, 6),
+    'hotfix': (420, 1240, -5, 5),
+    'descent': (1380, 1560, 5, 7),
+    'strata': (640, 1900, 4, 2),
+    'signal': (430, 2560, -7, 8),
+    'outlier': (1300, 2230, 5, 9),
+    'detect': (1280, 2760, -3, 1),
 })
 
 

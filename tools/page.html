@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CXC Stickers</title>
-<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map and a clear object-detection box. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box, a thermal print of a goat, an aura gradient with a descent path, a foil metal logo, a ridgeline plot and a dot plot with one outlier. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -82,10 +82,10 @@ main{padding-bottom:var(--gap)}
 .big{width:min(100%,1180px,calc(max(240px,100vh - var(--room)) * var(--ar)))}
 @supports (height:100svh){.big{width:min(100%,1180px,calc(max(240px,100svh - var(--room)) * var(--ar)))}}
 .big svg{display:block;width:100%;height:auto;overflow:visible}
-.tag{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;width:min(100%,700px);margin-top:32px}
+.tag{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;width:min(100%,780px);margin-top:32px}
 .tag h2{display:flex;align-items:baseline;gap:12px;font:800 24px/1 var(--grot);letter-spacing:-.025em;white-space:nowrap}
 .tag i{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--blue)}
-.dls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,520px)}
+.dls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 500px;max-width:520px}
 .exp{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 13px 0 15px;border:0;text-align:left;
   background:var(--black);color:var(--smoke);cursor:pointer;transition:background .15s,opacity .15s}
 .exp .lbl{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
@@ -103,8 +103,8 @@ main{padding-bottom:var(--gap)}
 
 @media (max-width:620px){
   :root{--gap:64px}
-  .tag{flex-direction:column;align-items:stretch;gap:14px;margin-top:22px}
-  .dls{width:100%}
+  .tag{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px;margin-top:22px}
+  .dls{flex:none;max-width:none}
 }
 @media (max-width:420px){
   .exp{padding:0 11px 0 12px}

@@ -260,7 +260,7 @@ def build():
     return dict(
         id='hotfix', anchor='hotfix', no='05', name='Hotfix', w=W, h=H, bleed=BLEED,
         art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, RAD), cut_shape=cut,
-        kind='Thermal goat',
+        kind='Thermal print',
         alt='Sticker 05: a goat\'s head seen through a thermal camera, a quiet print in even bands from blue-black through plum and vermilion to pale straw at the eyes, '
             f'the long ridged horns cooling into the dark; small white captions read SPOT {reading:.1f}°C, FRI 16:59, HOTFIX and CXC W27.',
     )

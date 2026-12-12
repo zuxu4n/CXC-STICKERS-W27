@@ -6,8 +6,7 @@ import os
 import sys
 
 MODS = {'goat': 's01_goat', 'strata': 's02_strata', 'summit': 's03_summit', 'detect': 's04_detect', 'hotfix': 's05_hotfix',
-        'bias': 's06_bias', 'overfit': 's07_overfit', 'wrong': 's08_wrong', 'seed': 's09_seed',
-        'descent': 's06_descent', 'signal': 's08_signal', 'outlier': 's09_outlier'}
+        'descent': 's06_descent', 'overfit': 's07_overfit', 'signal': 's08_signal', 'outlier': 's09_outlier'}
 
 
 def svg(st, pad=40, bg='#E8E8E8', scale=1.0, cutline=False, backing=True, raw=False):
