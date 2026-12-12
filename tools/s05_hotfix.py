@@ -1,49 +1,49 @@
 """05 · HOTFIX: the goat, through a thermal camera.
 
 Friday, 16:59, and something is going out to production. The camera sees what the status page
-does not: a hot brow, hotter eyes, a cold nose. The picture is a temperature field cut into
-bands, so it is a heat map and a contour drawing at once, and the horns have left the frame.
+does not: warm eyes, a cold nose, horns that cool toward their tips. The picture is a temperature
+field cut into even bands, so it is a heat map and a contour drawing at once; nothing is outlined,
+the animal is only where the warmth is.
 """
 import math
 
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter
-from shapely.geometry import Polygon, box
+from shapely import contains_xy
+from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from skimage import measure
 
-from lib import fit_path, n, rrect, rrect_d, text, text_shape, text_w
+from lib import fit_path, n, rrect, rrect_d, text
 
 W, H = 560.0, 720.0
 CX = W / 2
-FT = 186.0                  # the top edge of the camera's frame; the horns go past it
-BAR = 644.0                 # the status bar under the picture
-EY = 358.0                  # the goat's eye line
-HS = 1.06                   # the size of the head
-RAD = 36.0                  # the frame's corners
+EY = 372.0                  # the goat's eye line
+HS = 1.26                   # the size of the head: sticker units to one unit of the drawing below
+RAD = 18.0                  # the corners of the print
 BLEED = 20
-STEP = 2.0                  # the field is sampled every 0.2 mm
-M = 30.0
-SEED = 8
-INK = '#05030A'             # outside the frame
+STEP = 1.6                  # the field is sampled every 0.16 mm
+M = 24.0
+YAW = 9.0                   # the head is turned a little to one side: degrees
+KNOT = 0.07
+RIPPLE = 0.012
 WHITE = '#FFFFFF'
 
-# an ironbow, coldest first: one colour per band
-HEAT = ['#0E0728', '#1A0E45', '#2A1464', '#3F1380', '#5C1490', '#82179A', '#AB1C90', '#D32671',
-        '#EE4444', '#F96D25', '#FC9B1C', '#FDC92E', '#FDEE78', '#FFFFEA']
+# the scale, coldest first, one colour per band: even steps of lightness from blue-black
+# through plum, wine and vermilion to straw
+HEAT = ['#060616', '#110C2E', '#1E1148', '#341659', '#4E1B66', '#6C1F6B', '#8E2368', '#B02C5B',
+        '#D03E46', '#E75F2E', '#F6851D', '#F9AF37', '#F6D678', '#FAF5CF']
 LEVELS = [0.08 + 0.072 * i for i in range(13)]
-T_COLD, T_HOT = 19.2, 41.8  # what the ends of the scale read, in °C
+T_COLD, T_HOT = 21.0, 39.0  # what the ends of the scale read, in °C
 
-# the goat, as strokes with a varying radius: (x from the centre line, y from the eye line, radius)
-SKULL = [(0, -34, 72), (0, 0, 90), (0, 46, 72), (0, 92, 55), (0, 132, 47.5), (0, 160, 47), (0, 172, 44)]
-NECK = [(0, 150, 80), (0, 222, 90), (0, 262, 114), (0, 300, 160)]
-BEARD = [(0, 208, 17), (0, 230, 15.5), (0, 250, 9.5), (0, 265, 3)]
-EAR = [(76, -14, 13), (128, -22, 27), (176, -14, 22), (216, 3, 4)]
-HORN = [(38, -50, 31), (45, -110, 29), (60, -176, 26), (88, -240, 22.5), (130, -290, 19), (180, -310, 16),
-        (222, -290, 13.5), (236, -246, 11.5), (214, -206, 9.5), (176, -204, 8), (156, -234, 6.5),
-        (170, -262, 5), (194, -258, 3.6)]
-HEADS = (SKULL, NECK, BEARD, EAR)           # these grow with the head; the horns keep their sweep
+# The goat, from the front, in its own units: x from the centre line, y down from the eye line.
+# The face is an outline (right half, poll to chin); ears and neck are strokes with a varying radius.
+FACE = [(0, -56), (13, -55.5), (25, -52.5), (35, -45.5), (41, -35), (45, -22), (48.5, -10), (52, 1), (51.5, 11),
+        (47.5, 22), (43.5, 36), (40.5, 52), (38, 70), (35.5, 90), (33.5, 108), (33, 122), (31.5, 133), (27, 142),
+        (17, 148.5), (0, 150.5)]
+EAR = [(44, -24, 6.5), (62, -21, 11.5), (82, -19, 14.5), (104, -20, 12.5), (119, -23.5, 8), (129, -27, 3)]
+NECK = [(0, 80, 38), (0, 125, 46), (0.5, 160, 44), (2, 195, 28), (4.5, 225, 10)]
 
 
 def _ease(v):
@@ -51,109 +51,151 @@ def _ease(v):
     return v * v * (3 - 2 * v)
 
 
-def _spine(ctrl, side=1, gap=1.3):
+def _turn():
+    return math.sin(math.radians(YAW))
+
+
+def _spine(ctrl, side=1, droop=0.0, back=None, gap=0.9):
     """Control points → samples along a smooth spine: positions, radii, and the distance run so far."""
     c = np.asarray(ctrl, float)
-    if ctrl in HEADS:
-        c = c * HS
-    xy = np.column_stack([CX + side * c[:, 0], EY + c[:, 1]])
-    t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
+    a = math.radians(droop)                                 # hung a little lower, about its root
+    off = (c[:, :2] - c[0, :2]) @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
+    uv = (c[0, :2] + off) * [side, 1]
+    t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(uv, axis=0).T))])
     tt = np.linspace(0, t[-1], max(2, int(t[-1] / gap)))
-    if len(c) == 2:
-        return np.column_stack([np.interp(tt, t, xy[:, 0]), np.interp(tt, t, xy[:, 1])]), np.interp(tt, t, c[:, 2]), tt
-    return CubicSpline(t, xy, bc_type='natural')(tt), PchipInterpolator(t, c[:, 2])(tt), tt
+    uv = CubicSpline(t, uv, bc_type='natural')(tt)
+    if back is not None:                                    # what lies behind the brow slides the other way
+        uv[:, 0] -= _turn() * back(uv, tt)
+    return uv, PchipInterpolator(t, c[:, 2])(tt), tt
 
 
-def _stroke(xs, ys, xy, r, pad=24.0, chunk=32):
-    """For every cell: its distance from a stroke (negative inside) and the sample it is nearest to."""
-    d = np.full((len(ys), len(xs)), 1e3)
-    j = np.zeros(d.shape, int)
-    ix = np.nonzero((xs >= xy[:, 0].min() - r.max() - pad) & (xs <= xy[:, 0].max() + r.max() + pad))[0]
-    iy = np.nonzero((ys >= xy[:, 1].min() - r.max() - pad) & (ys <= xy[:, 1].max() + r.max() + pad))[0]
-    sx, sy = np.meshgrid(xs[ix], ys[iy])
-    best = np.full(sx.shape, 1e9)
-    bj = np.zeros(sx.shape, int)
-    for i in range(0, len(xy), chunk):
-        dd = np.hypot(sx[None] - xy[i:i + chunk, 0, None, None], sy[None] - xy[i:i + chunk, 1, None, None]) - r[i:i + chunk, None, None]
+def _horn(side):
+    """A horn grows as a spiral: it leaves the skull almost upright, and turns outward faster the further it gets."""
+    length, turn = (236.0, 165.0) if side > 0 else (231.0, 160.0)        # no two horns are quite alike
+    s = np.arange(0.0, length, 0.9)
+    way = np.radians(84.0 - turn * (s / length) ** 2.6)
+    uv = np.column_stack([side * (19.0 + np.cumsum(np.cos(way)) * 0.9), -36.0 - np.cumsum(np.sin(way)) * 0.9])
+    uv[:, 0] -= _turn() * (8 + 90 * (s / length) ** 0.8)                # horns sweep back, away from the camera
+    knots = 1 + KNOT * np.cos(2 * np.pi * s / 11.5) * np.clip((s - 14) / 30, 0, 1)       # a year's growth, a ridge
+    return uv, (1.2 + 15.6 * (1 - s / length) ** 0.85) * knots, s
+
+
+def _near(us, vs, pts, r, pad, chunk=48):
+    """For the cells around some points: how far the nearest is (less its radius), and which it is."""
+    reach = r.max() + pad
+    iu = np.nonzero((us >= pts[:, 0].min() - reach) & (us <= pts[:, 0].max() + reach))[0]
+    iv = np.nonzero((vs >= pts[:, 1].min() - reach) & (vs <= pts[:, 1].max() + reach))[0]
+    su, sv = np.meshgrid(us[iu], vs[iv])
+    best = np.full(su.shape, 1e9)
+    bj = np.zeros(su.shape, int)
+    for i in range(0, len(pts), chunk):
+        dd = np.hypot(su[None] - pts[i:i + chunk, 0, None, None], sv[None] - pts[i:i + chunk, 1, None, None]) - r[i:i + chunk, None, None]
         k = dd.argmin(0)
         m = np.take_along_axis(dd, k[None], 0)[0]
         up = m < best
         best[up], bj[up] = m[up], k[up] + i
-    d[np.ix_(iy, ix)] = best
-    j[np.ix_(iy, ix)] = bj
+    return iu, iv, su, sv, best, bj
+
+
+def _stroke(us, vs, uv, r, pad=30.0):
+    """For every cell: its distance from a stroke (negative inside) and the sample it is nearest to."""
+    d = np.full((len(vs), len(us)), 1e3)
+    j = np.zeros(d.shape, int)
+    iu, iv, _, _, best, bj = _near(us, vs, uv, r, pad)
+    d[np.ix_(iv, iu)] = best
+    j[np.ix_(iv, iu)] = bj
     return d, j
 
 
+def _outline(us, vs, half, bend, pad=30.0):
+    """The same for a closed outline given as its right half, top to bottom: mirrored, smoothed, signed."""
+    c = np.asarray(half, float)
+    loop = np.vstack([c, c[-2:0:-1] * [-1, 1], c[:1]])
+    t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(loop, axis=0).T))])
+    ring = CubicSpline(t, loop, bc_type='periodic')(np.linspace(0, t[-1], int(t[-1] / 0.5)))
+    ring[:, 0] = bend(ring[:, 0], ring[:, 1])
+    d = np.full((len(vs), len(us)), 1e3)
+    iu, iv, su, sv, best, _ = _near(us, vs, ring, np.zeros(len(ring)), pad)
+    d[np.ix_(iv, iu)] = np.where(contains_xy(Polygon(ring), su, sv), -best, best)
+    return d
+
+
 def _field():
-    """The temperature everywhere, 0 (cold) to 1 (hot): once with the room in it, once the goat alone."""
+    """The temperature everywhere, 0 (cold) to 1 (hot)."""
     xs = np.arange(-M, W + M + STEP, STEP)
     ys = np.arange(-M, H + M + STEP, STEP)
-    X, Y = np.meshgrid(xs, ys)
-    dx, dy = (X - CX) / HS, (Y - EY) / HS           # the head's own coordinates
-    goat = np.zeros(X.shape)            # the goat's own heat, already weighted by how much goat there is
-    cover = np.zeros(X.shape)           # how much goat there is
+    us, vs = (xs - CX) / HS, (ys - EY) / HS             # the drawing's own coordinates
+    U, V = np.meshgrid(us, vs)
+    heat = np.zeros(U.shape)            # the goat's own heat, already weighted by how much goat there is
+    cover = np.zeros(U.shape)           # how much goat there is
+    cell = STEP / HS
+    turn = _turn()
 
-    def spot(cx, cy, sx, sy, turn=0.0):
+    # The head is turned a touch, so what is nearer the camera slides one way and what is further the other:
+    # the muzzle is nearest, and the near half of the face shows a little wider than the far half.
+    def forward(v):
+        return 0.55 * np.clip(v, 0, None)
+
+    def bend(u, v):
+        return u * (1 - 0.8 * turn * np.sign(u)) + turn * forward(v)
+
+    F = U - turn * forward(V)
+    F = F / (1 - 0.8 * turn * np.sign(F))                   # where on the face each cell of the picture falls
+
+    def spot(cu, cv, su, sv, turn=0.0):
         a = math.radians(turn)
-        u = (dx - cx) * math.cos(a) + (dy - cy) * math.sin(a)
-        v = -(dx - cx) * math.sin(a) + (dy - cy) * math.cos(a)
-        return np.exp(-0.5 * ((u / sx) ** 2 + (v / sy) ** 2))
+        p = (F - cu) * math.cos(a) + (V - cv) * math.sin(a)
+        q = -(F - cu) * math.sin(a) + (V - cv) * math.cos(a)
+        return np.exp(-0.5 * ((p / su) ** 2 + (q / sv) ** 2))
 
-    def both(cx, cy, sx, sy, turn=0.0):
-        return spot(cx, cy, sx, sy, turn) + spot(-cx, cy, sx, sy, -turn)
+    def both(cu, cv, su, sv, turn=0.0):
+        return spot(cu, cv, su, sv, turn) + spot(-cu, cv, su, sv, -turn)
 
-    def lay(d, temp, edge=3.0):
-        m = _ease(0.5 - d / edge)
-        goat[:] = goat * (1 - m) + temp * m
+    def lay(d, temp, edge=7.0, weight=1.0):
+        m = _ease(0.5 - d / edge) * weight                 # soft at the edge: warmth has no outline
+        heat[:] = heat * (1 - m) + temp * m
         cover[:] = 1 - (1 - cover) * (1 - m)
 
-    def part(ctrl, side=1, pad=24.0):
-        xy, r, s = _spine(ctrl, side)
-        d, j = _stroke(xs, ys, xy, r, pad)
+    def stroke(uv, r, s, pad=30.0):
+        d, j = _stroke(us, vs, uv, r, pad)
         return d, np.clip(-d / r[j], 0, 1), s[j], r[j]      # distance, depth (0 rim … 1 spine), run, radius
 
-    skull = part(SKULL, pad=260.0)
-    rng = np.random.default_rng(SEED)
-
-    def noise(sigma):
-        v = gaussian_filter(rng.standard_normal(X.shape), sigma, mode='reflect')
-        return v / np.abs(v).max()
-
-    # neck and shoulders: a long coat, so cooler than the face, and coolest right under the jaw
-    d, u, s, _ = part(NECK)
-    lay(d, 0.414 - 0.14 * _ease(np.maximum(skull[0], 0) / 125) + 0.02 * u)
-    # the beard hangs behind the chin: hair, well away from the skin
-    d, u, s, _ = part(BEARD)
-    lay(d, 0.285 - 0.06 * u)
-    # ears: thin skin, hot down the middle
+    # the body, behind: a long coat, so barely warmer than the room
+    rho = np.hypot((U + turn * 25) / 86.0, (V - 320.0) / 165.0)
+    lay((rho - 1) * 86.0, 0.10 + 0.04 * (1 - np.clip(rho, 0, 1) ** 2), edge=18.0)
+    # the neck, warmest under the jaw
+    d, u, s, _ = stroke(*_spine(NECK, back=lambda uv, s: 0.5 * (uv[:, 1] - 80) - 20), pad=60.0)
+    lay(d, 0.33 - 0.15 * _ease((V - 90) / 100) - 0.12 * (1 - u) ** 2, edge=14.0)
+    # ears: thin skin, warm down the middle and warmest near the head
+    for side, droop in ((1, 0.0), (-1, 7.0)):
+        d, u, s, _ = stroke(*_spine(EAR, side, droop, back=lambda uv, s: 41 + 0.3 * s))
+        lay(d, 0.40 + 0.30 * u ** 1.2 * (1 - 0.4 * s / s.max()), edge=5.0)
+    # the face
+    d = _outline(us, vs, FACE, bend)
+    rim = _ease(-d / 17.0)                                  # 0 on the outline, 1 well inside it
+    wide = np.interp(V, [-60, -8, 100, 150], [34, 42, 26, 24])
+    t = 0.57 + 0.14 * np.exp(-0.5 * (F / wide) ** 2)       # brow and bridge face the camera
+    t -= 0.27 * np.clip((V + 5) / 140, 0, 1) ** 1.1         # and the face cools all the way down to the nose
+    t += 0.12 * both(35, 0, 11, 7.5)                        # round the eyes
+    t += 0.36 * both(36.5, 0.5, 5.5, 3.2)                   # the eyes, hottest of all
+    t += 0.10 * both(31.5, 0.5, 3.2, 2.6)                   # and hottest at their inner corners
+    t -= 0.16 * spot(0, 136, 4.5, 13)                       # the nose, cold and wet, and the cleft under it
+    t -= 0.04 * spot(0, -46, 12, 9)                         # the forelock
+    lay(d, t - 0.15 * (1 - rim) ** 1.5 * (1 - 0.6 * _ease((V - 90) / 50)))
+    # the horns: warm where they leave the skull, room-cold by the tip, faintly ringed
     for side in (1, -1):
-        d, u, s, _ = part(EAR, side)
-        lay(d, 0.44 + 0.36 * u ** 1.3)
-    # the skull
-    d, u, s, _ = skull
-    t = 0.47 + 0.24 * u ** 0.9
-    t += 0.15 * spot(0, -36, 44, 34)                        # the brow
-    t += 0.50 * both(60, 2, 26, 15, -6)                     # the eyes, hottest of all
-    t -= 0.075 * spot(0, 128, 32, 58)                       # the long bridge cools on its way down
-    t -= 0.36 * both(7.5, 180.5, 9.5, 6.5) + 0.34 * spot(0, 187, 8.5, 6.5)     # a cold, wet nose
-    lay(d, t)
-    # the horns: warm where they leave the skull, cold by the curl, ringed all the way
-    for side in (1, -1):
-        d, u, s, r = part(HORN, side)
+        d, u, s, r = stroke(*_horn(side))
         run = s / s.max()
-        core = np.interp(run, [0, 0.2, 0.5, 0.78, 1], [0.60, 0.56, 0.46, 0.38, 0.27])
-        ring = np.tanh(1.5 * np.cos(2 * np.pi * (s - 0.55 * r * (1 - u) ** 2) / 23.0)) / np.tanh(1.5)
-        lay(d, core - 0.12 * (1 - u) ** 1.5 + 0.05 * ring * _ease(1.3 - run))
+        core = np.interp(run, [0, 0.15, 0.4, 0.7, 1], [0.60, 0.54, 0.43, 0.28, 0.14])
+        ring = np.cos(2 * np.pi * s / 11.5) * _ease((s - 14) / 30)
+        lay(d, core - 0.10 * (1 - u) ** 1.5 + RIPPLE * ring * _ease(1.5 - 2 * run), edge=5.0, weight=_ease(s / 18.0))
 
-    # the room: cold, a little warmer close to the animal, never quite even
-    slow = noise(30)
-    glow = gaussian_filter(cover, 15, mode='nearest') ** 0.75
-    room = 0.085 + 0.19 * glow + 0.03 * slow
-    full = goat + (1 - cover) * room
-    return xs, ys, gaussian_filter(full, 0.7), gaussian_filter(goat, 0.7)
+    # the room: cold, and a little warmer where the animal has been breathing into it
+    room = 0.045 + 0.125 * gaussian_filter(cover, 30 / cell, mode='nearest') ** 0.8
+    return xs, ys, gaussian_filter(heat + (1 - cover) * room, 2.2 / STEP)
 
 
-def _above(xs, ys, f, level, least=14.0):
+def _above(xs, ys, f, level, least=28.0):
     """Everywhere the field is at or above a level, as a shape."""
     pad = np.pad(f, 1, constant_values=-1.0)
     rings = []
@@ -178,102 +220,49 @@ def _solid(g, least=5.0):
     return unary_union(parts) if parts else None
 
 
-def _keyed(d, w=2.6, extra=''):
-    """An overlay line: white, with a dark keyline so it holds on any band."""
-    return (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{n(w + 2.8)}" stroke-linecap="round"{extra}/>'
-            f'<path d="{d}" fill="none" stroke="{WHITE}" stroke-width="{n(w)}"{extra}/>')
-
-
-def _osd(s, x, y, size=28, anchor='start', fill=WHITE):
-    return text(s, x, y, size, 'vt323', 400, 0.02, anchor, fill=fill)
+def _note(s, x, y, anchor='start', size=17.0, wght=500, ls=0.12, fill=WHITE):
+    return text(s, x, y, size, 'mono', wght, ls, anchor, fill=fill)
 
 
 def build():
-    xs, ys, full, goat = _field()
-    frame = rrect(0, FT, W, H - FT, RAD)
-    lobes = _above(xs, ys, goat, LEVELS[0]).intersection(box(-M, -M, W + M, FT))      # the horns above the frame
-    cut = unary_union([frame, lobes.buffer(30)]).buffer(44).buffer(-44).buffer(-12).buffer(12)
-    cut = cut.simplify(0.05)
+    xs, ys, full = _field()
+    cut = rrect(0, 0, W, H, RAD)
     sheet = cut.buffer(BLEED)                                   # everything that gets ink
-    scene = frame.union(box(-BLEED, FT + RAD, W + BLEED, H + BLEED)).intersection(sheet)
-    scene = scene.difference(box(-M, BAR, W + M, H + M))
-    outside = sheet.intersection(box(-M, -M, W + M, FT))         # the two lobes above it
 
-    art = [f'<path d="{fit_path(sheet, 0.2)}" fill="{INK}"/>',
-           f'<path d="{fit_path(scene, 0.2)}" fill="{HEAT[0]}"/>']
+    art = [f'<path d="{fit_path(sheet, 0.2)}" fill="{HEAT[0]}"/>']
     for i, lv in enumerate(LEVELS):
         g = _above(xs, ys, full, lv)
-        g = _solid(g.intersection(scene)) if g is not None else None
-        if g is not None:
-            art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
-    lap = outside.union(box(-M, FT - 1, W + M, FT + 1.2))        # the two halves of a horn overlap by a hair
-    for i, lv in enumerate(LEVELS):                              # the horns again, where they are out of the frame
-        g = _above(xs, ys, goat, lv)
-        g = _solid(g.intersection(lap if i > 3 else outside)) if g is not None else None
+        g = _solid(g.intersection(sheet)) if g is not None else None
         if g is not None:
             art.append(f'<path d="{fit_path(g, 0.3)}" fill="{HEAT[i + 1]}" fill-rule="evenodd"/>')
 
-    # ── the goat's own marks: slot pupils, nostrils, the line of the mouth ────────────────
-    hx = lambda v: CX + v * HS
-    hy = lambda v: EY + v * HS
-    for side in (1, -1):
-        ex, ey = hx(side * 60), hy(2.5)
-        art.append(f'<path d="{rrect_d(ex - 16.5, ey - 5.6, 33, 11.2, 5.6)}" fill="{HEAT[5]}"/>')
-        art.append(f'<path d="{rrect_d(ex - 13.2, ey - 2.5, 26.4, 5, 2.5)}" fill="{HEAT[1]}"/>')
-        nx, ny = hx(side * 8.6), hy(180.5)
-        art.append(f'<ellipse cx="{n(nx)}" cy="{n(ny)}" rx="5.4" ry="2.8" fill="{INK}" transform="rotate({side * 34} {n(nx)} {n(ny)})"/>')
-    my = hy(200)
-    art.append(f'<path d="M{n(CX)} {n(hy(193.5))}V{n(my)}M{n(hx(-20))} {n(my - 3.5)}Q{n(hx(-9.5))} {n(my + 3.6)} {n(CX)} {n(my)}Q{n(hx(9.5))} {n(my + 3.6)} {n(hx(20))} {n(my - 3.5)}" '
-               f'fill="none" stroke="{HEAT[11]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
-
-    # ── the camera's overlay ──────────────────────────────────────────────────────────────
-    sx, sy, r, arm = CX, hy(-40), 9.5, 11.0
-    cross = (f'M{n(sx - r - arm)} {n(sy)}H{n(sx - r)}M{n(sx + r)} {n(sy)}H{n(sx + r + arm)}M{n(sx)} {n(sy - r - arm)}V{n(sy - r)}M{n(sx)} {n(sy + r)}V{n(sy + r + arm)}'
-             f'M{n(sx - r)} {n(sy)}a{n(r)} {n(r)} 0 1 0 {n(2 * r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2 * r)} 0')
-    art.append(_keyed(cross))
-    # what the spot reads: the band it sits in, on the scale at the side
+    # ── the camera's overlay: a spot on the brow and what it reads, the scale, four quiet captions ──
+    edge = 32.0
+    sx, sy, r, arm = CX, EY - 22 * HS, 8.0, 7.5
+    art.append(f'<path d="M{n(sx - r - arm)} {n(sy)}H{n(sx - r)}M{n(sx + r)} {n(sy)}H{n(sx + r + arm)}M{n(sx)} {n(sy - r - arm)}V{n(sy - r)}M{n(sx)} {n(sy + r)}V{n(sy + r + arm)}'
+               f'M{n(sx - r)} {n(sy)}a{n(r)} {n(r)} 0 1 0 {n(2 * r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2 * r)} 0" fill="none" stroke="{WHITE}" stroke-width="2.5"/>')
     spot = float(full[int(round((sy - ys[0]) / STEP)), int(round((sx - xs[0]) / STEP))])
     band = sum(spot >= lv for lv in LEVELS)
     reading = T_COLD + (T_HOT - T_COLD) * (band + 0.5) / len(HEAT)
-    art.append(_osd(f'SPOT {reading:.1f}°C', 27, FT + 44))
-    art.append(_osd('FRI 16:59', W - 27, FT + 44, anchor='end'))
-    art.append(f'<circle cx="34" cy="{n(BAR - 19 - 7.8)}" r="6.5" fill="{HEAT[8]}"/>' + _osd('PROD', 48, BAR - 19))
-    # the palette, hot at the top
-    by, bw, cell = 444.4, 14.0, 11.0
-    lx0, _, lx1, _ = text_shape(f'{T_HOT:.1f}', W - 27, 0, 28, 'vt323', 400, 0.02, 'end').bounds
-    bx = (lx0 + lx1) / 2 - bw / 2                                # under the middle of its own figures
-    for i, c in enumerate(reversed(HEAT)):                       # each cell tucks under the next, and under the rule
-        up = 0.6 if i == 0 else 0.0
-        art.append(f'<rect x="{n(bx - 0.6)}" y="{n(by + i * cell - up)}" width="{n(bw + 1.2)}" height="{n(cell + 0.6 + up)}" fill="{c}"/>')
-    bh = cell * len(HEAT)
-    art.append(f'<rect x="{n(bx - 1.3)}" y="{n(by - 1.3)}" width="{n(bw + 2.6)}" height="{n(bh + 2.6)}" fill="none" stroke="{WHITE}" stroke-width="2.6"/>')
+    cap = 0.7 * 17.0
+    art.append(_note(f'SPOT {reading:.1f}°C', edge, edge + cap))
+    art.append(_note('FRI 16:59', W - edge, edge + cap, 'end'))
+    art.append(_note('HOTFIX', edge, H - edge, size=19.0, wght=700, ls=0.28))
+    art.append(_note('CXC W27', W - edge, H - edge, 'end'))
+    # the scale, hot at the top, held in a bracket
+    bw, cellh, rule = 8.0, 13.0, 2.5
+    bh = cellh * len(HEAT)
+    bx, by = W - edge - rule - bw, EY - bh / 2
+    for i, c in enumerate(reversed(HEAT[1:])):
+        art.append(f'<rect x="{n(bx)}" y="{n(by + i * cellh)}" width="{n(bw + 1)}" height="{n(cellh + 0.5)}" fill="{c}"/>')
     ty = by + bh * (T_HOT - reading) / (T_HOT - T_COLD)
-    art.append(f'<path d="M{n(bx - 5)} {n(ty)}l-10 -6.5v13z" fill="{WHITE}"/>')
-    art.append(_osd(f'{T_HOT:.1f}', W - 27, by - 11, anchor='end'))
-    art.append(_osd(f'{T_COLD:.1f}', W - 27, BAR - 19, anchor='end'))            # on PROD's line
-
-    # ── the status bar: the word, banded like everything else ─────────────────────────────
-    size = 60.0
-    base = BAR + (H - BAR) / 2 + 0.644 * size / 2 - 2.6
-    word = text_shape('HOTFIX', 31, base, size, 'kanit', 900, 0.01)
-    x0, y0, x1, y1 = word.bounds
-    tones = [HEAT[9], HEAT[10], HEAT[11], HEAT[12], HEAT[13]]
-    art.append(f'<path d="{fit_path(word, 0.2)}" fill="{tones[0]}"/>')
-    for k in range(1, len(tones)):
-        yk = y1 - (y1 - y0) * k / len(tones)
-        px = np.linspace(x0 - 10, x1 + 10, 80)
-        wave = yk + 2.4 * np.sin(px / 21.0 + k * 1.7) + 1.2 * np.sin(px / 8.3 + k)
-        slab = Polygon([(x0 - 10, y0 - 10), *zip(px, wave), (x1 + 10, y0 - 10)])
-        art.append(f'<path d="{fit_path(_solid(word.intersection(slab), 1.0), 0.2)}" fill="{tones[k]}"/>')
-    mid = base - 0.644 * size / 2                                        # the small things sit on the word's middle
-    art.append(_osd('CXC W27', W - 27, mid + 0.56 * 30 / 2, 30, 'end'))
-    tx = W - 27 - text_w('CXC W27', 30, 'vt323', 400, 0.02) - 50          # a battery on its last bar
-    art.append(f'<rect x="{n(tx)}" y="{n(mid - 8)}" width="30" height="16" fill="none" stroke="{WHITE}" stroke-width="2.6"/>'
-               f'<rect x="{n(tx + 31.3)}" y="{n(mid - 4)}" width="3.4" height="8" fill="{WHITE}"/>'
-               f'<rect x="{n(tx + 3.6)}" y="{n(mid - 4.4)}" width="5.6" height="8.8" fill="{HEAT[8]}"/>')
+    art.append(f'<path d="M{n(bx - 3)} {n(by - rule / 2)}H{n(W - edge - rule / 2)}V{n(by + bh + rule / 2)}H{n(bx - 3)}M{n(bx - 13)} {n(ty)}H{n(bx - 4)}" '
+               f'fill="none" stroke="{WHITE}" stroke-width="{n(rule)}"/>')
+    art.append(_note(f'{T_HOT:.1f}', W - edge, by - rule - 8, 'end'))
+    art.append(_note(f'{T_COLD:.1f}', W - edge, by + bh + rule + 8 + cap, 'end'))
 
     return dict(
         id='hotfix', anchor='hotfix', no='05', name='Hotfix', w=W, h=H, bleed=BLEED,
-        art=''.join(art), defs='', cut=fit_path(cut, 0.15), cut_shape=cut,
-        kind='Thermal goat', alt='Sticker 05: a goat seen head-on by a thermal camera, banded from cold violet to white-hot eyes, its ringed, curled horns breaking out of the top of the frame; the readout says Friday 16:59, PROD, HOTFIX.',
+        art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, RAD), cut_shape=cut,
+        kind='Thermal goat', alt='Sticker 05: a goat seen head-on by a thermal camera, a quiet print in even bands from blue-black through wine and vermilion to pale straw at the eyes, its long horns cooling into the dark; small white captions read SPOT, FRI 16:59, HOTFIX and CXC W27.',
     )
