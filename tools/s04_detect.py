@@ -54,11 +54,4 @@ def build():
         id='detect', anchor='detect', no='04', name='0.51', w=W, h=H, backing='clear', aim=(cx, cy),
         art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, 34), cut_shape=cut,
         kind='The detector', alt='Sticker 04: an empty object-detection box on clear vinyl, labelled feature 0.51 and bug 0.49.',
-        idea='The oldest joke in software, scored by a model: <b>feature 0.51, bug 0.49</b>. The vinyl is clear and the box is empty, so whatever you stick it over is what got detected.',
-        spec=[('Cut', 'Kiss cut, 3.4 mm corners'), ('Stock', 'Clear vinyl'), ('Finish', 'Gloss'), ('Inks', 'CMYK over white ink')],
-        look=['Threshold 0.50. It only just made it.',
-              'White ink under the lines and labels, so they hold on a dark lid. The tint inside the box prints without it and stays see-through.',
-              'Works on laptops, water bottles, monitors and teammates.',
-              'Try it: drag it over the other stickers at the top of this page.'],
-        inks=[(BLUE, 'CXC blue'), ('#C9DAFF', 'Score'), (WHITE, 'White ink'), (C['mid'], 'Runner-up'), ('clear', 'Clear')],
     )

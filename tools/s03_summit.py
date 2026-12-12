@@ -166,10 +166,4 @@ def build():
         art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
         cut=hex_d(), cut_shape=cut,
         kind='The badge', alt='Sticker 03: a blue hexagon trail map with a dotted route from IDEA through MVP to DEMO at the snowy summit, where a pixel goat stands. Curious minds. Uncharted territory.',
-        idea='A trail map of the weekend: trailhead IDEA, camp MVP, summit DEMO at 2027 m. It is cut to the standard hex, so it tiles with every other hex on a data person’s laptop.',
-        spec=[('Cut', 'Hex, point up, the 1.73 × 2 in standard'), ('Stock', 'Holographic vinyl'), ('Finish', 'Gloss'), ('Inks', 'CMYK over white ink')],
-        look=['The form lines, the neatline and the snow cap get no ink at all, so the mountain catches light the way the hacker badge does with HOLO on. Move your pointer.',
-              'Tinted by height in the CXC blues, navy to snow.',
-              'The terrain is generated. Seed 27.'],
-        inks=[(TINTS[0], 'Navy'), (TINTS[3], 'Blue −'), (TINTS[5], 'CXC blue'), (TINTS[7], 'Blue +'), ('holo', 'Foil')],
     )

@@ -11,10 +11,20 @@ Four sticker drafts for CXC W27, on one page. Open `index.html`.
 
 ## The page
 
-- Drag the stickers in the pile at the top. The clear one is clear.
-- `CUT LINES` (or the C key) shows the die line, the 2 mm safe zone and the bleed on every proof.
-- Point at a proof to look closer.
-- Every sticker downloads as SVG (vector, in millimetres) or PNG (600 dpi, transparent), and Copy puts the SVG on the clipboard, which pastes into Figma as vectors. With `CUT LINES` on, the die line comes along as its own layer.
+Only the stickers and their files.
+
+- The stickers lie in a pile at the top. Drag them around, or press one to jump to it. The clear one is clear.
+- Below the pile, each sticker is shown large.
+- Each one downloads as SVG (vector, in millimetres) or PNG (600 dpi, transparent), and Copy puts the SVG on the clipboard, which pastes into Figma as vectors.
+
+## Print notes
+
+- CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
+- Every letter is outlined, so the files need no fonts. The smallest type is 4.4 pt, on 03.
+- Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex include 2 mm of bleed past its cut.
+- On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
+- On 04, white ink goes under everything printed except the tint inside the box.
+- The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
 ## Rebuilding
 
@@ -25,7 +35,7 @@ pip install numpy scipy scikit-image shapely fonttools brotli uharfbuzz
 python tools/build.py
 ```
 
-- `tools/s01_goat.py` to `tools/s04_detect.py`: one module per sticker, artwork and notes together
+- `tools/s01_goat.py` to `tools/s04_detect.py`: one module per sticker
 - `tools/lib.py`: the shared kit (palette, the exact logo paths, the pixel goat, outlined text, die lines)
 - `tools/build.py` and `tools/page.html`: the page
 - `tools/preview.py`: one sticker on its own, for working on it

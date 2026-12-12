@@ -223,10 +223,4 @@ def build():
         id='goat', anchor='lgtm', no='01', name='LGTM', w=W, h=H,
         art=''.join(art), defs=defs, cut=smooth_path(cut, gap=9, sigma=1.8, tol=0.5), cut_shape=cut,
         kind='The mascot', alt='Sticker 01: the CXC plush goat with brown ribbed horns and a blue ribbon, wearing a blue ear tag that reads LGTM, looks goat to me.',
-        idea='The plush, drawn. Goats wear ear tags, and this one’s reads <b>LGTM</b>: looks goat to me. Stick it on whatever you approve of.',
-        spec=[('Cut', 'Die cut, 2.6 mm white border'), ('Stock', 'White vinyl'), ('Finish', 'Matte laminate'), ('Inks', 'CMYK')],
-        look=['Horns ribbed like the corduroy on the plush.',
-              'The ribbon is the goat ribbon. The tag is a livestock ear tag, in CXC blue.',
-              'Smallest type: 5 pt, on the tag.'],
-        inks=[(FLEECE, 'Fleece'), (HORN, 'Horn'), (PINK, 'Ear'), (BLUE, 'CXC blue'), (INK, 'Black')],
     )

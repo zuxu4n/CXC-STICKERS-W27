@@ -122,10 +122,4 @@ def build():
         id='strata', anchor='strata', no='02', name='Strata', w=W, h=H,
         art=''.join(art), defs=defs, cut=smooth_path(cut, gap=9, sigma=1.8, tol=0.5), cut_shape=cut,
         kind='The mark', alt='Sticker 02: the CXC logo as a blue plateau on a dark terraced island, with a pixel goat on the ridge and the coordinates of Waterloo.',
-        idea='The logo as the high ground. The first contour is the block’s own outline, and each one down lets go a little more, until the base is a coastline. The goat got to the ridge first.',
-        spec=[('Cut', 'Die cut, 2.2 mm white border'), ('Stock', 'White vinyl'), ('Finish', 'Gloss laminate'), ('Inks', 'CMYK, rich black')],
-        look=['Nine terraces, generated from the logo’s distance field. Seed 6: the home page says this is year six.',
-              "The coordinates are STC’s: 43°28'N 80°32'W.",
-              'The logo itself is untouched: exact paths, flat CXC blue.'],
-        inks=[(C['blue'], 'CXC blue'), (C['blue_d'], 'Wall'), (C['dark'], 'Terrace'), (C['black'], 'Black'), (C['smoke'], 'Smoke')],
     )
