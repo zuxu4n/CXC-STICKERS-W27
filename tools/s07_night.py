@@ -27,13 +27,14 @@ with arcs that grow heavier toward its edge, and on its shoulder a cloud of rain
 paler cloud behind. Each lobe's curl leaves the cusp along the inner gold edge, peels away from it, winds in and
 ends in a round terminal. The planet at the bottom is a banded giant: rainbow foil engraved in blue along its
 latitudes, the lines crowded and heavier in its belts and in its shade, parted round one storm that turns in on
-itself as a single spiral. Up the lower left edge climb three waves, drawn the way the old cloud-and-wave patterns
-draw them: a broad back and a hollowed face rise together into a crest whose lip curls over and down, rounded at its
-end, above the hollow it leaves. Each is engraved as the moon is, deep blue cut with rainbow lines that run with the water round the curl and
-swell where the light catches the back and the crest, and edged in a fine line of gold. Its crest is capped with
-foam cut as the clouds are: pearl lobes edged twice in gold, each curled the way the wave curls, growing as they
-come over the top and breaking forward over the lip. The middle one
-breaks over the planet, and the one in front rides across it, the planet's rainbow showing in its hollow.
+itself as a single spiral. Along the lower left edge roll three waves, swells of one sea: each a long back that
+comes in from past the edge and rises steadily to a crest, which pitches forward into a lip that falls over and down
+and thins to a point, above the face that sweeps down under it. Each is engraved as the moon is, deep blue cut with
+rainbow lines that lie a set depth under its surface, so they run up the back and round into the lip the way the
+swell runs, swelling where the light catches the back and the crest; and each is edged in a fine line of gold. Its
+crest wears a whitecap cut as the clouds are: pearl lobes edged twice in gold, each curled the way the wave breaks,
+largest where it breaks. The middle one breaks over the planet, and the one in front rides across it, the planet's
+rainbow showing in its hollow.
 
 The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
 lights each foil through, and the embossed lines it lifts.
@@ -51,6 +52,7 @@ from shapely import affinity, contains_xy
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 from skimage import measure
+from skimage.graph import MCP_Geometric
 
 import lib
 from lib import C, logo_d, logo_shape, n, pixel_goat
@@ -381,21 +383,22 @@ def great_path(c, bearing, length, k=16, centre=MC, radius=MR):
 
 
 # ── the waves ─────────────────────────────────────────────────────────────────────────────
-# Three waves climb the lower left edge, back to front, drawn the way the old cloud-and-wave patterns draw one: a broad
-# back and a hollowed face that rise together into a crest, and a lip that curls over and down, less than a turn, and
-# ends round, not in a point, so it reads as water and not as a tendril. In a wave's own units the lip curls about
-# (0, 0), at radius 1 where it starts: phi0 is where that is (degrees, clockwise from east), turns how far it curls,
-# r_end how tight it ends, alpha how thick the water runs against the curl's radius. back and trough are
-# where the back and the face go down into the sea, deep how far they carry on out of sight, and the rest how each
-# is bowed.
-WAVE = dict(phi0=-160.0, turns=0.85, r_end=0.34, alpha=0.48, back=(-3.4, 2.4), back_lift=0.7, back_pull=0.6,
-            trough=(1.7, 2.4), face_dx=-1.3, face_drop=0.55, face_pull=0.45, deep=3.0)
+# Three waves roll in along the lower left edge, back to front, each a swell of the sea and not a thing standing up
+# out of it: a long back that comes in from past the edge and rises steadily, a crest that pitches forward, and a
+# lip that falls over and down, less than three quarters of a turn, thinning to a point. Under the lip the face
+# sweeps down and forward into the trough. In a wave's own units the lip curls about (0, 0), at radius 1 where it
+# starts: phi0 is where that is (degrees, clockwise from east), turns how far it falls, r_end how tight it ends,
+# alpha how thick the water runs against the curl's radius. back is where the back starts and back_rise how steeply
+# it sets off; trough is where the face comes down and face_dx how far it leans; deep is how far both carry on out
+# of sight, and the rest how the back and the face are bowed.
+WAVE = dict(phi0=-160.0, turns=0.66, r_end=0.52, alpha=0.46, back=(-5.5, 1.6), back_rise=0.42, back_lift=0.5,
+            back_pull=0.42, trough=(1.6, 1.9), face_dx=-1.1, face_drop=0.5, face_pull=0.4, deep=6.0)
 # For each: where the top of its crest stands, its scale, its turn (degrees), what of its shape differs, the gap
 # between its lines, and its inks.
 WAVES = (
-    dict(at=(64.0, 438.0), s=36.0, rot=-6.0, shape=dict(phi0=-150.0, back=(-3.0, 2.6), trough=(0.7, 2.6), face_dx=-0.5), gap=2.3, tone='far'),
-    dict(at=(150.0, 505.0), s=50.0, rot=0.0, shape={}, gap=2.6, tone='near'),
-    dict(at=(228.0, 640.0), s=42.0, rot=5.0, shape=dict(alpha=0.46, back=(-3.7, 2.2), trough=(1.9, 2.3), turns=0.8), gap=2.5, tone='front'),
+    dict(at=(64.0, 450.0), s=36.0, rot=-4.0, shape=dict(trough=(1.0, 2.0), face_dx=-0.6), gap=2.3, tone='far'),
+    dict(at=(160.0, 510.0), s=46.0, rot=0.0, shape={}, gap=2.6, tone='near'),
+    dict(at=(236.0, 646.0), s=40.0, rot=3.0, shape=dict(back=(-6.0, 1.4), turns=0.62), gap=2.5, tone='front'),
 )
 N_BACK = 2                                 # the first two stand behind the planet, the last in front of it
 
@@ -412,45 +415,38 @@ def _along(p, k):
     return np.column_stack([np.interp(t, s_, p[:, 0]), np.interp(t, s_, p[:, 1])])
 
 
-def _by_index(p, k):
-    """k points spread evenly over a polyline's own points (for the curl: evenly over its angle)."""
-    t = np.linspace(0, len(p) - 1, k)
-    i = np.arange(len(p))
-    return np.column_stack([np.interp(t, i, p[:, 0]), np.interp(t, i, p[:, 1])])
-
-
 def wave_edges(p):
-    """A wave's two edges in its own units, each from out of sight under the sea up to the tip of the curl: the outer
-    one up the back and over the crest, the inner one up the face and round the inside of the curl. Also where on
-    each the curl begins, and the curl's angle at each of its points."""
+    """A wave's two edges in its own units, each ending at the point of the lip: the surface, from out of sight under
+    the sea up the back and over the crest; and the underside, from out of sight under the trough up the face and
+    round under the lip. Also where on the surface the lip begins, and the lip's angle at each of its points."""
     f0 = math.radians(p['phi0'])
     k = math.log(1 / p['r_end']) / (p['turns'] * 2 * math.pi)
-    ph = np.linspace(f0, f0 + p['turns'] * 2 * math.pi, 700)
+    ph = np.linspace(f0, f0 + p['turns'] * 2 * math.pi, 500)
     r = np.exp(-k * (ph - f0))
     spine = np.column_stack([r * np.cos(ph), r * np.sin(ph)])
     tg = np.gradient(spine, axis=0)
     tg /= np.linalg.norm(tg, axis=1)[:, None]
     into = np.column_stack([-tg[:, 1], tg[:, 0]])
-    w = p['alpha'] * r * np.sqrt(np.clip((ph[-1] - ph) / 0.75, 0, 1) * (2 - np.clip((ph[-1] - ph) / 0.75, 0, 1)))  # a round end
+    e = np.clip((ph[-1] - ph) / 1.1, 0, 1)
+    w = p['alpha'] * r * e ** 0.75                                          # the lip thins to a point as it falls
     o_c, i_c = spine - into * w[:, None], spine + into * w[:, None]
     t0 = tg[0]
     B, T = np.array(p['back'], float), np.array(p['trough'], float)
     d = np.linalg.norm(o_c[0] - B)
-    bd = np.array([0.35, -1.0]) / math.hypot(0.35, 1)
-    back = _bez(B, B + bd * d * p['back_lift'] * 0.5, o_c[0] - t0 * d * p['back_pull'], o_c[0])
+    bd = np.array([1.0, -p['back_rise']]) / math.hypot(1, p['back_rise'])
+    back = _bez(B, B + bd * d * p['back_lift'], o_c[0] - t0 * d * p['back_pull'], o_c[0])
     d2 = np.linalg.norm(i_c[0] - T)
     fd = np.array([p['face_dx'], -1.0]) / math.hypot(p['face_dx'], 1)
     face = _bez(T, T + fd * d2 * p['face_drop'], i_c[0] - t0 * d2 * p['face_pull'], i_c[0])
-    back = np.vstack([np.linspace(B - bd * p['deep'], B, 40)[:-1], back])
-    face = np.vstack([np.linspace(T - fd * p['deep'], T, 40)[:-1], face])
-    return np.vstack([back[:-1], o_c]), np.vstack([face[:-1], i_c]), len(back) - 1, len(face) - 1, ph
+    O = np.vstack([[B - bd * p['deep']], [B - bd * 0.01], back, o_c[1:]])
+    I = np.vstack([[T - fd * p['deep']], [T - fd * 0.01], face, i_c[1:]])
+    return O, I, len(back) + 1, ph
 
 
 def make_wave(spec):
-    """A wave set on the sticker: its edges, its body, and both edges walked at the same pace (the back and the face
-    together up to the curl, then the two sides of the curl together, turn for turn) for its lines to run between."""
+    """A wave set on the sticker: its surface and underside, and its body."""
     p = dict(WAVE, **spec['shape'])
-    O, I, jo, ji, ph = wave_edges(p)
+    O, I, jo, ph = wave_edges(p)
     c, s_ = math.cos(math.radians(spec['rot'])), math.sin(math.radians(spec['rot']))
 
     def turn(q):
@@ -460,45 +456,48 @@ def make_wave(spec):
     def put(q):
         return (turn(np.asarray(q, float).reshape(-1, 2)) - top) * spec['s'] + spec['at']
     O, I = put(O), put(I)
-    nb, nc = 700, 900
-    Op = np.vstack([_along(O[:jo + 1], nb)[:-1], _by_index(O[jo:], nc)])
-    Ip = np.vstack([_along(I[:ji + 1], nb)[:-1], _by_index(I[ji:], nc)])
-    tau = np.concatenate([np.linspace(0, 0.5, nb)[:-1], np.linspace(0.5, 1, nc)])
     body = Polygon(np.vstack([O, I[::-1]])).buffer(0)
-    return dict(spec, p=p, O=O, I=I, jo=jo, ph=ph, Op=Op, Ip=Ip, tau=tau, body=body, tip=O[-1], put=put)
+    return dict(spec, p=p, O=O, I=I, jo=jo, ph=ph, body=body, tip=O[-1], put=put)
 
 
-def wave_lines(wv, lit):
-    """Lines that run with the water, from the sea up and round the curl, each at its own share of the way across
-    between the two edges. As the water narrows into the curl they gather, and the engraver lets every other line
-    go, then every other again, each ending in a point, so they never crowd. lit(u, tau) sets each one's weight."""
-    Op, Ip, gap, tau = wv['Op'], wv['Ip'], wv['gap'], wv['tau']
-    width = np.hypot(*(Op - Ip).T)
-    nl = max(2, int(width.max() / gap))
-    out = []
-    for i in range(1, nl):
-        u = i / nl
-        lvl = (i & -i).bit_length() - 1
-        alive = np.flatnonzero(width / nl * 2 ** lvl >= gap * 0.85)
-        if len(alive) < 5:
-            continue
-        a, b = alive[0], alive[-1] + 1
-        pts = Op[a:b] * (1 - u) + Ip[a:b] * u
-        frac = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
-        frac /= frac[-1]
-        wts = lit(u, tau[a:b]) * gap
+def wave_lines(wv, seen, res=3.0):
+    """The engraving of a wave: lines that lie a set depth under its surface, measured through the water, so they run
+    with the back up into the crest and round the lip the way the swell itself runs, and the deeper ones pass under
+    the lip and are cut off by the face. They are fullest of light just under the surface and high on the crest,
+    and thin out as they go down into the sea."""
+    gap, s = wv['gap'], wv['s']
+    x0, y0, x1, y1 = wv['body'].intersection(seen).bounds
+    x0, y0, x1, y1 = x0 - 4, y0 - 4, x1 + 4, y1 + 4
+    nx, ny = int((x1 - x0) * res) + 1, int((y1 - y0) * res) + 1
+    gx, gy = x0 + np.arange(nx) / res, y0 + np.arange(ny) / res
+    GX, GY = np.meshgrid(gx, gy)
+    water = contains_xy(wv['body'], GX, GY)
+    surf = _along(wv['O'][1:], int(LineString(wv['O'][1:]).length * res * 3))
+    ci, ri = np.round((surf[:, 0] - x0) * res).astype(int), np.round((surf[:, 1] - y0) * res).astype(int)
+    ok = (ci >= 0) & (ci < nx) & (ri >= 0) & (ri < ny)
+    ci, ri = ci[ok], ri[ok]
+    cost = np.where(water, 1.0, np.inf)
+    cost[ri, ci] = 1.0
+    depth, _ = MCP_Geometric(cost).find_costs(list(zip(ri, ci)))
+    depth = gaussian_filter(np.where(np.isfinite(depth), depth, depth[np.isfinite(depth)].max()), 0.7) / res
+    rise = np.clip(1 - (GY - wv['at'][1]) / (2.4 * s), 0, 1)
+    light = gap * (0.09 + 0.6 * np.exp(-depth / (0.8 * s)) * (0.45 + 0.55 * rise))
+    f = np.where(water, depth / gap, np.nan)
+    runs = []
+    for lev in np.arange(0.5, np.nanmax(f), 1.0):
+        for cnt in measure.find_contours(f, lev):
+            if len(cnt) > 6:
+                runs.append(np.column_stack([x0 + cnt[:, 1] / res, y0 + cnt[:, 0] / res]))
 
-        def width_at(q, frac=frac, wts=wts):
-            fq = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])
-            return np.interp(fq / fq[-1], frac, wts)
-        out.append(ribbon_d([pts], width_at, ds=1.0, w_min=0.14, entry=7, simplify=0.12))
-    return ''.join(out)
+    def width_at(q):
+        return map_coordinates(light, [(q[:, 1] - y0) * res, (q[:, 0] - x0) * res], order=1, mode='nearest')
+    return ribbon_d(runs, width_at, ds=1.0, w_min=0.14, entry=5, simplify=0.12)
 
 
-def wave_foam(wv, back_len=0.6, phi_end=-5.0, r_min=0.17, r_max=0.37, peak=0.72, depth=0.18, turns=1.1):
-    """The foam on a crest: round lobes along the outer edge, from a little way down the back, over the crest, to the
-    front of the lip, on a band that follows the edge. They grow as they come over the top, largest at `peak` of the
-    way along, where the crest breaks, and smaller again at both ends, so they read as foam and not as a row of beads.
+def wave_foam(wv, back_len=0.2, phi_end=-10.0, r_min=0.2, r_max=0.42, peak=0.62, depth=0.2, turns=1.1):
+    """The whitecap on a crest: round lobes crowded along the outer edge, from just behind the top of the crest to
+    where the lip turns down, on a band that follows the edge. They grow as they come over the top, largest at `peak`
+    of the way along, where the crest breaks, and smaller again at both ends, so they read as one cap of foam.
     Cut and curled as the clouds are, so each lobe winds in the way the wave breaks. Lengths in the wave's own units."""
     s, O, jo = wv['s'], wv['O'], wv['jo']
     seg = np.hypot(*np.diff(O, axis=0).T)
@@ -519,7 +518,7 @@ def wave_foam(wv, back_len=0.6, phi_end=-5.0, r_min=0.17, r_max=0.37, peak=0.72,
         i = int(np.searchsorted(se, pos).clip(0, len(E) - 1))
         x, y = E[i] + out_[i] * 0.16 * r
         lobes.append((x, y, r))
-        pos += 1.3 * r
+        pos += 0.95 * r
     band = unary_union([Point(*E[i]).buffer((depth + (0.6 * depth - depth) * se[i] / L) * s, quad_segs=12)
                         for i in range(0, len(E), 4)]).intersection(wv['body'].buffer(0.5))
     sc = s / 50.0
@@ -858,7 +857,7 @@ def build():
         wv['foam'] = wave_foam(wv)
     # the stars keep out of the hollow under each curl too
     wave_shape = unary_union([w['body'] for w in waves] + [w['foam'][0] for w in waves]
-                             + [Polygon(w['O'][w['jo']:]).buffer(0) for w in waves]).buffer(3)
+                             + [Polygon(w['O'][w['jo']:]).convex_hull for w in waves]).buffer(3)
     # the cloud sits on the white body's left shoulder, over the wheel's limb; a paler one stands behind it
     cl_back = cloud(664, 262, 1.0, [(0, 0, 17, 200, 1.1), (26, -12, 21, 210, 1.2), (54, -4, 17, 230, 1.1), (74, 8, 12, 0, 0),
                                     (12, 12, 13, 0, 0), (40, 12, 14, 0, 0)])
@@ -1075,18 +1074,12 @@ def build():
         DEFS.append(f'<linearGradient id="g-deep-{tone}" x1="0" y1="0" x2=".4" y2="1">'
                     f'<stop offset="0" stop-color="{c0}"/><stop offset="1" stop-color="{c1}"/></linearGradient>')
 
-    def lit(u, tau):
-        """How much light a line of the water catches: most on the back and the crest, least in the face and down in
-        the sea. u is how far across from the back to the face, tau how far from the sea to the tip of the curl."""
-        rise = np.clip((tau - 0.1) / 0.42, 0, 1) ** 1.2
-        return 0.07 + 0.62 * (1 - u) ** 1.3 * (0.3 + 0.7 * rise)
-
     def draw_waves(group):
         art, sil = [], []
         for wv in group:
             sc = wv['s'] / 50.0
             bd = shape_d(wv['body'])
-            ld = wave_lines(wv, lit)
+            ld = wave_lines(wv, CUT)
             ed = pts_d(wv['O'], False) + pts_d(wv['I'], False)
             foam, curls, beads = wv['foam']
             fd = shape_d(foam)
@@ -1261,9 +1254,9 @@ def build():
                                     'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
                                     "rainbow band round its edge. Across it, the CXC logo in blue engraved with rippling rainbow lines and edged in gold, with a gold pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
-                                    'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three waves climbing the '
+                                    'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three waves rolling in along the '
                                     'lower left edge, two behind the planet and one in front of it, deep blue engraved with rainbow lines and edged in gold, '
-                                    'each lip curling over and down above its hollow, their crests capped with pearl foam edged and curled in gold '
+                                    'each a long swell whose crest pitches forward into a falling lip, capped with pearl foam edged and curled in gold '
                                     'like the clouds, all inside a thin blue rim.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )
