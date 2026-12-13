@@ -2,15 +2,18 @@
 
 A souvenir boat ticket, after the clear acrylic ones sold in canal towns. A body you can see through, its surface
 rippled like water, so that it flashes white where a ripple faces the light and goes dark where one turns away; the
-name of the place in tall outlined capitals; a quay of white houses under dark roofs in fine line, standing in
-turquoise water that pales to white as it comes towards us; and a gold boat. Then a stub in pool blue, netted with
-the light on a pool floor, with a scalloped end, the mark, the word TICKET and a postmark.
+name of the place in tall outlined capitals; a quay of white clapboard houses under dark metal roofs in fine line,
+the way Ontario builds them, standing in turquoise water that pales to white as it comes towards us; and a gold
+boat. Then a stub in pool blue, netted with the light on a pool floor, with a scalloped end, the mark, the word
+TICKET and a postmark.
 
-Here the place is Waterloo. The boat is a cedar canoe, its passenger is the goat from 01, and two Canada geese swim
-ahead of it. The houses stand upside down in the water, broken into bands by the ripples. The postmark has no date
-in it, and the barcode's bars are a histogram. The light on the stub is worked out, not drawn: light is sent through
-a random water surface and the places where it piles up are kept. The ripples on the body come from the slopes of
-another such surface, lit from above.
+Here the place is Waterloo. Its houses stand on fieldstone, with shutters, window boxes, panelled doors under
+transom lights, dormers, brick chimneys with clay pots, and gingerbread under the tall gables with a pointed window
+in each; the detail thins out with distance, the way it does to the eye. The boat is a cedar canoe, its passenger is
+the goat from 01, and two Canada geese swim ahead of it. The houses stand upside down in the water, broken into
+bands by the ripples. The postmark has no date in it, and the barcode's bars are a histogram. The light on the stub
+is worked out, not drawn: light is sent through a random water surface and the places where it piles up are kept.
+The ripples on the body come from the slopes of another such surface, lit from above.
 
 The vinyl is clear. The body is a pale tint of pool blue with no white under it, so whatever the ticket is stuck on
 shows through it; its flecks of light are white ink and their shadows ink alone. The scene and the stub are printed
@@ -143,7 +146,7 @@ _CS, _SN = math.cos(YAW), math.sin(YAW)
 QUAY = 0.9                       # the top of the quay above the water
 PAVE = '#EEF3FB'                 # its paving
 EAVE = '#CFDCF3'                 # the shadow a roof throws on its wall
-TILE = '#8A97AC'                 # the rows of tiles on a roof
+TILE = '#6E7B92'                 # the standing seams of a roof
 
 
 def _pt(x, y, z):
@@ -205,41 +208,255 @@ def _on(o, du):
     return lambda u, v: (o[0] + du[0] * u, o[1] + du[1] * u, o[2] + v)
 
 
-def _window(wall, u, v, w, h, lw, ink=INK):
-    """A window: a dark pane, a sill under it, and glazing bars where it is drawn large enough to carry them."""
-    a, b, c, d = wall(u, v), wall(u + w, v), wall(u + w, v + h), wall(u, v + h)
-    o = [f'<path d="{_d([a, b, c, d])}" fill="{ink}"/>']
+SIDING = '#D6E0F0'               # the shadow line under each clapboard, on a wall in the light
+SIDING_D = '#C9D5EA'             # and on a wall turned away from it
+PLINTH = '#DCE4F0'               # the fieldstone the houses stand on
+PL = 0.32                        # how high it comes up their walls
+GLINT = '#4C5D80'                # the sky, caught in a pane
+BRICK = '#C4CFE3'                # the courses of a chimney
+PANEL = '#0D44B8'                # the shadow round the panels of a door
+TERRA = '#C9734A'                # a chimney pot
+
+
+def _quad(wall, u0, v0, u1, v1, fill, lw, ink):
+    return _face([wall(u0, v0), wall(u1, v0), wall(u1, v1), wall(u0, v1)], fill, lw, ink)
+
+
+def _lift(p, dz):
+    return (p[0], p[1], p[2] + dz)
+
+
+def _siding(wall, w, v0, ve, vp=None, colour=SIDING, gap=0.24):
+    """Clapboards: a fine line under each board, from v0 up to the eaves (ve), or on a gable up to its peak (vp)
+    over the middle of the wall. Left out where they would crowd."""
+    if _span(wall(w / 2, v0), wall(w / 2, v0 + gap)) < 4.2:
+        return ''
+    seg, v = [], v0 + gap
+    while v < (vp or ve) - 0.12:
+        t = 0.0 if v <= ve else (v - ve) / (vp - ve)
+        ua, ub = w / 2 * t, w - w / 2 * t
+        if ub - ua > 0.25:
+            seg.append(_d([wall(ua, v), wall(ub, v)], False))
+        v += gap
+    return f'<path d="{"".join(seg)}" fill="none" stroke="{colour}" stroke-width="1.2"/>'
+
+
+def _plinth(wall, w, lw, ink):
+    """The fieldstone a wall stands on, with its joints where it is big enough to show them."""
+    o = [_quad(wall, 0, 0, w, PL, PLINTH, lw, ink)]
+    if _span(wall(0, 0), wall(0, PL)) > 6:
+        seg = [_d([wall(u, 0), wall(u, PL)], False) for u in np.arange(0.55, w - 0.2, 0.75)]
+        o.append(f'<path d="{"".join(seg)}" fill="none" stroke="{STONE}" stroke-width="1.2"/>')
+    return ''.join(o)
+
+
+def _corners(wall, w, v0, v1, lw, ink):
+    """The boards that close the corners of a clapboard wall."""
+    if _span(wall(0, v0), wall(0.14, v0)) < 2.2:
+        return ''
+    return _quad(wall, 0, v0, 0.14, v1, WHITE, lw, ink) + _quad(wall, w - 0.14, v0, w, v1, WHITE, lw, ink)
+
+
+def _flowers(wall, u, v, w, lw, ink):
+    """A window box, spilling over with leaves and flowers."""
+    rng = np.random.default_rng(int(u * 97 + v * 13) % 9973)
+    k = _span(wall(u, v), wall(u, v + 1))                        # units to the metre, up the wall here
+    o = [_quad(wall, u - 0.05, v - 0.46, u + w + 0.05, v - 0.16, WOOD_L, lw, ink)]
+    leaf, lite, bloom = [], [], []
+    for t in np.linspace(0.0, 1.0, 7):
+        px, py = _pt(*wall(u - 0.02 + (w + 0.04) * t, v - 0.15))
+        r = 0.11 * k * rng.uniform(0.85, 1.15)
+        leaf.append(circle(px, py + 0.02 * k, r))
+        lite.append(circle(px - 0.3 * r, py - 0.25 * r, r * 0.55))
+        if rng.uniform() < 0.75:
+            bloom.append((px + rng.uniform(-0.5, 0.5) * r, py - rng.uniform(0.1, 0.7) * r, rng.uniform() < 0.5))
+    o.append(f'<path d="{"".join(leaf)}" fill="{LEAF_D}"/><path d="{"".join(lite)}" fill="{LEAF}"/>')
+    for col in (WHITE, BLUE):
+        dots = [circle(bx, by, max(0.7, 0.04 * k)) for bx, by, w_ in bloom if w_ == (col == WHITE)]
+        if dots:
+            o.append(f'<path d="{"".join(dots)}" fill="{col}"/>')
+    return ''.join(o)
+
+
+def circle(x, y, r):
+    return f'M{n(x - r)} {n(y)}a{n(r)} {n(r)} 0 1 0 {n(2 * r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2 * r)} 0Z'
+
+
+def _window(wall, u, v, w, h, lw, ink=INK, shut=None, box=False):
+    """A sash window. Small and far, a dark pane with a sill. Near, cased in white under a hood, two lights over
+    two, with the sky caught in its upper panes, and, where the house has them, shutters and a box of flowers."""
+    a, b, d = wall(u, v), wall(u + w, v), wall(u, v + h)
     wide, tall = _span(a, b), _span(a, d)
-    if wide > 4.5:
-        o.append(f'<path d="{_d([wall(u - 0.12, v - 0.04), wall(u + w + 0.12, v - 0.04)], False)}" stroke="{ink}" stroke-width="{lw}"/>')
+    rich = wide > 6.5
+    o = []
+    if shut and wide > 4:
+        sw = w * 0.45
+        for s0 in (u - 0.12 - sw, u + w + 0.12):
+            o.append(_quad(wall, s0, v - 0.03, s0 + sw, v + h + 0.05, shut, lw, ink))
+            if tall > 24:
+                lv = [_d([wall(s0 + sw * 0.2, vv), wall(s0 + sw * 0.8, vv)], False) for vv in np.arange(v + 0.12, v + h - 0.04, 0.12)]
+                o.append(f'<path d="{"".join(lv)}" fill="none" stroke="{ink}" stroke-width="1.2"/>')
+    if rich:
+        o.append(_quad(wall, u - 0.17, v + h + 0.09, u + w + 0.17, v + h + 0.22, WHITE, lw, ink))      # the hood
+        o.append(_quad(wall, u - 0.09, v - 0.05, u + w + 0.09, v + h + 0.09, WHITE, lw, ink))      # the casing
+    o.append(f'<path d="{_d([a, b, wall(u + w, v + h), d])}" fill="{ink}"/>')
+    if wide > 7:
+        o.append(f'<path d="{_d([wall(u + w * p, v + h * q) for p, q in ((0.06, 0.6), (0.06, 0.8), (0.3, 0.96), (0.52, 0.96))])}" fill="{GLINT}"/>')
     bars = []
     if wide > 11:
         bars.append(_d([wall(u + w / 2, v), wall(u + w / 2, v + h)], False))
     if tall > 13 and wide > 6.5:
-        bars.append(_d([wall(u, v + h * 0.56), wall(u + w, v + h * 0.56)], False))
+        bars.append(_d([wall(u, v + h * 0.5), wall(u + w, v + h * 0.5)], False))
     if bars:
-        o.append(f'<path d="{"".join(bars)}" fill="none" stroke="{WHITE}" stroke-width="1.2"/>')
+        o.append(f'<path d="{"".join(bars)}" fill="none" stroke="{WHITE}" stroke-width="{n(max(1.2, wide / 30), 2)}"/>')
+    if rich:
+        o.append(_quad(wall, u - 0.15, v - 0.15, u + w + 0.15, v - 0.05, WHITE, lw, ink))          # the sill
+        if box:
+            o.append(_flowers(wall, u, v, w, lw, ink))
+    elif wide > 4.5:
+        o.append(f'<path d="{_d([wall(u - 0.12, v - 0.04), wall(u + w + 0.12, v - 0.04)], False)}" stroke="{ink}" stroke-width="{lw}"/>')
     return ''.join(o)
 
 
-def _door(wall, u, lw, ink=INK):
-    """A blue door with a stone step."""
-    return (f'<path d="{_d([wall(u - 0.5, 0), wall(u + 0.5, 0), wall(u + 0.5, 2.05), wall(u - 0.5, 2.05)])}" fill="{BLUE}" stroke="{ink}" stroke-width="{lw}" stroke-linejoin="round"/>'
-            f'<path d="{_d([wall(u - 0.68, 0.02), wall(u + 0.68, 0.02)], False)}" stroke="{ink}" stroke-width="{lw}"/>')
+def _arch(u0, v0, w0, h0, k=7):
+    """The outline of a pointed window, as (u, v): its two arcs are struck from the opposite jambs."""
+    vs = v0 + h0 - 0.866 * w0
+    pts = [(u0, v0), (u0 + w0, v0)]
+    pts += [(u0 + w0 * math.cos(t), vs + w0 * math.sin(t)) for t in np.linspace(0, math.pi / 3, k)]
+    pts += [(u0 + w0 + w0 * math.cos(t), vs + w0 * math.sin(t)) for t in np.linspace(2 * math.pi / 3, math.pi, k)[1:]]
+    return pts
+
+
+def _lancet(wall, u, v, w, h, lw, ink=INK):
+    """A pointed window under a gable, the way the Gothic cottages of Ontario have them."""
+    if _span(wall(u, v), wall(u + w, v)) < 6:
+        return _window(wall, u, v, w, h * 0.6, lw, ink)
+    o = [_face([wall(*p) for p in _arch(u - 0.09, v - 0.05, w + 0.18, h + 0.16)], WHITE, lw, ink),
+         f'<path d="{_d([wall(*p) for p in _arch(u, v, w, h)])}" fill="{ink}"/>',
+         f'<path d="{_d([wall(u + w * p, v + h * q) for p, q in ((0.08, 0.45), (0.08, 0.62), (0.32, 0.8), (0.5, 0.8))])}" fill="{GLINT}"/>',
+         f'<path d="{_d([wall(u + w / 2, v), wall(u + w / 2, v + h - 0.02)], False)}{_d([wall(u, v + h * 0.38), wall(u + w, v + h * 0.38)], False)}" '
+         f'fill="none" stroke="{WHITE}" stroke-width="1.2"/>',
+         _quad(wall, u - 0.15, v - 0.15, u + w + 0.15, v - 0.05, WHITE, lw, ink)]
+    return ''.join(o)
+
+
+def _door(wall, u, lw, ink=INK, out=(0.0, -1.0)):
+    """A blue door. Near, it is panelled, under a transom light, in a white surround with a cornice, and stands on
+    a stone step; out is the way the wall faces."""
+    big = _span(wall(u - 0.5, 0), wall(u + 0.5, 0)) > 10
+    if not big:
+        return (_quad(wall, u - 0.5, 0, u + 0.5, 2.05, BLUE, lw, ink)
+                + f'<path d="{_d([wall(u - 0.68, 0.02), wall(u + 0.68, 0.02)], False)}" stroke="{ink}" stroke-width="{lw}"/>')
+    o = [_quad(wall, u - 0.66, 0.14, u + 0.66, 2.42, WHITE, lw, ink),
+         _quad(wall, u - 0.8, 2.42, u + 0.8, 2.57, WHITE, lw, ink),
+         _quad(wall, u - 0.48, 2.06, u + 0.48, 2.34, ink, lw, ink),
+         f'<path d="{_d([wall(u - 0.16, 2.06), wall(u - 0.16, 2.34)], False)}{_d([wall(u + 0.16, 2.06), wall(u + 0.16, 2.34)], False)}" '
+         f'fill="none" stroke="{WHITE}" stroke-width="1.2"/>',
+         _quad(wall, u - 0.48, 0.14, u + 0.48, 2.0, BLUE, lw, ink)]
+    o.append(f'<path d="{"".join(_d([wall(u + a, b), wall(u + c, b), wall(u + c, e), wall(u + a, e)]) for a, c in ((-0.37, -0.07), (0.07, 0.37)) for b, e in ((0.3, 0.95), (1.12, 1.86)))}" '
+             f'fill="none" stroke="{PANEL}" stroke-width="1.2" stroke-linejoin="round"/>')
+    kx, ky = _pt(*wall(u + 0.33, 1.02))
+    k = _span(wall(u, 0), wall(u, 1))
+    o.append(f'<path d="{circle(kx, ky, max(0.9, 0.05 * k))}" fill="{WOOD_L}"/>')
+    # the step
+    A, B = wall(u - 0.72, 0), wall(u + 0.72, 0)
+    A2, B2 = (A[0] + out[0] * 0.4, A[1] + out[1] * 0.4, A[2]), (B[0] + out[0] * 0.4, B[1] + out[1] * 0.4, B[2])
+    o += [_face([A, A2, _lift(A2, 0.14), _lift(A, 0.14)], SHADE, lw, ink),
+          _face([A2, B2, _lift(B2, 0.14), _lift(A2, 0.14)], WHITE, lw, ink),
+          _face([_lift(A, 0.14), _lift(B, 0.14), _lift(B2, 0.14), _lift(A2, 0.14)], PAVE, lw, ink)]
+    return ''.join(o)
+
+
+def _chimney(cx, ym, cb, ct, lw, ink, cw=0.7):
+    """A brick stack on the ridge, its courses showing where it is near, a corbelled cap, and two clay pots."""
+    y0, y1 = ym - cw / 2, ym + cw / 2
+    o = [_face([(cx, y0, cb), (cx, y1, cb), (cx, y1, ct), (cx, y0, ct)], SHADE, lw, ink),
+         _face([(cx, y0, cb - 0.3), (cx + cw, y0, cb - 0.3), (cx + cw, y0, ct), (cx, y0, ct)], WHITE, lw, ink)]
+    if _span((cx, y0, ct), (cx, y0, ct - 0.16)) > 3.2:
+        seg = [_d([(cx, y0, z), (cx + cw, y0, z)], False) for z in np.arange(ct - 0.32, cb - 0.25, -0.16)]
+        seg += [_d([(cx, y0, z), (cx, y1, z)], False) for z in np.arange(ct - 0.32, cb + 0.05, -0.16)]
+        o.append(f'<path d="{"".join(seg)}" fill="none" stroke="{BRICK}" stroke-width="1.2"/>')
+    e = 0.07
+    o += [_face([(cx - e, y0 - e, ct - 0.17), (cx - e, y1 + e, ct - 0.17), (cx - e, y1 + e, ct), (cx - e, y0 - e, ct)], SHADE, lw, ink),
+          _face([(cx - e, y0 - e, ct - 0.17), (cx + cw + e, y0 - e, ct - 0.17), (cx + cw + e, y0 - e, ct), (cx - e, y0 - e, ct)], WHITE, lw, ink)]
+    if _span((cx, y0, ct), (cx + cw, y0, ct)) > 10:
+        for px in (cx + 0.12, cx + 0.42):
+            o += [_face([(px, ym - 0.08, ct), (px + 0.16, ym - 0.08, ct), (px + 0.16, ym - 0.08, ct + 0.25), (px, ym - 0.08, ct + 0.25)], TERRA, lw, ink),
+                  _face([(px - 0.03, ym - 0.08, ct + 0.25), (px + 0.19, ym - 0.08, ct + 0.25), (px + 0.19, ym - 0.08, ct + 0.31), (px - 0.03, ym - 0.08, ct + 0.31)], TERRA, lw, ink)]
+    return ''.join(o)
+
+
+def _dormer(x, u, y0, od, ym, zo, zr, lw, thin, ink, dw=1.05, dh=0.8, pk=0.42):
+    """A gabled dormer on the slope of a roof that faces the water."""
+    s = (zr - zo) / (ym - (y0 - od))
+    zof = lambda y: zo + (y - (y0 - od)) * s                     # noqa: E731
+    yof = lambda z: (y0 - od) + (z - zo) / s                     # noqa: E731
+    xd, yf = x + u - dw / 2, y0 + 0.35
+    zb = zof(yf)
+    zt, zp = zb + dh, zb + dh + pk
+    xm = xd + dw / 2
+    o = [_face([(xd, yf, zb), (xd, yf, zt), (xd, yof(zt), zt)], SHADE, thin, ink)]
+    e0, e1, r0, r1 = (xd - 0.1, yf - 0.12, zt - 0.05), (xd - 0.1, yof(zt - 0.05), zt - 0.05), (xm, yf - 0.12, zp + 0.04), (xm, yof(zp + 0.04), zp + 0.04)
+    o.append(_face([e0, e1, r1, r0], ink, thin, ink))
+    o.append(_hatch(r0, r1, e0, e1, thin))
+    face = _on((xd, yf, zb), (1, 0, 0))
+    o.append(_face([(xd, yf, zb), (xd + dw, yf, zb), (xd + dw, yf, zt), (xm, yf, zp), (xd, yf, zt)], WHITE, thin, ink))
+    o.append(_window(face, 0.26, 0.14, dw - 0.52, dh - 0.32, thin, ink))
+    o.append(f'<path d="{_d([(xd - 0.1, yf - 0.12, zt - 0.05), (xm, yf - 0.12, zp + 0.06), (xd + dw + 0.1, yf - 0.12, zt - 0.05)], False)}" fill="none" '
+             f'stroke="{ink}" stroke-width="{n(float(lw) * 1.4, 2)}" stroke-linejoin="miter"/>')
+    return ''.join(o)
+
+
+def _lace(x, w, y, zo, zr, od, lw, ink):
+    """Gingerbread: a white bargeboard under the rakes of a gable, its lower edge cut into drops, each pierced,
+    with a finial over the peak and a pendant under it."""
+    xm, dep = x + w / 2, 0.24
+    if _span((x, y, zo), (x + 0.3, y, zo)) < 2.4:
+        return ''
+    halves, holes = [], []
+    for a in ((x - od, zo), (x + w + od, zo)):
+        bx, bz = xm, zr
+        L = math.hypot(bx - a[0], bz - a[1])
+        t = ((bx - a[0]) / L, (bz - a[1]) / L)
+        nrm = (t[1], -t[0]) if -t[0] < 0 else (-t[1], t[0])           # square to the rake, pointing down
+        k = max(3, round(L / 0.44))
+        seg = L / k
+        low = [(a[0] + nrm[0] * dep, a[1] + nrm[1] * dep)]
+        for i in range(k):
+            cx_, cz_ = a[0] + t[0] * seg * (i + 0.5) + nrm[0] * dep, a[1] + t[1] * seg * (i + 0.5) + nrm[1] * dep
+            r = seg * 0.42
+            for th in np.linspace(math.pi, 0, 9):
+                low.append((cx_ + r * (math.cos(th) * t[0] + math.sin(th) * nrm[0]), cz_ + r * (math.cos(th) * t[1] + math.sin(th) * nrm[1])))
+            holes.append((cx_ + nrm[0] * r * 0.45, cz_ + nrm[1] * r * 0.45, r))
+        low.append((bx + nrm[0] * dep * 1.3, bz + nrm[1] * dep * 1.3))
+        ring = [a, (bx, bz)] + low[::-1]
+        halves.append(Polygon([_pt(px, y, pz) for px, pz in ring]).buffer(0))
+    board = unary_union(halves)
+    o = [f'<path d="{path(board, 1)}" fill="{WHITE}" stroke="{ink}" stroke-width="{lw}" stroke-linejoin="round"/>']
+    k = _span((xm, y, zr), (xm, y, zr - 1))
+    dots = [circle(*_pt(hx, y, hz), max(0.65, r * 0.32 * k)) for hx, hz, r in holes]
+    if k * 0.08 > 1.0:
+        o.append(f'<path d="{"".join(dots)}" fill="{ink}"/>')
+    (fx, fy), (gx, gy) = _pt(xm, y, zr + 0.05), _pt(xm, y, zr + 0.55)
+    (px_, py_), (qx, qy) = _pt(xm, y, zr - 0.3), _pt(xm, y, zr - 0.72)
+    o.append(f'<path d="M{n(fx)} {n(fy)}L{n(gx)} {n(gy)}M{n(px_)} {n(py_)}L{n(qx)} {n(qy)}" stroke="{ink}" stroke-width="{lw}" stroke-linecap="round"/>'
+             f'<path d="{circle(gx, gy, 0.07 * k)}{circle(qx, qy, 0.06 * k)}" fill="{ink}"/>')
+    return ''.join(o)
 
 
 # along the quay, in metres: where a house starts, how wide it is, how far it stands back from the edge, how deep
 # it is, the height of its walls and of its roof above them, and which way its ridge runs: '-' eaves to the water,
-# '|' gable to the water. Then what is particular to it: where its door is, where its chimney stands.
+# '|' gable to the water. Then what is particular to it: where its door is, where its chimney stands, its dormers,
+# whether it has shutters, window boxes, or gingerbread under its gable.
 HOUSES = [
-    (0.0, 8.0, 0.7, 4.4, 3.2, 1.9, '-', dict(chimney=1.7, stack=0.72, door=5.7)),
-    (8.0, 5.6, 0.4, 7.0, 4.4, 2.4, '|', dict(door=1.7)),
-    (13.6, 9.0, 1.4, 6.0, 2.9, 1.8, '-', dict(chimney=7.0, door=6.9)),
-    (22.6, 5.4, 0.6, 6.6, 3.9, 2.3, '|', dict(door=3.5)),
-    (28.0, 8.4, 1.2, 6.0, 3.3, 1.9, '-', dict(door=1.4, chimney=6.6)),
-    (36.4, 6.0, 0.6, 6.6, 4.7, 2.6, '|', dict(door=1.9)),
-    (42.4, 10.0, 1.3, 6.0, 3.0, 1.8, '-', dict(chimney=2.4)),
-    (52.4, 6.0, 0.7, 6.6, 3.9, 2.3, '|', dict()),
+    (0.0, 8.0, 0.7, 4.4, 3.2, 1.9, '-', dict(chimney=1.7, stack=0.72, door=5.7, dormers=(3.4,), shut=True, box=True)),
+    (8.0, 5.6, 0.4, 7.0, 4.4, 2.4, '|', dict(door=1.7, lace=True, shut=True)),
+    (13.6, 9.0, 1.4, 6.0, 2.9, 1.8, '-', dict(chimney=7.0, door=6.9, dormers=(2.2, 4.6), box=True)),
+    (22.6, 5.4, 0.6, 6.6, 3.9, 2.3, '|', dict(door=3.5, lace=True, shut=True)),
+    (28.0, 8.4, 1.2, 6.0, 3.3, 1.9, '-', dict(door=1.4, chimney=6.6, dormers=(4.2,), shut=True)),
+    (36.4, 6.0, 0.6, 6.6, 4.7, 2.6, '|', dict(door=1.9, lace=True)),
+    (42.4, 10.0, 1.3, 6.0, 3.0, 1.8, '-', dict(chimney=2.4, dormers=(6.0,), shut=True)),
+    (52.4, 6.0, 0.7, 6.6, 3.9, 2.3, '|', dict(lace=True)),
     (58.4, 11.0, 1.3, 6.0, 3.2, 1.8, '-', dict(chimney=8.0)),
     (69.4, 7.0, 0.7, 6.6, 4.3, 2.4, '|', dict()),
     (76.4, 12.0, 1.3, 6.0, 3.0, 1.8, '-', dict(last=True)),
@@ -252,6 +469,7 @@ def _house(x, w, y0, dep, eave, rise, kind, ex):
     lw, thin = _lw(x, y0), _lw(x, y0, 0.75)
     near = _far(x, y0) < 48
     ink = _ink(x, y0)
+    shut, box = (DEEP if ex.get('shut') else None), ex.get('box', False)
     o = []
     front = _on((x, y0, z0), (1, 0, 0))
     side = _on((x, y0, z0), (0, 1, 0))
@@ -260,13 +478,19 @@ def _house(x, w, y0, dep, eave, rise, kind, ex):
         ov, od = 0.3, 0.45
         ovr = ov if ex.get('last') else 0.0          # it runs into its neighbour, and stops there
         zo = ze - od * rise / (dep / 2)
+        # the gable end, turned from the light
         o.append(_face([(x, y0, z0), (x, y0 + dep, z0), (x, y0 + dep, ze), (x, ym, zr), (x, y0, ze)], SHADE, lw, ink))
+        o.append(_siding(side, dep, PL, eave, eave + rise, SIDING_D))
+        o.append(_plinth(side, dep, thin, ink) + _corners(side, dep, PL, eave, thin, ink))
+        # the front, in the light, under the shadow of its eaves
         o.append(_face([(x, y0, z0), (x + w, y0, z0), (x + w, y0, ze), (x, y0, ze)], WHITE, lw, ink))
+        o.append(_siding(front, w, PL, eave))
         o.append(_flat([(x, y0, ze - 0.42), (x + w, y0, ze - 0.42), (x + w, y0, ze), (x, y0, ze)], EAVE))
-        # the gable end faces us: two windows, and a small one under the ridge
+        o.append(_plinth(front, w, thin, ink) + _corners(front, w, PL, eave - 0.42, thin, ink))
+        # the gable end: two windows, and a small one under the ridge
         if near:
             for f in (0.27, 0.73):
-                o.append(_window(side, dep * f - 0.4, 1.2, 0.8, 1.15, thin, ink))
+                o.append(_window(side, dep * f - 0.4, 1.2, 0.8, 1.15, thin, ink, shut))
             o.append(_window(side, dep / 2 - 0.26, eave + rise * 0.2, 0.52, 0.6, thin, ink))
         # the front: a row of windows, one of them a door
         k = max(2, round(w / 2.3))
@@ -275,41 +499,57 @@ def _house(x, w, y0, dep, eave, rise, kind, ex):
             if 'door' in ex and abs(u - ex['door']) < w / k / 2:
                 o.append(_door(front, u, thin, ink))
             else:
-                o.append(_window(front, u - 0.38, 1.25, 0.76, 1.1, thin, ink))
+                o.append(_window(front, u - 0.38, 1.25, 0.76, 1.1, thin, ink, shut, box))
+        # the roof: standing seams, a ridge cap, a white fascia along the eaves and a bargeboard on the gable
         r0, r1, e0, e1 = (x - ov, ym, zr), (x + w + ovr, ym, zr), (x - ov, y0 - od, zo), (x + w + ovr, y0 - od, zo)
-        o.append(_face([e0, e1, r1, r0], ink, lw, ink))
+        o.append(_face([e0, e1, r1, r0], ink, lw, ink) + _flat([e0, e1, r1, r0], 'url(#tk-sheen)'))
         o.append(_hatch(r0, r1, e0, e1, thin))
+        s = rise / (dep / 2 + od)
+        o.append(f'<path d="{_d([(x - ov, ym - 0.16, zr - 0.16 * s), (x + w + ovr, ym - 0.16, zr - 0.16 * s)], False)}" stroke="{TILE}" stroke-width="{lw}"/>')
+        o.append(_face([e0, e1, _lift(e1, -0.18), _lift(e0, -0.18)], WHITE, thin, ink))
+        xb = x - ov
+        yb, zb = y0 + dep + 0.2, ze - 0.2 * rise / (dep / 2)
+        o.append(_face([(xb, y0 - od, zo), (xb, ym, zr), (xb, yb, zb), (xb, yb, zb - 0.2), (xb, ym, zr - 0.27),
+                        (xb, y0 - od, zo - 0.2)], WHITE, thin, ink))
+        o.append(f'<path d="{_d([(xb, y0 - od, zo), (xb, ym, zr + 0.06), (xb, yb, zb)], False)}" fill="none" stroke="{ink}" '
+                 f'stroke-width="{_lw(x, y0, 1.8)}" stroke-linejoin="miter"/>')
         if 'chimney' in ex:
-            cx, cw = x + ex['chimney'], 0.7
-            cb, ct = zr - 0.4, zr + ex.get('stack', 1.05)
-            o.append(_face([(cx, ym - cw / 2, cb), (cx, ym + cw / 2, cb), (cx, ym + cw / 2, ct), (cx, ym - cw / 2, ct)], SHADE, lw, ink))
-            o.append(_face([(cx, ym - cw / 2, cb - 0.3), (cx + cw, ym - cw / 2, cb - 0.3), (cx + cw, ym - cw / 2, ct), (cx, ym - cw / 2, ct)], WHITE, lw, ink))
-            o.append(f'<path d="{_d([(cx - 0.1, ym - cw / 2 - 0.1, ct), (cx + cw + 0.1, ym - cw / 2 - 0.1, ct)], False)}" stroke="{ink}" '
-                     f'stroke-width="{_lw(x, y0, 2.1)}" stroke-linecap="square"/>')
+            o.append(_chimney(x + ex['chimney'], ym, zr - 0.4, zr + ex.get('stack', 1.05), lw, ink))
+        for u in ex.get('dormers', ()):
+            o.append(_dormer(x, u, y0, od, ym, zo, zr, lw, thin, ink))
     else:
         xm = x + w / 2
         ov, od = 0.4, 0.4
         zo = ze - od * rise / (w / 2)
         o.append(_face([(x, y0, z0), (x, y0 + dep, z0), (x, y0 + dep, ze), (x, y0, ze)], SHADE, lw, ink))
+        o.append(_siding(side, dep, PL, eave, None, SIDING_D))
+        o.append(_plinth(side, dep, thin, ink) + _corners(side, dep, PL, eave, thin, ink))
         if near:
             for f in (0.3, 0.64):
-                o.append(_window(side, dep * f, 1.2, 0.8, 1.15, thin, ink))
+                o.append(_window(side, dep * f, 1.2, 0.8, 1.15, thin, ink, shut))
         r0, r1, e0, e1 = (xm, y0 - ov, zr), (xm, y0 + dep, zr), (x - od, y0 - ov, zo), (x - od, y0 + dep, zo)
-        o.append(_face([e0, e1, r1, r0], ink, lw, ink))
+        o.append(_face([e0, e1, r1, r0], ink, lw, ink) + _flat([e0, e1, r1, r0], 'url(#tk-sheen)'))
         o.append(_hatch(r0, r1, e0, e1, thin))
+        s = rise / (w / 2 + od)
+        o.append(f'<path d="{_d([(xm - 0.16, y0 - ov, zr - 0.16 * s), (xm - 0.16, y0 + dep, zr - 0.16 * s)], False)}" stroke="{TILE}" stroke-width="{lw}"/>')
+        o.append(_face([e0, e1, _lift(e1, -0.18), _lift(e0, -0.18)], WHITE, thin, ink))
         o.append(_face([(x, y0, z0), (x + w, y0, z0), (x + w, y0, ze), (xm, y0, zr), (x, y0, ze)], WHITE, lw, ink))
+        o.append(_siding(front, w, PL, eave, eave + rise))
         o.append(_flat([(x, y0, ze), (xm, y0, zr), (x + w, y0, ze), (x + w, y0, ze - 0.4), (xm, y0, zr - 0.46), (x, y0, ze - 0.4)], EAVE))
-        # the gable front: a door and a window below, two windows above, one under the ridge
+        o.append(_plinth(front, w, thin, ink) + _corners(front, w, PL, eave - 0.4, thin, ink))
+        # the gable front: a door and a window below, two windows above, a pointed one under the ridge
         if 'door' in ex:
             o.append(_door(front, ex['door'], thin, ink))
-            o.append(_window(front, w - ex['door'] - 0.38, 1.2, 0.76, 1.1, thin, ink))
+            o.append(_window(front, w - ex['door'] - 0.38, 1.2, 0.76, 1.1, thin, ink, shut))
         else:
             for f in (0.27, 0.73):
-                o.append(_window(front, w * f - 0.38, 1.2, 0.76, 1.1, thin, ink))
+                o.append(_window(front, w * f - 0.38, 1.2, 0.76, 1.1, thin, ink, shut))
         if eave > 3.6:
             for f in (0.27, 0.73):
-                o.append(_window(front, w * f - 0.38, eave - 1.5, 0.76, 1.0, thin, ink))
-        o.append(_window(front, w / 2 - 0.27, eave + rise * 0.24, 0.54, 0.58, thin, ink))
+                o.append(_window(front, w * f - 0.38, eave - 1.5, 0.76, 1.0, thin, ink, shut))
+        o.append(_lancet(front, w / 2 - 0.3, eave + rise * 0.12, 0.6, min(1.25, rise * 0.52), thin, ink))
+        if ex.get('lace'):
+            o.append(_lace(x, w, y0 - ov, zo, zr, od, thin, ink))
         o.append(f'<path d="{_d([e0, (xm, y0 - ov, zr + 0.08), (x + w + od, y0 - ov, zo)], False)}" fill="none" stroke="{ink}" '
                  f'stroke-width="{_lw(x, y0, 2.2)}" stroke-linejoin="miter"/>')
     return ''.join(o)
@@ -759,6 +999,9 @@ def build(look=WATER):
             f'<linearGradient id="tk-fade" gradientUnits="userSpaceOnUse" x1="{n(mx)}" y1="{n(my)}" x2="{n(mx + nx_ * 120)}" y2="{n(my + ny_ * 150)}">'
             '<stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#999"/><stop offset="1" stop-color="#000"/></linearGradient>'
             f'<mask id="tk-refl" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#tk-fade)"/></mask>'
+            '<linearGradient id="tk-sheen" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="250">'
+            '<stop offset="0" stop-color="#9FB4D6" stop-opacity="0"/><stop offset=".55" stop-color="#9FB4D6" stop-opacity=".1"/>'
+            '<stop offset="1" stop-color="#B8CBE8" stop-opacity=".3"/></linearGradient>'
             '<linearGradient id="tk-gold" gradientUnits="userSpaceOnUse" x1="346" y1="232" x2="518" y2="282">'
             '<stop offset="0" stop-color="#A8752A"/><stop offset=".22" stop-color="#E2B95E"/><stop offset=".42" stop-color="#F8E3A4"/>'
             '<stop offset=".6" stop-color="#C8963B"/><stop offset=".8" stop-color="#EBC46C"/><stop offset="1" stop-color="#A2702A"/></linearGradient>')
@@ -767,7 +1010,8 @@ def build(look=WATER):
         id='ticket', anchor='ticket', no='05', name='Admit One', w=W, h=H, backing='clear', bleed=BLEED,
         art=own(''.join(art)), defs=own(defs), cut=path(cut, 2), cut_shape=cut,
         kind='The ticket', alt='Sticker 05: a clear souvenir ticket with a scalloped stub, its clear body rippled with flecks of light and '
-                               'shade. Under the word WATERLOO in outlined capitals, a quay of white houses with dark roofs runs into '
+                               'shade. Under the word WATERLOO in outlined capitals, a quay of white clapboard houses with dark roofs, '
+                               'shutters, dormers and gingerbread gables runs into '
                                'the distance, mirrored in turquoise water; on the water, a goat paddles a gold canoe past two Canada '
                                'geese. The aqua stub, netted with the light on a pool floor, carries the CXC logo, a postmark with a '
                                'pixel goat, the words ADMIT ONE and TICKET, and a barcode whose bars form a histogram.',

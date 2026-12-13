@@ -14,7 +14,8 @@ def build():
     st.update(
         id='fair', anchor='fair', no='08', name='Fair Weather', kind='The blue ticket',
         alt='Sticker 08: a clear souvenir ticket with a scalloped stub, its clear body tinted blue and rippled with flecks '
-            'of light and shade. Under the word WATERLOO in outlined capitals, a quay of white houses with dark roofs runs '
+            'of light and shade. Under the word WATERLOO in outlined capitals, a quay of white clapboard houses with dark '
+            'roofs, shutters, dormers and gingerbread gables runs '
             'into the distance, mirrored in blue water; on the water, a goat paddles a cedar canoe past two Canada geese. '
             'The blue stub, netted with the light on a pool floor, carries the CXC logo, a postmark with a pixel goat, the '
             'words ADMIT ONE and TICKET, and a barcode whose bars form a histogram.',
