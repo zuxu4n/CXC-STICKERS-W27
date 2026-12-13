@@ -41,6 +41,9 @@ POOL = '#22BCC8'                 # the water by the quay, turquoise, fading to w
 DEEP = '#0A6476'                 # deep water: under the quay, in the ripples, in the shadow of a ridge
 GLASS = '#5FCFD8'                # the tint of the clear body, as a pool's water tints what lies under it
 WOOD, WOOD_L = 'url(#tk-gold)', '#F1D58E'
+WELL = '#9C6B22'                 # the inside of the canoe
+SHALLOW = '#A6E6E6'              # the water halfway between the quay and us
+STUB = ('#46C6CE', '#AEE8E6', '#F2FCFB')   # the stub's tint, from the tear to the scalloped end
 
 # ── the cut: a ticket with a scalloped end and a notch at each end of the tear ─────────────
 SCALLOPS, BITE_R, BITE_OUT, NOTCH_R = 9, 12.5, 3.0, 13.0
@@ -367,6 +370,15 @@ def _post(x, y=-0.3, top=1.5):
 # ── washes ────────────────────────────────────────────────────────────────────────────────
 LEAF, LEAF_D, TRUNK = '#93E2DD', '#2DB2BC', '#167C88'
 
+# The colours above are the water look. 08 draws the same ticket in the colours 05 first had, the sky look: build()
+# takes a look and sets these names from it before it draws, and names its gradients with the look's own prefix, so
+# the two can stand on one page.
+KEYS = ('POOL', 'DEEP', 'GLASS', 'WOOD', 'WOOD_L', 'WELL', 'SHALLOW', 'STUB', 'LEAF', 'LEAF_D', 'TRUNK')
+WATER = dict({k: globals()[k] for k in KEYS}, PRE='tk')
+SKY = dict(POOL='#56B0F2', DEEP='#0E49C0', GLASS='#5FA6FF', WOOD='#D49B45', WOOD_L='#EBC078', WELL='#8F5A24',
+           SHALLOW='#A8D6FA', STUB=('#63B0F6', '#B4D9FB', '#F5FAFF'), LEAF='#8DB9FF', LEAF_D='#3F84F4', TRUNK='#1C4FB8',
+           PRE='tf')
+
 
 def _spruce(x, base, h, rng, soft=True):
     """A spruce in two tones of wash: tiers of branches that widen towards the ground, the side away from the
@@ -434,7 +446,7 @@ def _canoe(cx, cy, length, turn):
     # its reflection: the hull again, upside down and squeezed by the water
     o.append(f'<path d="{path(place(affinity.scale(hull, 0.97, -0.5, origin=(0, 10.5))), 1)}" fill="{DEEP}" fill-opacity=".2"/>')
     # inside: the far side of the hull, its ribs, two thwarts and the decks at the ends
-    o.append(f'<path d="{path(place(well), 1)}" fill="#9C6B22" stroke="{LINE}" stroke-width="1.3" stroke-linejoin="round"/>')
+    o.append(f'<path d="{path(place(well), 1)}" fill="{WELL}" stroke="{LINE}" stroke-width="1.3" stroke-linejoin="round"/>')
     ribs = [LineString([(u, sheer(u) - 0.6), (u + 0.8, far(u) + 0.7)]) for u in np.arange(-hl * 0.74, hl * 0.75, 7.6)]
     o.append(f'<path d="{"".join(_ring(place(r).coords) for r in ribs)}" fill="none" stroke="#5C3716" stroke-width="1.2"/>')
     for sgn in (-1, 1):
@@ -659,7 +671,8 @@ def _shape_of(t_):
     return affinity.translate(affinity.scale(g, k, -k, origin=(0, 0)), float(tf[0]), float(tf[1]))
 
 
-def build():
+def build(look=WATER):
+    globals().update({k: look[k] for k in KEYS})
     rng = np.random.default_rng(SEED)
     cut = _cut()
     lit = gaussian_filter(_light(), 0.8)
@@ -740,18 +753,19 @@ def build():
             f'<stop offset="0" stop-color="{GLASS}" stop-opacity=".42"/><stop offset=".5" stop-color="{GLASS}" stop-opacity=".22"/>'
             f'<stop offset="1" stop-color="{GLASS}" stop-opacity=".3"/></linearGradient>'
             f'<linearGradient id="tk-pool" gradientUnits="userSpaceOnUse" x1="0" y1="196" x2="0" y2="316">'
-            f'<stop offset="0" stop-color="{POOL}"/><stop offset=".3" stop-color="{POOL}"/><stop offset=".68" stop-color="#A6E6E6"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>'
+            f'<stop offset="0" stop-color="{POOL}"/><stop offset=".3" stop-color="{POOL}"/><stop offset=".68" stop-color="{SHALLOW}"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>'
             f'<linearGradient id="tk-stub" gradientUnits="userSpaceOnUse" x1="{TEAR + 6}" y1="0" x2="{W}" y2="0">'
-            '<stop offset="0" stop-color="#46C6CE"/><stop offset=".5" stop-color="#AEE8E6"/><stop offset="1" stop-color="#F2FCFB"/></linearGradient>'
+            f'<stop offset="0" stop-color="{STUB[0]}"/><stop offset=".5" stop-color="{STUB[1]}"/><stop offset="1" stop-color="{STUB[2]}"/></linearGradient>'
             f'<linearGradient id="tk-fade" gradientUnits="userSpaceOnUse" x1="{n(mx)}" y1="{n(my)}" x2="{n(mx + nx_ * 120)}" y2="{n(my + ny_ * 150)}">'
             '<stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#999"/><stop offset="1" stop-color="#000"/></linearGradient>'
             f'<mask id="tk-refl" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#tk-fade)"/></mask>'
             '<linearGradient id="tk-gold" gradientUnits="userSpaceOnUse" x1="346" y1="232" x2="518" y2="282">'
             '<stop offset="0" stop-color="#A8752A"/><stop offset=".22" stop-color="#E2B95E"/><stop offset=".42" stop-color="#F8E3A4"/>'
             '<stop offset=".6" stop-color="#C8963B"/><stop offset=".8" stop-color="#EBC46C"/><stop offset="1" stop-color="#A2702A"/></linearGradient>')
+    own = lambda m: m.replace('#tk-', f'#{look["PRE"]}-').replace('id="tk-', f'id="{look["PRE"]}-')  # noqa: E731
     return dict(
         id='ticket', anchor='ticket', no='05', name='Admit One', w=W, h=H, backing='clear', bleed=BLEED,
-        art=''.join(art), defs=defs, cut=path(cut, 2), cut_shape=cut,
+        art=own(''.join(art)), defs=own(defs), cut=path(cut, 2), cut_shape=cut,
         kind='The ticket', alt='Sticker 05: a clear souvenir ticket with a scalloped stub, its clear body rippled with flecks of light and '
                                'shade. Under the word WATERLOO in outlined capitals, a quay of white houses with dark roofs runs into '
                                'the distance, mirrored in turquoise water; on the water, a goat paddles a gold canoe past two Canada '
