@@ -162,7 +162,7 @@ WBODY = disc(WB_C, WB_R, 160)
 PLANET = disc(PC, PR, 160)
 
 LW = 326.0
-LX, LY = 92.0, 352.0
+LX, LY = 125.0, 344.0                     # clear of the far wave, the goat looking up at the rivet
 LH = LW * 163 / 559
 GOAT_CELL = 4.5
 
@@ -793,6 +793,8 @@ def build():
     goat_gx = LX + 22
     goat = box(goat_gx + GOAT_CELL, LY - 13 * GOAT_CELL, goat_gx + 14 * GOAT_CELL, LY)
     logo_sh = logo_shape(LX, LY, LW).buffer(0)
+    # closed over its counters and the gaps between its letters, so no star or line shows through the mark
+    logo_hull = logo_sh.buffer(14).buffer(-9.5)
     arc_r = DR - 17.5
     arc_paths = arc_text('CXC × HACKATHON × WATERLOO', DC, arc_r, 7.0, 18.5, 'grot', 620, 0.34)
     arc_markup = ''.join(arc_paths)
@@ -816,7 +818,7 @@ def build():
     cloud_shape = unary_union([cl_main[0], cl_back[0]]).buffer(3)
 
     front = unary_union([
-        logo_sh.buffer(4.5), goat.buffer(4), arc_shape.buffer(3.5),
+        logo_hull, goat.buffer(4), arc_shape.buffer(3.5),
         CRES1.buffer(2), CRES2.buffer(2), planet_vis.buffer(3), wave_shape, cloud_shape,
         CUT.difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128)),
     ])
