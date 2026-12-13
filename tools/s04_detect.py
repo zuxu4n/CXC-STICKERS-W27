@@ -45,7 +45,7 @@ def build():
 
     # the run, under the box
     fy = Y1 + T / 2 + 36
-    art.append(text('CXC-DET-W27 · THRESH 0.50 · 1 OBJECT', X0 - T / 2, fy, 17.5, 'mono', 600, 0.06, fill=BLUE))
+    art.append(text('CXC-DET · THRESH 0.50 · 1 OBJECT', X0 - T / 2, fy, 17.5, 'mono', 600, 0.06, fill=BLUE))
     lw = 96
     art.append(logo(X1 + T / 2 - lw, fy - lw * 163 / 559 + 1, lw, BLUE))
 

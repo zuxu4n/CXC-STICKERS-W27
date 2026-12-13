@@ -9,6 +9,8 @@ Four sticker drafts for CXC W27, on one page. Open `index.html`.
 | 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
 
+No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
+
 ## The page
 
 Only the stickers and their files.
@@ -20,7 +22,7 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02 and 04. The hex carries no lettering but the logo and W27.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02 and 04. The hex carries no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex include 2 mm of bleed past its cut.
 - On 01, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.

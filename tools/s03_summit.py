@@ -13,7 +13,7 @@ from scipy.ndimage import gaussian_filter
 from shapely.geometry import Polygon
 from skimage import measure
 
-from lib import C, logo, n, pixel_goat, smooth_open, smooth_path, text
+from lib import C, logo, n, pixel_goat, smooth_open, smooth_path
 
 R = 254.0                              # 2 in point to point
 W, H = 2 * R * math.cos(math.radians(30)), 2 * R
@@ -121,9 +121,8 @@ def build():
     art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
 
     # ── the mark, the only lettering on the sheet ─────────────────────────────────────────
-    lw, ly = 146, 362
+    lw, ly = 146, 374
     art.append(logo(CX - lw / 2, ly, lw, WHT))
-    art.append(text('W27', CX, ly + lw * 163 / 559 + 28, 21, 'mono', 700, 0.14, 'middle', fill=WHT))
 
     cut = Polygon(hexagon())
     holo = ('<linearGradient id="holo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150" spreadMethod="repeat">'
@@ -134,5 +133,5 @@ def build():
         id='summit', anchor='summit', no='03', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
         art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
         cut=hex_d(), cut_shape=cut,
-        kind='The badge', alt='Sticker 03: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo and W27.',
+        kind='The badge', alt='Sticker 03: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo.',
     )

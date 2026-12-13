@@ -90,7 +90,7 @@ def build():
     # ── survey furniture on the south terraces ────────────────────────────────────────────
     by = LY + LH + offs[4] + 44
     art.append(f'<rect x="{n(LX + 2)}" y="{n(by - 12)}" width="11" height="11" fill="{C["blue"]}"/>')
-    art.append(text('W27 · WATERLOO, ON', LX + 24, by - 1, 17.5, 'mono', 600, 0.07, fill=C['smoke']))
+    art.append(text('WATERLOO, ON', LX + 24, by - 1, 17.5, 'mono', 600, 0.07, fill=C['smoke']))
     art.append(text("43°28'N 80°32'W", LX + LW - 2, by - 1, 17.5, 'mono', 600, 0.07, 'end', fill=C['smoke']))
 
     # ── the plateau: the logo, exact ──────────────────────────────────────────────────────
