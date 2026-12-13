@@ -97,8 +97,15 @@ main{padding-bottom:var(--gap)}
   display:grid;grid-template-columns:minmax(0,600px) var(--side);align-items:center;justify-content:center;gap:22px clamp(28px,3.6vw,56px);
   margin-top:var(--gap);padding:0 var(--pad);scroll-margin-top:64px}
 @supports (height:100svh){.st{--tall:clamp(240px,56svh,460px)}}
-.big{justify-self:center;width:min(100%,calc(var(--tall) * var(--ar)))}
+.big{justify-self:center;width:min(100%,calc(var(--tall) * var(--ar)));perspective:1600px}
 .big svg{display:block;width:100%;height:auto;overflow:visible}
+/* under the pointer a sticker tilts toward it, as the cloths do on their page, and a soft sheen follows it over the sticker */
+.tilt{position:relative;transform-style:preserve-3d;transition:transform .7s var(--ease);will-change:transform}
+.sheen{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;transform:translateZ(0);
+  background:radial-gradient(circle at var(--sx,35%) var(--sy,25%),rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 58%);
+  -webkit-mask:var(--cut) center/100% 100% no-repeat;mask:var(--cut) center/100% 100% no-repeat;
+  mix-blend-mode:soft-light;opacity:0;transition:opacity .45s}
+.big:hover .sheen{opacity:1}
 .tag{display:flex;flex-direction:column;gap:20px;min-width:0}
 .tag h2{display:flex;align-items:baseline;gap:12px;font:800 30px/1.05 var(--grot);letter-spacing:-.03em}
 .tag i{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--blue)}
@@ -136,10 +143,10 @@ main{padding-bottom:var(--gap)}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .pk{animation:none;transition:none}
-  .exp,.toast{transition:none}
+  .exp,.toast,.tilt,.sheen{transition:none}
 }
 @media print{
-  .dls,.toast{display:none!important}
+  .dls,.toast,.sheen{display:none!important}
   body{background:#fff}
   .st{break-inside:avoid}
 }
@@ -231,6 +238,19 @@ main{padding-bottom:var(--gap)}
     addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;ask()},{passive:true});
     addEventListener('scroll',ask,{passive:true});
   }
+
+  // ── below the pile, each sticker tilts toward the pointer and a sheen follows it, as the cloths do ──
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('.st .big').forEach(function(st){
+    var t=$('.tilt',st),sh=$('.sheen',st);
+    st.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch')return;                         // a finger scrolling past should not tip them
+      var r=st.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+      if(!still)t.style.transform='rotateX('+((.5-py)*9).toFixed(2)+'deg) rotateY('+((px-.5)*11).toFixed(2)+'deg)';
+      sh.style.setProperty('--sx',(px*100).toFixed(1)+'%');sh.style.setProperty('--sy',(py*100).toFixed(1)+'%');
+    });
+    st.addEventListener('pointerleave',function(){t.style.transform=''});
+  });
 
   // ── downloads: each sticker as a file of its own ──
   var toast=$('.toast'),tt;

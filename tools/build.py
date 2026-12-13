@@ -120,9 +120,12 @@ def section(st, merch=False):
     # the live view is a page of its own beside index.html, so only the page on its own links to it
     go = (f'\n      <a class="exp go" href="{live_file(st)}" aria-label="See {name} in its foils, moving with the light">'
           f'<span class="lbl"><b>Foil</b><small>Live view</small></span>{GO_ICON}</a>') if 'live' in st and not merch else ''
+    # the sheen that follows the pointer is cut to the sticker's own outline
+    cut = quote(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}">'
+                f'<path d="{st["cut"]}"/></svg>', safe='')
     return f'''
 <section class="st" id="{spot(st, merch)}"{key} style="--ar:{vw / vh:.4f}">
-  <div class="big"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg></div>
+  <div class="big"><div class="tilt"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg><div class="sheen" style="--cut:url('data:image/svg+xml,{cut}')"></div></div></div>
   <div class="tag">
     <h2><i>{st["no"]}</i>{name}</h2>
     <p>{esc(st.get("kind", ""))} · {st["mm"][0]:.0f} × {st["mm"][1]:.0f} mm</p>
