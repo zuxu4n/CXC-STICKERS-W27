@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_night']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_night', 's08_fair']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -148,6 +148,7 @@ PILE = {            # centre x, centre y, turn, stacking order
     'ticket': (811, 277, -3, 5),
     'brand': (458, 1394, 5, 6),
     'night': (1043, 897, 0, 7),        # square to the page, so the sky stands upright
+    'fair': (1010, 1650, 3, 0),        # the first ticket, at the bottom of the pile
 }
 
 

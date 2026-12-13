@@ -31,6 +31,9 @@ itself as a single spiral. Down in the lower left, where the sky comes down to t
 same way: a tall bank at the rim, rainbow film in front of a paler one, a small cloud trailing from it into the dip,
 a pale one floating out toward the wheel's edge, and one drifting across the planet's limb.
 
+The edge is a band of CXC blue engraved the way the mark is: three lines of rainbow foil weave round it like the
+border of a banknote, heavier toward the light, and a fine line of gold edges it on the inside.
+
 The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
 lights each foil through, and the embossed lines it lifts.
 """
@@ -56,7 +59,7 @@ SKY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sky.json
 S = 800.0
 CX = CY = 400.0
 R = 400.0
-RIM = 6.5                                  # the blue edge
+RIM = 14.0                                 # the blue edge, inside the cut
 BLEED = 20                                 # 2 mm of the blue edge past the cut
 
 DC, DR = (238.0, 316.0), 330.0             # the star wheel
@@ -735,11 +738,12 @@ def build():
         (cloud(196, 664, 0.86, LOW_E), False),
     ]
     cloud_shape = unary_union([cl_main[0], cl_back[0]] + [c_[0][0] for c_ in low]).buffer(3)
+    by_rim = CUT.difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128))
 
     front = unary_union([
         logo_hull, goat.buffer(4), arc_shape.buffer(3.5),
         CRES1.buffer(2), CRES2.buffer(2), planet_vis.buffer(3), cloud_shape,
-        CUT.difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128)),
+        by_rim,
     ])
     silver = unary_union([CUT.difference(MOON).difference(WBODY), WHEEL]).difference(front)
 
@@ -864,9 +868,12 @@ def build():
     star_body = [(x, y, srad[(x, y)]) for (x, y) in shown] + sisters
     ring_d = ''.join(circle_d(x, y, srad[(x, y)] + 2.3) for (x, y), m in shown.items()
                      if m < 1.6 and chart.contains(Point(x, y).buffer(srad[(x, y)] + 3)))
-    # the brightest catch the light: a fine gold cross, long and short, behind the star
+    # the brightest catch the light: a fine gold cross, long and short, behind the star. Its arms may reach to the
+    # gold edge of the rim, but over nothing else.
+    rim_gap = Point(CX, CY).buffer(R - RIM - 1, quad_segs=128).difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128))
     glints = ''.join(sparkle_d(x, y, srad[(x, y)] * 3.6, 0.06) + sparkle_d(x, y, srad[(x, y)] * 1.9, 0.08, 45)
-                     for (x, y), m in shown.items() if m < 0.6 and chart.contains(Point(x, y).buffer(srad[(x, y)] * 3.6 + 1)))
+                     for (x, y), m in shown.items()
+                     if m < 0.6 and chart.union(rim_gap).contains(Point(x, y).buffer(srad[(x, y)] * 3.6 + 1)))
     star_d = ''.join(circle_d(x, y, r_) for x, y, r_ in star_body)
     star_sh = ''.join(circle_d(x + .42, y + .52, r_ + .2) for x, y, r_ in star_body)
     star_hl = ''.join(circle_d(x - .3, y - .38, r_) for x, y, r_ in star_body)
@@ -1048,18 +1055,42 @@ def build():
     # ── 10 · sparkles ─────────────────────────────────────────────────────────────────────
     # only in the open sky past the wheel, and one on the moon; none among the stars, where they would pass for stars
     spk_h, spk_g = [], []
-    for x, y, r_, kind in ((548, 46, 10, 'h'), (618, 74, 5, 'g'), (703, 150, 6.5, 'g'), (778, 300, 5, 'g'),
+    for x, y, r_, kind in ((543, 58, 10, 'h'), (609, 87, 5, 'g'), (689, 162, 6.5, 'g'), (763, 304, 5, 'g'),
                            (474, 604, 8, 'h')):
         (spk_h if kind == 'h' else spk_g).append(twinkle_d(x, y, r_))
     hd, gd = ''.join(spk_h), ''.join(spk_g)
     add(f'<path d="{hd}" fill="url(#g-holo-u)" stroke="#ffffff" stroke-width=".5"/><path d="{gd}" fill="url(#g-gold-u)"/>',
         sil_f(hd, 'holo') + sil_f(gd, 'gold'))
 
-    # ── 11 · the blue edge ────────────────────────────────────────────────────────────────
-    edge_d = circle_d(CX, CY, R + BLEED) + circle_d(CX, CY, R - RIM)
-    add(f'<path d="{edge_d}" fill="{BLUE}" fill-rule="evenodd"/>',
-        sil_f(edge_d, None, None, 'evenodd'))
-
+    # ── 11 · the blue edge: engraved like the mark, and edged in gold ─────────────────────
+    # A band of CXC blue, the mark's own, cut with three lines of rainbow foil that weave round it the way the border
+    # of a banknote does. Like the mark's, they swell toward the light, from the upper left, and thin away from it.
+    # A fine line of gold edges it on the inside. Past the weave the blue runs on, plain, into the bleed, so a cut
+    # that wanders a little only takes some plain blue.
+    r_in, r_out = R - RIM, R - 4.5                               # the band the weave runs in
+    rc, amp, wave = (r_in + 2.4 + r_out) / 2, (r_out - r_in - 2.4) / 2 - 1.0, 120
+    th = np.linspace(0, 2 * np.pi, wave * 16, endpoint=False)
+    lit = 0.5 + 0.5 * np.cos(th - np.radians(225))                 # 1 facing the light, 0 turned from it
+    weave = []
+    for i in range(3):
+        rr = rc + amp * np.sin(wave * th + 2 * np.pi * i / 3)
+        dr = amp * wave * np.cos(wave * th + 2 * np.pi * i / 3)
+        P = np.column_stack([CX + rr * np.cos(th), CY + rr * np.sin(th)])
+        T = np.column_stack([dr * np.cos(th) - rr * np.sin(th), dr * np.sin(th) + rr * np.cos(th)])
+        T /= np.linalg.norm(T, axis=1)[:, None]
+        Nn = np.column_stack([-T[:, 1], T[:, 0]]) * ((0.42 + 0.78 * lit ** 1.2) / 2)[:, None]
+        weave.append(pts_d(P + Nn, True, 1) + pts_d((P - Nn)[::-1], True, 1))
+    weave_d = ''.join(weave)
+    DEFS.append('<linearGradient id="g-rim-holo" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#86D3F2"/><stop offset=".1" stop-color="#BBA6F2"/><stop offset=".2" stop-color="#EDB1DA"/>'
+                '<stop offset=".3" stop-color="#F4CDA2"/><stop offset=".4" stop-color="#A6E3C9"/><stop offset=".5" stop-color="#86D3F2"/>'
+                '<stop offset=".6" stop-color="#BBA6F2"/><stop offset=".7" stop-color="#EDB1DA"/><stop offset=".8" stop-color="#F4CDA2"/>'
+                '<stop offset=".9" stop-color="#A6E3C9"/><stop offset="1" stop-color="#86D3F2"/></linearGradient>')
+    edge_d = circle_d(CX, CY, R + BLEED) + circle_d(CX, CY, r_in)
+    gold_d = circle_d(CX, CY, r_in + 0.9) + circle_d(CX, CY, r_in - 0.9)
+    add(f'<path d="{edge_d}" fill="{BLUE}" fill-rule="evenodd"/><path d="{weave_d}" fill="url(#g-rim-holo)"/>'
+        f'<path d="{gold_d}" fill="url(#g-gold-u)" fill-rule="evenodd"/>',
+        sil_f(edge_d, None, None, 'evenodd') + sil_f(weave_d, 'holo') + sil_f(gold_d, 'gold', None, 'evenodd'))
 
     # ── the sticker ───────────────────────────────────────────────────────────────────────
     # every id gets the sticker's name in front, so nothing clashes with the other stickers on the page
@@ -1081,6 +1112,6 @@ def build():
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and more '
                                     'clouds like it in the lower left, rainbow and pale, banked at the rim, trailing into the sky and '
-                                    'drifting across the planet, all inside a thin blue rim.',
+                                    'drifting across the planet, all inside a blue rim woven round with rainbow lines and edged in gold.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )

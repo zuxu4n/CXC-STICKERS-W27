@@ -1,6 +1,6 @@
 # CXC W27 stickers
 
-Seven sticker drafts for CXC W27, on one page. Open `index.html`.
+Eight sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
@@ -11,6 +11,7 @@ Seven sticker drafts for CXC W27, on one page. Open `index.html`.
 | 05 | Admit One | The ticket | Kiss cut | Clear vinyl, with gold foil | 92 × 35 mm |
 | 06 | On Brand | The lockup | Die cut | Matte white vinyl | 70 × 66 mm |
 | 07 | Night Shift | The foil | Die cut circle | Silver foil, with holographic, gold and pearl foil | 80 × 80 mm |
+| 08 | Fair Weather | The sky ticket | Kiss cut | Clear vinyl | 92 × 35 mm |
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
 
@@ -26,14 +27,15 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. 01, 03 and 06 carry no lettering, only the logo: on 01 it is on the ear tag.
-- Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex, the ticket and the foil sticker include 2 mm of bleed past their cuts.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04, 05 and 08. 01, 03 and 06 carry no lettering, only the logo: on 01 it is on the ear tag.
+- Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex, the two tickets and the foil sticker include 2 mm of bleed past their cuts.
 - On 01 and 06, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 06 is the goat from 01 at four fifths of its size, with no ear tag, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
 - On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
 - On 04, white ink goes under everything printed except the tint inside the box.
 - On 05, white ink goes under the houses, the water, the boat and the whole stub. The rest of the body is a pale tint of pool blue with no white under it, so whatever the ticket is stuck on shows through it, and the word WATERLOO is a white outline over a thin white fill. The flecks of light on the body are white ink and their shadows deep blue ink alone; a raised clear varnish over the white flecks would give them the feel of the acrylic tickets this one follows. The canoe's hull is gold foil, with its brown line printed over it. No line is thinner than 0.12 mm.
-- On 07, the gradients stand in for the foils. The silver ground, the wheel and the second crescent are silver foil; the first crescent, the planet, the stars and their figures, the Milky Way's lines, the hour ring, the chain of craters on the moon, the lines engraved in the logo, and the holographic sparkles are holographic foil, and the stars, figures and ring are embossed; the rainbow clouds are a softer holographic film; the crater rims and the central peak, the eight-pointed star at the young crater, the glints on the brightest stars, the gold sparkles, the edges and curls of the clouds, the edge of the logo and the goat, the limb of the white body and the words round the wheel are gold foil; the white body and the paler clouds are pearl. The moon is blue ink with its lines, rays and crater lips in white ink and its crater shadows in a deeper blue; the engraving on the planet and on the white body's limb and the logo are ink over the foil. The fine brushing and turning lines on the silver stand in for the grain of a brushed foil stock: take them out of the print file and order the stock brushed. The engraved lines on the moon, the planet, the white body, the Milky Way and the logo come to a point at their ends, so their tips are well under 0.12 mm: they need a proof, or bolder setting, before a run.
+- 08 is the first draft of 05, kept beside it. White ink goes under the houses, the water, the boat and the whole stub, and the word WATERLOO is white ink alone. The sky is blue ink with no white under it, so whatever the ticket is stuck on shows through it, and the margin round the sky stays clear. No line is thinner than 0.12 mm.
+- On 07, the gradients stand in for the foils. The silver ground, the wheel and the second crescent are silver foil; the first crescent, the planet, the stars and their figures, the Milky Way's lines, the hour ring, the chain of craters on the moon, the lines engraved in the logo, and the holographic sparkles are holographic foil, and the stars, figures and ring are embossed; the rainbow clouds are a softer holographic film; the weave round the blue edge is holographic foil, and the line inside it gold foil; the crater rims and the central peak, the eight-pointed star at the young crater, the glints on the brightest stars, the gold sparkles, the edges and curls of the clouds, the edge of the logo and the goat, the limb of the white body and the words round the wheel are gold foil; the white body and the paler clouds are pearl. The moon is blue ink with its lines, rays and crater lips in white ink and its crater shadows in a deeper blue; the engraving on the planet and on the white body's limb and the logo are ink over the foil. The fine brushing and turning lines on the silver stand in for the grain of a brushed foil stock: take them out of the print file and order the stock brushed. The engraved lines on the moon, the planet, the white body, the Milky Way and the logo come to a point at their ends, so their tips are well under 0.12 mm: they need a proof, or bolder setting, before a run.
 - The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
 ## Rebuilding
@@ -65,7 +67,7 @@ python tools/build.py --merch ../CXC-MERCH-PORTFOLIO
 ```
 
 - It writes `cxc-stickers.html` there: this page with the portfolio's top bar, its web fonts, and the author and link preview tags read from its `index.html`.
-- It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold. The fan deals 01 to 06; the foil sticker stays out of it, since at 80 mm it would set the height of every picture.
+- It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold. The fan deals 01 to 06; the foil sticker stays out of it, since at 80 mm it would set the height of every picture, and so does 08, since 05 is already there.
 - The live view of the foil sticker is not written there, and the merch page does not link to it.
 - A link from the main page such as `cxc-stickers.html#strata` opens the page with that sticker first.
 
