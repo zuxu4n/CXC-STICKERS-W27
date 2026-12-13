@@ -4,7 +4,7 @@ Four sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
-| 01 | LGTM | The mascot | Die cut | Matte white vinyl | 69 × 70 mm |
+| 01 | LGTM | The mascot | Die cut | Matte white vinyl | 64 × 59 mm |
 | 02 | Strata | The mark | Die cut | Gloss white vinyl | 82 × 49 mm |
 | 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
@@ -20,7 +20,7 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01, 02 and 04. The hex carries no lettering but the logo and W27.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02 and 04. The hex carries no lettering but the logo and W27.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex include 2 mm of bleed past its cut.
 - On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
 - On 04, white ink goes under everything printed except the tint inside the box.

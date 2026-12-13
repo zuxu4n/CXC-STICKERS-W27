@@ -129,7 +129,7 @@ def section(st, merch=False):
 PILE_W, PILE_H = 1760, 1420
 PILE = {            # centre x, centre y, turn, stacking order
     'strata': (1318, 930, 4, 1),
-    'goat': (420, 410, -6, 2),
+    'goat': (452, 456, -6, 2),
     'summit': (1190, 272, 9, 3),
     'detect': (638, 1095, -3, 4),
 }
@@ -213,11 +213,11 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. The third card lies on top and the outer two at the bottom, so the narrow hexagon
-# goes third and the two widest go outside, where their ends show. The number is where a sticker sits in the height
-# of its picture: 0 at the head, 1 on the foot. The goat is the tallest, so it stands behind and looks over the rest.
-FAN = [('strata', 1), ('goat', 0), ('summit', 1), ('detect', 1)]
-FAN_ROOM = 1.12          # a picture's height, in tallest stickers: the room the goat needs to get its face clear
+# Left to right as the fan lies. The third card lies on top and the outer two at the bottom, so the goat goes third,
+# where nothing covers its face, and the two widest go outside, where their ends show. The number is where a sticker
+# sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the goat.
+FAN = [('strata', 1), ('summit', 0), ('goat', 1), ('detect', 1)]
+FAN_ROOM = 1.34          # a picture's height, in tallest stickers: the room the summit needs to rise clear of the goat
 
 
 def card(st, height, seat):
