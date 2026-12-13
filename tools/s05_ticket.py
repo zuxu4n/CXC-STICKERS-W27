@@ -8,13 +8,13 @@ with a scalloped end, the mark, the word TICKET and a postmark.
 
 Here the place is Waterloo. The dock is the CXC logo drawn back into three blocks of black stone, seen nearly square
 on and a little from above: a deck of planks along their tops behind a timber edge, bollards, a steel ladder down
-into the water, white fenders, a life ring hung on the X, and tarred piles beside it. Behind it lies a lake, and on
-its far shore a wood of spruce, with a wooded point at either end; the far trees go pale with the distance. The boat
-is a cedar canoe, its passenger is the goat from 01, and two Canada geese swim in front of the dock. The dock stands
-upside down in the water, broken into bands by the ripples. The postmark has no date in it, and the barcode's bars
-are a histogram. The light on the stub is worked out, not drawn: light is sent through a random water surface and
-the places where it piles up are kept. The ripples on the body come from the slopes of another such surface, lit
-from above.
+into the water, white fenders, a life ring hung on the X, and tarred piles beside it. Behind it lies a lake, and
+across it, low along the water, a wood of maples with spruce standing out of it here and there, so far off that its
+trees run together. The boat is a cedar canoe, its passenger is the goat from 01, and two Canada geese swim in front
+of the dock. The dock stands upside down in the water, broken into bands by the ripples. The postmark has no date in
+it, and the barcode's bars are a histogram. The light on the stub is worked out, not drawn: light is sent through a
+random water surface and the places where it piles up are kept. The ripples on the body come from the slopes of
+another such surface, lit from above.
 
 The vinyl is clear. The body is a pale tint of pool blue with no white under it, so whatever the ticket is stuck on
 shows through it; its flecks of light are white ink and their shadows ink alone. The scene and the stub are printed
@@ -142,9 +142,9 @@ def _wobble(g, amp, wave, rng, gap=3.0):
 MH = 3.0                         # the mark stands this tall out of the water
 MS = MH / LOGO_H                 # metres to a unit of the logo
 ML, MD = LOGO_W * MS, 1.9        # how far it runs along the water, and how deep its blocks are
-EX, EY, EZ = -1.95, -16.44, 4.3  # the eye: over the water in front of the mark, a little to its left, above its deck
+EX, EY, EZ = -1.95, -16.44, 4.0  # the eye: over the water in front of the mark, a little to its left, above its deck
 YAW = math.radians(66)           # looking at it nearly square on, turned a little along it
-FOC, PCX, HOR = 575.0, 252.0, 98.0       # how long the lens is, and where the middle of the view and the horizon fall
+FOC, PCX, HOR = 575.0, 252.0, 111.6       # how long the lens is, and where the middle of the view and the horizon fall
 _CS, _SN = math.cos(YAW), math.sin(YAW)
 SIDE = '#3E4D6C'                 # a side of a block, turned from the light
 LEDGE = '#7487AA'                # a ledge inside a letter, lit from above
@@ -340,21 +340,21 @@ def _foam():
 
 
 # ── washes ────────────────────────────────────────────────────────────────────────────────
-LEAF, LEAF_D, TRUNK = '#93E2DD', '#2DB2BC', '#167C88'
+LEAF, LEAF_D = '#93E2DD', '#2DB2BC'
 
 # The colours above are the water look. 08 draws the same ticket in the colours 05 first had, the sky look: build()
 # takes a look and sets these names from it before it draws, and names its gradients with the look's own prefix, so
 # the two can stand on one page.
-KEYS = ('POOL', 'DEEP', 'GLASS', 'WOOD', 'WOOD_L', 'WELL', 'SHALLOW', 'STUB', 'LEAF', 'LEAF_D', 'TRUNK')
+KEYS = ('POOL', 'DEEP', 'GLASS', 'WOOD', 'WOOD_L', 'WELL', 'SHALLOW', 'STUB', 'LEAF', 'LEAF_D')
 WATER = dict({k: globals()[k] for k in KEYS}, PRE='tk')
 SKY = dict(POOL='#56B0F2', DEEP='#0E49C0', GLASS='#5FA6FF', WOOD='#D49B45', WOOD_L='#EBC078', WELL='#8F5A24',
-           SHALLOW='#A8D6FA', STUB=('#63B0F6', '#B4D9FB', '#F5FAFF'), LEAF='#8DB9FF', LEAF_D='#3F84F4', TRUNK='#1C4FB8',
+           SHALLOW='#A8D6FA', STUB=('#63B0F6', '#B4D9FB', '#F5FAFF'), LEAF='#8DB9FF', LEAF_D='#3F84F4',
            PRE='tf')
 
 
 def _spruce_shape(x, base, h, rng):
-    """A spruce as shapes: tiers of branches that widen towards the ground, the side of it away from the light, and
-    its trunk. (x, base) is the foot of its trunk and h its height."""
+    """A spruce as shapes: tiers of branches that widen towards the ground, and the side of it away from the light.
+    (x, base) is the foot of its trunk and h its height."""
     tiers = max(3, round(h / 10))
     half = h * 0.21
     side = []
@@ -367,39 +367,58 @@ def _spruce_shape(x, base, h, rng):
     tip = (x + rng.uniform(-0.6, 0.6), base - h)
     g = Polygon([tip] + [(x + w, y) for w, y in side] + [(x - w, y) for w, y in side[::-1]]).buffer(0)
     dark = g.intersection(Polygon([tip, (x + h, base - h), (x + h, base + 1), (x + half * 0.1, base + 1), (x - half * 0.06, base - h * 0.5)]))
-    tw = max(1.6, h * 0.035)
-    return g, dark, box(x - tw / 2, base - h * 0.1, x + tw / 2, base)
+    return g, dark
 
 
-SHORE = [(-12, 157), (28, 151), (60, 143), (84, 128), (102, 112), (128, 104.5), (300, 103), (470, 101.5), (515, 103.5),
-         (538, 112), (566, 119), (620, 121)]          # the far shore, along the foot of its trees
-TALL = [(-12, 80), (40, 64), (78, 40), (100, 24), (118, 18), (510, 17), (530, 24), (560, 38), (620, 46)]   # and how tall they grow
+FAR = 340.0                      # the far shore of the lake, in metres behind the face of the dock
+X0, X1 = 16.0, 599.0             # where the water starts and ends across the picture
+
+
+def _shoreline():
+    """The far shore as it crosses the picture: across, the foot of its trees and units to the metre there."""
+    xs = np.arange(-60.0, 900.0, 2.0)
+    pts = np.array([_pt(x, FAR, 0) for x in xs])
+    keep = (pts[:, 0] > X0 - 30) & (pts[:, 0] < X1 + 30)
+    return pts[keep, 0], pts[keep, 1], np.array([FOC / _far(x, FAR) for x in xs[keep]])
 
 
 def _shore(rng):
-    """The far side of the lake, in wash: a dark band of shore and on it a wood of spruce, a wooded point at
-    either end and a low line of them across the water between, far away. With them, how they lie in the water."""
-    sx, sy = np.array(SHORE).T
-    tx, th = np.array(TALL).T
-    lit, dark, trunks, mirror = [Polygon(), Polygon()], [Polygon(), Polygon()], [], []
-    x = -10.0
-    while x < 597:
-        h = float(np.interp(x, tx, th)) * rng.uniform(0.72, 1.12)
-        base = float(np.interp(x, sx, sy)) + rng.uniform(-0.6, 1.2)
-        g, dk, tr = _spruce_shape(x, base, h, rng)
-        f = int(h < 26)                                 # the far ones go pale with the distance
-        lit[f], dark[f] = lit[f].union(g), dark[f].difference(g).union(dk)
-        lit[1 - f], dark[1 - f] = lit[1 - f].difference(g), dark[1 - f].difference(g)
-        if h > 24:
-            trunks.append(tr)
-        mirror.append(affinity.scale(g, 1.0, -0.7, origin=(x, base)))
-        x += h * rng.uniform(0.22, 0.42)
-    band = Polygon(list(zip(sx, sy + 1.5)) + [(x_, y_ - 2.0 - 0.06 * float(np.interp(x_, tx, th))) for x_, y_ in zip(sx[::-1], sy[::-1])])
-    o = [_soft(band, LEAF_D, gap=1.5, sigma=0.5)]
-    o += [f'<path d="{path(unary_union(trunks), 1)}" fill="{TRUNK}"/>'] if trunks else []
-    o += [_soft(lit[0], LEAF, gap=1.5, sigma=0.5), _soft(dark[0], LEAF_D, gap=1.5, sigma=0.5),
-          _soft(lit[1], LEAF, gap=1.5, sigma=0.5), _soft(dark[1], LEAF_D, ' fill-opacity=".55"', gap=1.5, sigma=0.5)]
-    return ''.join(o), unary_union(mirror)
+    """The far side of the lake, in wash: a wood along the water, two rows of the round crowns of maples lit from the
+    left, with spruce standing out of it in twos and threes, so far off that it runs together into one band. It thins
+    out to nothing at either end of the water. With it, the shape it makes in the water."""
+    sx, sy, _ = _shoreline()
+
+    def at(x):
+        return float(np.interp(x, sx, sy))
+
+    def taper(x):                                       # the land falls to the water at either end
+        return max(0.0, min(1.0, (x - X0) / 30, (X1 - x) / 30))
+
+    xs = np.arange(X0, X1 + 1, 2.0)
+    wave = gaussian_filter1d(rng.standard_normal(800), 30, mode='nearest')
+    wave = (wave - wave.min()) / (wave.max() - wave.min())
+    crowns = []
+    for row, (lift, r0, r1, off) in enumerate(((1.0, 5.0, 8.5, 0), (0.55, 4.0, 6.5, 200))):   # the far row, then the near
+        x = X0 + 2 + 3 * row
+        while x < X1 - 2:
+            t = taper(x)
+            r = rng.uniform(r0, r1) * (0.45 + 0.55 * t)
+            top = (11 + 9 * wave[int(x) + off] + rng.uniform(-2, 2)) * lift * (0.3 + 0.7 * t)
+            crowns.append((x, at(x) - max(0.9 * r, top - r), r))
+            x += r * rng.uniform(1.0, 1.5)
+    lit, dark = Polygon(), Polygon()
+    for cx, cy, r in crowns:
+        g = Point(cx, cy).buffer(r, quad_segs=12)
+        dk = g.difference(Point(cx - 0.45 * r, cy - 0.5 * r).buffer(0.95 * r, quad_segs=12))
+        lit, dark = lit.union(g), dark.difference(g).union(dk)
+    lit = lit.union(Polygon([(x, at(x) + 4) for x in xs] + [(x, at(x) - 6 * taper(x)) for x in xs[::-1]]).buffer(0))
+    for group in ((58, 65), (238, 246, 252), (446, 453)):
+        for x in group:
+            g, dk = (affinity.scale(q, 1.7, 1.0, origin=(x, 0)) for q in _spruce_shape(x, at(x) - 2, rng.uniform(22, 30) * (0.5 + 0.5 * taper(x)), rng))
+            lit, dark = lit.union(g), dark.difference(g).union(dk)
+    edge = Polygon([(x, at(x) + 4) for x in xs] + [(x, at(x) - 2.5 * taper(x)) for x in xs[::-1]]).buffer(0)    # its shadow at the water
+    o = _soft(lit, LEAF, gap=1.2, sigma=0.4) + _soft(dark, LEAF_D, gap=1.2, sigma=0.4) + _soft(edge, LEAF_D, gap=1.2, sigma=0.4)
+    return o, affinity.scale(lit, 1.0, -0.6, origin=(0, float(np.mean(sy)) + 1.5))
 
 
 # ── the canoe, its passenger and the geese ────────────────────────────────────────────────
@@ -572,7 +591,7 @@ def _ripples(pool, rng):
     for _ in range(400):
         if len(seg) == 34:
             break
-        x, y = rng.uniform(30, 590), rng.uniform(116, 312)
+        x, y = rng.uniform(30, 590), rng.uniform(126, 312)
         near = max(0.0, (y - 150) / 160)
         ln = rng.uniform(9, 16) + 22 * near
         pts = [(x + t, y + (0.5 + 0.9 * near) * math.sin(t / (3.2 + 2 * near) + x)) for t in np.arange(0, ln, 2.0)]
@@ -679,10 +698,11 @@ def build(look=WATER):
     art.append(_relief(body.buffer(-3).difference(_shape_of(t_).buffer(6.0)), _surface()))
 
     # ── the water: white ink, pool blue under the far shore, paler as it comes towards us ─
-    top = [(x, y + 3) for x, y in SHORE if 10 < x < 610]
-    pool = Polygon([(16, 152)] + top + [(599, 262), (584, 288), (540, 304), (470, 314), (400, 318), (322, 312), (240, 322),
+    sx, sy, _ = _shoreline()
+    top = [(x, float(np.interp(x, sx, sy)) + 1.5) for x in np.arange(X0, X1 + 1, 6.0)]
+    pool = Polygon(top + [(599, 262), (584, 288), (540, 304), (470, 314), (400, 318), (322, 312), (240, 322),
                                        (160, 316), (92, 320), (42, 306), (18, 272)])
-    pool = _wobble(pool.buffer(9).buffer(-9), 2.0, 20, rng)
+    pool = _wobble(pool.buffer(9).buffer(-9), 1.2, 20, rng)
     art.append(_soft(pool, WHITE, gap=3.5, res=1) + _soft(pool, 'url(#tk-pool)', gap=3.5, res=1))
     mass = _masses()
     water = pool.buffer(-2).difference(mass.buffer(1.0))
@@ -741,7 +761,7 @@ def build(look=WATER):
         kind='The ticket', alt='Sticker 05: a clear souvenir ticket with a scalloped stub, its clear body rippled with flecks of light and '
                                'shade. Under the word WATERLOO in outlined capitals, the CXC logo stands in turquoise water as a dock '
                                'of black stone blocks, with a planked deck, bollards, a ladder, fenders and a life ring, mirrored in '
-                               'the water, with tarred piles beside it and a far shore of spruce behind; on the water, a goat paddles '
+                               'the water, with tarred piles beside it and a wooded far shore behind; on the water, a goat paddles '
                                'a gold canoe towards it and two Canada geese swim by. The aqua stub, netted with the light on a pool '
                                'floor, carries the CXC logo, a postmark with a pixel goat, the words ADMIT ONE and TICKET, and a '
                                'barcode whose bars form a histogram.',
