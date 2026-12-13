@@ -1,4 +1,4 @@
-"""06 · Star Wheel: the foil, round, 80 mm across.
+"""07 · Star Wheel: the foil, round, 80 mm across.
 
 After the round foil stickers that space agencies hand out: a disc of brushed silver with the stars embossed in it,
 a moon engraved in blue, gold craters, a cloud, a planet and waves, all in foils that turn as the sticker does.
@@ -924,10 +924,10 @@ def build():
            '<rect width="800" height="800" fill="#fff" mask="url(#m)"/></svg>')
     assert '</script' not in sil
     return dict(
-        id='wheel', anchor='wheel', no='06', name='Star Wheel', w=int(S), h=int(S), bleed=BLEED,
+        id='wheel', anchor='wheel', no='07', name='Star Wheel', w=int(S), h=int(S), bleed=BLEED,
         art=own(f'<g clip-path="url(#bleed)">{"".join(ART)}</g>'), defs=own(''.join(DEFS)),
         cut=circle_d(CX, CY, R), cut_shape=CUT,
-        kind='The foil', alt="Sticker 06: a round sticker of brushed silver foil. A star wheel shows the sky over Waterloo, its "
+        kind='The foil', alt="Sticker 07: a round sticker of brushed silver foil. A star wheel shows the sky over Waterloo, its "
                              'constellations embossed with their three-letter names and ringed in gold by the words CXC × HACKATHON × '
                              "WATERLOO. Across it, the CXC logo in blue with a pixel goat, under the coordinates 43°28'N 80°32'W. Behind "
                              'the wheel, a moon engraved in blue with gold craters, a cloud with a gold edge, a pink planet rising and '

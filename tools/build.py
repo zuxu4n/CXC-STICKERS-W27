@@ -1,6 +1,6 @@
 """CXC W27 stickers: draw the stickers and write their page.
 
-    python tools/build.py                   the page on its own: ../index.html, and ../wheel.html, the live view of 06
+    python tools/build.py                   the page on its own: ../index.html, and a live view of each foil sticker
     python tools/build.py --merch FOLDER    the page as one of the merch pages: FOLDER/cxc-stickers.html,
                                             and a picture of each sticker for the main page there
 
@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_wheel']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_wheel']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -135,14 +135,15 @@ def section(st, merch=False):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 2120, 1720
+PILE_W, PILE_H = 2270, 1830
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (802, 944, 4, 1),
-    'goat': (894, 380, -6, 2),
-    'summit': (317, 512, 9, 3),
-    'detect': (1641, 1329, -3, 4),
-    'ticket': (755, 1418, -5, 5),
-    'wheel': (1631, 604, 7, 6),
+    'strata': (1537, 1519, 4, 1),
+    'goat': (1843, 1004, -6, 2),
+    'summit': (341, 782, 9, 3),
+    'detect': (1784, 382, -3, 4),
+    'ticket': (811, 277, -3, 5),
+    'brand': (458, 1394, 5, 6),
+    'wheel': (1043, 897, 7, 7),
 }
 
 
@@ -224,26 +225,33 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. The third card lies on top, the second and fourth under it and the outer two at the
-# bottom, so the goat goes third, where nothing covers its face, and the two widest go outside, where their ends show:
-# the ticket on the left, so that the end of it that shows is the one with the place on it. The star wheel stays out of
-# the hand: at 80 mm it would set the height of every picture and make the others small. The first number is where
-# a sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind
-# the goat. The second is empty room at the right of its picture, which moves the sticker half as far to the left in
-# the fan: the hexagon leans out from behind the goat, so that more of it shows and answers the pointer.
-FAN = [('ticket', 1, 0), ('summit', 0, 180), ('goat', 1, 0), ('detect', 1, 0), ('strata', 1, 0)]
-FAN_ROOM = 1.34          # a picture's height, in tallest stickers: the room the summit needs to rise clear of the goat
+# Left to right as the fan lies. Of six cards the fourth lies on top, the third under it, then the fifth, the second,
+# and the outer two at the bottom. So the goat on the logo goes fourth, where nothing covers it, and the goat with the
+# ear tag goes fifth: what shows of it is the side its tag hangs on, and the tag is what tells the two goats apart. The
+# two widest go outside, where their ends show: the ticket on the left, so that the end of it that shows is the one
+# with the place on it, and the clear detector over it, which the ticket shows through. The first number is where a
+# sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the
+# goats. The second is empty room at one side of its picture, which moves the sticker half as far the other way in
+# the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
+# tagged goat and the black one to the right, so that more of each shows and answers the pointer. The foil stickers
+# stay out of the hand: at 80 mm across they are taller than FAN_TALL, and would set the height of every picture.
+FAN = [('ticket', 1, 0), ('detect', 1, 0), ('summit', 0, 240), ('brand', 1, 0), ('goat', 1, -160), ('strata', 1, -80)]
+# How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
+# goats. It is 1.34 times the goat on 01, which the pictures were first sized by, kept to the hundredth so that a
+# picture of a sticker that has not changed comes out as the same file.
+FAN_TALL = 782.99
 
 
 def card(st, height, seat, room=0):
-    """One sticker alone on a transparent ground, trimmed to its cut at the sides (with `room` left empty at the right):
-    the picture of it that the main merch page deals in a fan. Every picture is `height` tall, so the stickers stay to
-    scale with each other."""
+    """One sticker alone on a transparent ground, trimmed to its cut at the sides, with `room` left empty at the right
+    (or, below zero, at the left): the picture of it that the main merch page deals in a fan. Every picture is `height`
+    tall, so the stickers stay to scale with each other."""
     x0, y0, x1, y1 = st['cut_shape'].bounds
-    w = x1 - x0 + 2 * CARD_PAD + room
+    w = x1 - x0 + 2 * CARD_PAD + abs(room)
+    left = x0 - CARD_PAD + min(room, 0)
     top = y0 - CARD_PAD - (height - 2 * CARD_PAD - (y1 - y0)) * seat
     px = (round(w * CARD_PPU), round(height * CARD_PPU))
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(x0 - CARD_PAD, 2)} {n(top, 2)} {n(w, 2)} {n(height, 2)}" '
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(left, 2)} {n(top, 2)} {n(w, 2)} {n(height, 2)}" '
            f'width="{px[0]}" height="{px[1]}">{under(st)}{inside(st)}</svg>')
     return svg, px
 
@@ -258,7 +266,8 @@ def cards(sts, folder):
     by = {s['id']: s for s in sts}
     assert len(FAN) == len({f[0] for f in FAN}) and {f[0] for f in FAN} <= set(by), 'FAN deals stickers in MODS, each once'
     sts = [by[f[0]] for f in FAN]
-    height = max(s['cut_shape'].bounds[3] - s['cut_shape'].bounds[1] for s in sts) * FAN_ROOM + 2 * CARD_PAD
+    assert max(s['cut_shape'].bounds[3] - s['cut_shape'].bounds[1] for s in sts) <= FAN_TALL, 'FAN_TALL is as tall as the tallest sticker'
+    height = FAN_TALL + 2 * CARD_PAD
     os.makedirs(os.path.join(folder, CARD_DIR), exist_ok=True)
     rows = []
     wn, wa = max(len(s['name']) for s in sts) + 3, max(len(s['anchor']) for s in sts) + 4      # so the columns line up

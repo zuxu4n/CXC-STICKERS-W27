@@ -229,12 +229,31 @@ def _gauss_closed(pts, sigma):
     return out
 
 
-def _cr_closed(pts, p=1):
-    """Closed Catmull-Rom spline through the points, as cubic Béziers."""
+def _cr_closed(pts, p=1, lines=False):
+    """Closed Catmull-Rom spline through the points, as cubic Béziers. With `lines`, the pieces that lie along one
+    straight line, end to end, are written as a single line: the same curve in fewer pieces."""
     k = len(pts)
-    out = [f'M{n(pts[0][0], p)} {n(pts[0][1], p)}']
-    for i in range(k):
-        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % k], pts[(i + 2) % k]
+    at = [(pts[i - 1], pts[i], pts[(i + 1) % k], pts[(i + 2) % k]) for i in range(k)]
+
+    def straight(q0, q1, q2, q3):
+        """The four points a piece is made from lie in a row along one line: the piece is a straight line."""
+        ux, uy = q2[0] - q1[0], q2[1] - q1[1]
+        long = math.hypot(ux, uy)
+        if long < 1e-9:
+            return False
+        off = max(abs((q[0] - q1[0]) * uy - (q[1] - q1[1]) * ux) / long for q in (q0, q3))
+        return off < 1e-4 and (q1[0] - q0[0]) * ux + (q1[1] - q0[1]) * uy > 0 and (q3[0] - q2[0]) * ux + (q3[1] - q2[1]) * uy > 0
+
+    flat = [lines and straight(*q) for q in at]
+    first = next((i for i in range(k) if flat[i - 1] and not flat[i]), 0) if any(flat) and not all(flat) else 0
+    out = [f'M{n(pts[first][0], p)} {n(pts[first][1], p)}']
+    for j in range(k):
+        i = (first + j) % k
+        p0, p1, p2, p3 = at[i]
+        if flat[i]:
+            if j == k - 1 or not flat[(i + 1) % k]:           # the last piece of a straight run: one line to its end
+                out.append(f'L{n(p2[0], p)} {n(p2[1], p)}')
+            continue
         c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
         c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
         out.append(f'C{n(c1[0], p)} {n(c1[1], p)} {n(c2[0], p)} {n(c2[1], p)} {n(p2[0], p)} {n(p2[1], p)}')
@@ -242,8 +261,14 @@ def _cr_closed(pts, p=1):
 
 
 def smooth_ring(pts, gap=6.0, sigma=1.2, tol=0.5, p=1):
-    """A closed run of points → a smooth closed curve (resample, relax, thin, spline)."""
+    """A closed run of points → a smooth closed curve (resample, relax, thin, spline).
+
+    The spline wants its points evenly spaced, and thinning leaves them uneven where a shape has long straight sides:
+    the curve then wavers at both ends of each side. For such a shape pass tol=None: nothing is thinned, and each
+    straight side is written as one line."""
     q = _gauss_closed(_resample(pts, gap), sigma)
+    if tol is None:
+        return _cr_closed([tuple(v) for v in q], p, lines=True)
     ring = Polygon(q).exterior.simplify(tol)
     cs = list(ring.coords)[:-1]
     if len(cs) < 4:
