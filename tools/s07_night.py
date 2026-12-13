@@ -32,9 +32,10 @@ comes in from past the edge and rises steadily to a crest, which pitches forward
 and thins to a point, above the face that sweeps down under it. Each is engraved as the moon is, deep blue cut with
 rainbow lines that lie a set depth under its surface, so they run up the back and round into the lip the way the
 swell runs, swelling where the light catches the back and the crest; and each is edged in a fine line of gold. Its
-crest wears a whitecap cut as the clouds are: pearl lobes edged twice in gold, each curled the way the wave breaks,
-largest where it breaks. The middle one breaks over the planet, and the one in front rides across it, the planet's
-rainbow showing in its hollow.
+foam is where Hokusai put his on the great wave: the upper back white, pearl edged twice in gold as the clouds are;
+the crest breaking into a fringe of claws that reach on and hook down over the hollow, with smaller claws where the
+white of the back meets the blue; and spray falling from the claws in front of the face. The middle one breaks over
+the planet, and the one in front rides across it, the planet's rainbow showing in its hollow.
 
 The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
 lights each foil through, and the embossed lines it lifts.
@@ -440,13 +441,13 @@ def wave_edges(p):
     face = _bez(T, T + fd * d2 * p['face_drop'], i_c[0] - t0 * d2 * p['face_pull'], i_c[0])
     O = np.vstack([[B - bd * p['deep']], [B - bd * 0.01], back, o_c[1:]])
     I = np.vstack([[T - fd * p['deep']], [T - fd * 0.01], face, i_c[1:]])
-    return O, I, len(back) + 1, ph
+    return O, I, len(back) + 1, ph, w
 
 
 def make_wave(spec):
     """A wave set on the sticker: its surface and underside, and its body."""
     p = dict(WAVE, **spec['shape'])
-    O, I, jo, ph = wave_edges(p)
+    O, I, jo, ph, hw = wave_edges(p)
     c, s_ = math.cos(math.radians(spec['rot'])), math.sin(math.radians(spec['rot']))
 
     def turn(q):
@@ -457,7 +458,7 @@ def make_wave(spec):
         return (turn(np.asarray(q, float).reshape(-1, 2)) - top) * spec['s'] + spec['at']
     O, I = put(O), put(I)
     body = Polygon(np.vstack([O, I[::-1]])).buffer(0)
-    return dict(spec, p=p, O=O, I=I, jo=jo, ph=ph, body=body, tip=O[-1], put=put)
+    return dict(spec, p=p, O=O, I=I, jo=jo, ph=ph, lipw=hw * spec['s'], body=body, tip=O[-1], put=put)
 
 
 def wave_lines(wv, seen, res=3.0):
@@ -494,36 +495,90 @@ def wave_lines(wv, seen, res=3.0):
     return ribbon_d(runs, width_at, ds=1.0, w_min=0.14, entry=5, simplify=0.12)
 
 
-def wave_foam(wv, back_len=0.2, phi_end=-10.0, r_min=0.2, r_max=0.42, peak=0.62, depth=0.2, turns=1.1):
-    """The whitecap on a crest: round lobes crowded along the outer edge, from just behind the top of the crest to
-    where the lip turns down, on a band that follows the edge. They grow as they come over the top, largest at `peak`
-    of the way along, where the crest breaks, and smaller again at both ends, so they read as one cap of foam.
-    Cut and curled as the clouds are, so each lobe winds in the way the wave breaks. Lengths in the wave's own units."""
-    s, O, jo = wv['s'], wv['O'], wv['jo']
-    seg = np.hypot(*np.diff(O, axis=0).T)
-    cum = np.concatenate([[0], np.cumsum(seg)])
-    a = int(np.searchsorted(cum, cum[jo] - back_len * s))
-    b = jo + int(np.argmin(np.abs(wv['ph'] - math.radians(phi_end + 360 * (phi_end < wv['p']['phi0'])))))
-    E = _along(O[a:b + 1], 400)
-    tg = np.gradient(E, axis=0)
+def _claw(p0, heading, length, width, turn, bead):
+    """One claw of foam, as Hokusai draws them: a finger that reaches out from the lip, bends over and curls under at
+    its end, thinning as it goes and ending round."""
+    u = np.linspace(0, 1, 48)
+    th = heading + turn * u ** 1.5
+    step = np.column_stack([np.cos(th), np.sin(th)]) * (length / (len(u) - 1))
+    pts = p0 + np.vstack([[0.0, 0.0], np.cumsum(step[:-1], axis=0)])
+    w = width * (1 - 0.7 * u)
+    tg = np.gradient(pts, axis=0)
     tg /= np.linalg.norm(tg, axis=1)[:, None]
-    out_ = np.column_stack([tg[:, 1], -tg[:, 0]])
-    se = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(E, axis=0).T))])
-    L = se[-1]
-    lobes, pos = [], 0.0
-    while True:
-        r = (r_min + (r_max - r_min) * math.exp(-((min(pos / L, 1) - peak) / 0.32) ** 2)) * s
-        if pos > L:
-            break
-        i = int(np.searchsorted(se, pos).clip(0, len(E) - 1))
-        x, y = E[i] + out_[i] * 0.16 * r
-        lobes.append((x, y, r))
-        pos += 0.95 * r
-    band = unary_union([Point(*E[i]).buffer((depth + (0.6 * depth - depth) * se[i] / L) * s, quad_segs=12)
-                        for i in range(0, len(E), 4)]).intersection(wv['body'].buffer(0.5))
-    sc = s / 50.0
-    return cloud(0, 0, sc, [(x / sc, y / sc, r / sc, 0, turns) for x, y, r in lobes], extra=band)
+    nrm = np.column_stack([-tg[:, 1], tg[:, 0]]) * (w / 2)[:, None]
+    return unary_union([Polygon(np.vstack([pts + nrm, (pts - nrm)[::-1]])).buffer(0), Point(*pts[-1]).buffer(bead, quad_segs=12)])
 
+
+def wave_foam(wv, back_len=2.2, depth=0.42, white_end=-45.0, n_claw=9, claw=(0.95, 0.42), span=(-102.0, 30.0),
+              reach=1.3, curl=2.3, n_low=4):
+    """The foam, where Hokusai puts it. The upper back is white: a band under the surface that deepens as it rises
+    up the back and runs over the top of the crest, thinning away as the crest tips forward. From the top of the
+    crest and down the front of the lip the foam breaks into a fringe of claws, big and small by turns, that reach
+    on the way the wave is going and hook down over the hollow, the biggest where the crest tips over; and where the
+    white of the back meets the blue, smaller claws break from its lower edge the same way. The lip's underside and
+    the face below it stay blue. Also the spray that falls from the claws in front of the face. Lengths in the wave's
+    own units, angles in degrees round the lip. Returns the foam as the clouds give it, and the white band alone."""
+    s, O, jo, ph = wv['s'], wv['O'], wv['jo'], wv['ph']
+    cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(O, axis=0).T))])
+    a = int(np.searchsorted(cum, cum[jo] - back_len * s))
+    e = jo + int(np.argmin(np.abs(ph - math.radians(white_end))))
+    idx = np.arange(a, len(O))
+    tg = np.gradient(O[a:], axis=0)
+    tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-12
+    out_ = np.column_stack([tg[:, 1], -tg[:, 0]])
+    t_up = np.clip((cum[idx] - cum[a]) / (cum[jo] - cum[a]), 0, 1)
+    t_off = np.clip((cum[e] - cum[idx]) / (cum[e] - cum[jo]), 0, 1)
+    D = depth * s * (3 - 2 * t_up) * t_up ** 2 * np.where(idx < jo, 1.0, t_off ** 0.6)
+    band = unary_union([Point(*O[i]).buffer(D[i - a], quad_segs=10) for i in range(a, e, 3) if D[i - a] > 0.2])
+    band = band.intersection(wv['body'].buffer(0.3))
+    fwd = np.array([math.cos(math.radians(wv['rot'])), math.sin(math.radians(wv['rot']))])
+    claws, tips = [], []
+
+    def add_claw(k, size, sink, toward):
+        j = k - a
+        hd = toward(j)
+        base = O[k] - out_[j] * sink
+        claws.append(_claw(base, math.atan2(hd[1], hd[0]), size, 0.24 * size, curl, 0.07 * size))
+        th = math.atan2(hd[1], hd[0]) + curl
+        tips.append((base + hd / np.linalg.norm(hd) * size * 0.55, th))
+    lo, hi = math.radians(span[0]), math.radians(span[1])
+    for c in range(n_claw):
+        f = c / max(1, n_claw - 1)
+        k = jo + int(np.argmin(np.abs(ph - (lo + (hi - lo) * f))))
+        size = (claw[1] + (claw[0] - claw[1]) * math.exp(-((f - 0.4) / 0.42) ** 2)) * (1.0 if c % 2 else 0.68) * s
+        add_claw(k, size, 0.06 * s, lambda j: out_[j] + reach * fwd)
+    # the lower edge of the white, breaking into smaller claws that reach forward over the blue
+    for c in range(n_low):
+        f = 0.45 + 0.5 * c / max(1, n_low - 1)
+        k = a + int(f * (jo - a))
+        j = k - a
+        p_ = O[k] - out_[j] * D[j] * 0.85
+        hd = fwd * 1.0 - out_[j] * 0.35
+        size = (0.28 + 0.14 * f) * s * (1.0 if c % 2 else 0.8)
+        claws.append(_claw(p_, math.atan2(hd[1], hd[0]), size, 0.26 * size, curl, 0.07 * size))
+    sc = s / 50.0
+    return cloud(0, 0, sc, [], extra=unary_union([band] + claws)), band
+
+
+def wave_spray(wv, n_=11, seed=3):
+    """Spray, falling like Hokusai's from the claws in front of the face: drops of a few sizes, thicker near the lip
+    and thinning out as they fall."""
+    s, O, jo, ph = wv['s'], wv['O'], wv['jo'], wv['ph']
+    rng = np.random.default_rng(seed + wv['i'])
+    k = jo + int(np.argmin(np.abs(ph - math.radians(10.0))))
+    fwd = np.array([math.cos(math.radians(wv['rot'])), math.sin(math.radians(wv['rot']))])
+    down = np.array([-fwd[1], fwd[0]])
+    drops = []
+    for _ in range(n_ * 40):
+        if len(drops) >= n_:
+            break
+        t = rng.uniform(0, 1) ** 1.4
+        p_ = O[k] + fwd * s * (0.45 + 0.35 * rng.uniform(-1, 1) + 0.2 * t) + down * s * (0.15 + 1.1 * t)
+        r = s * (0.03 + 0.03 * rng.uniform()) * (1 - 0.55 * t)
+        if wv['body'].buffer(2).contains(Point(*p_)) or any(math.dist(p_, q[:2]) < r + q[2] + 0.12 * s for q in drops):
+            continue
+        drops.append((p_[0], p_[1], r))
+    return drops
 
 
 # ── clouds ────────────────────────────────────────────────────────────────────────────────
@@ -854,10 +909,12 @@ def build():
 
     waves = [dict(make_wave(w), i=i) for i, w in enumerate(WAVES)]
     for wv in waves:
-        wv['foam'] = wave_foam(wv)
+        wv['foam'], wv['white'] = wave_foam(wv)
+        wv['spray'] = wave_spray(wv)
     # the stars keep out of the hollow under each curl too
     wave_shape = unary_union([w['body'] for w in waves] + [w['foam'][0] for w in waves]
-                             + [Polygon(w['O'][w['jo']:]).convex_hull for w in waves]).buffer(3)
+                             + [Polygon(w['O'][w['jo']:]).convex_hull for w in waves]
+                             + [Point(x, y).buffer(r + 3) for w in waves for x, y, r in w['spray']]).buffer(3)
     # the cloud sits on the white body's left shoulder, over the wheel's limb; a paler one stands behind it
     cl_back = cloud(664, 262, 1.0, [(0, 0, 17, 200, 1.1), (26, -12, 21, 210, 1.2), (54, -4, 17, 230, 1.1), (74, 8, 12, 0, 0),
                                     (12, 12, 13, 0, 0), (40, 12, 14, 0, 0)])
@@ -1059,7 +1116,7 @@ def build():
     DEFS.append(f'<clipPath id="wave-cut"><circle cx="400" cy="400" r="{R - RIM}"/></clipPath>')
     # Each is cut from the sticker's own foils: its water deep blue, engraved in rainbow lines that run with it round
     # the curl and swell where the light catches the back and the crest, as the moon's white lines swell where it is
-    # lit; its edges a fine line of gold; its foam pearl, edged and curled in gold as the clouds are. By depth: the far
+    # lit; its edges a fine line of gold; its foam and spray pearl, edged in gold as the clouds are. By depth: the far
     # wave lighter, as though through haze, the near one in the sticker's blues, the front one deepest.
     DEFS.append('<linearGradient id="g-wave-holo" x1="0" y1="420" x2="320" y2="780" gradientUnits="userSpaceOnUse">'
                 '<stop offset="0" stop-color="#8FD6F4"/><stop offset=".22" stop-color="#93B4F8"/><stop offset=".42" stop-color="#ABA6F4"/>'
@@ -1083,20 +1140,22 @@ def build():
             ed = pts_d(wv['O'], False) + pts_d(wv['I'], False)
             foam, curls, beads = wv['foam']
             fd = shape_d(foam)
-            inner = foam.buffer(-INSET * sc, quad_segs=24)
+            inner = wv['white'].buffer(-INSET * sc, quad_segs=24)            # the inner gold line runs on the white back only
             ind = lines_d(MultiLineString([LineString(r.coords) for pg in polys(inner) for r in [pg.exterior]]))
             w_out, w_in, w_sp, w_ed = 1.5 * sc, 0.55 * sc, 1.35 * sc, 0.75 * sc
             cut = unary_union([curl_d(c_, w_in, w_sp, b_[2]) for c_, b_ in zip(curls, beads)])
             cud = shape_d(cut.intersection(foam.buffer(-1.0 * sc)))
+            spd = ''.join(circle_d(x, y, r) for x, y, r in wv['spray'])
             art.append(f'<path d="{bd}" fill="url(#g-deep-{wv["tone"]})"/>'
                        f'<path d="{ld}" fill="url(#g-wave-holo)"/>'
                        f'<path d="{ed}" stroke="url(#g-gold-w)" stroke-width="{f2(w_ed)}" fill="none" stroke-linejoin="round"/>'
                        f'<path d="{fd}" fill="url(#g-wave)"/>'
                        f'<path d="{ind}" stroke="url(#g-gold-w)" stroke-width="{f2(w_in)}" fill="none" stroke-linejoin="round"/>'
                        f'<path d="{cud}" fill="url(#g-gold-w)"/>'
-                       f'<path d="{fd}" stroke="url(#g-gold-w)" stroke-width="{f2(w_out)}" fill="none" stroke-linejoin="round"/>')
+                       f'<path d="{fd}" stroke="url(#g-gold-w)" stroke-width="{f2(w_out)}" fill="none" stroke-linejoin="round"/>'
+                       f'<path d="{spd}" fill="url(#g-wave)" stroke="url(#g-gold-w)" stroke-width="{f2(0.45 * sc)}"/>')
             sil.append(sil_f(bd) + sil_f(ld, 'holo') + sil_s(ed, w_ed, 'gold') + sil_f(fd, 'pearl') + sil_s(ind, w_in, 'gold')
-                       + sil_f(cud, 'gold') + sil_s(fd, w_out, 'gold'))
+                       + sil_f(cud, 'gold') + sil_s(fd, w_out, 'gold') + sil_f(spd, 'pearl') + sil_s(spd, 0.45 * sc, 'gold'))
         add(f'<g clip-path="url(#wave-cut)">{"".join(art)}</g>', ''.join(sil))
 
     draw_waves(waves[:N_BACK])
@@ -1256,7 +1315,7 @@ def build():
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three waves rolling in along the '
                                     'lower left edge, two behind the planet and one in front of it, deep blue engraved with rainbow lines and edged in gold, '
-                                    'each a long swell whose crest pitches forward into a falling lip, capped with pearl foam edged and curled in gold '
-                                    'like the clouds, all inside a thin blue rim.',
+                                    'each a long swell whose crest pitches forward into a falling lip, its back white with foam, its crest breaking '
+                                    'into hooked claws of pearl edged in gold, and spray falling in front of it, all inside a thin blue rim.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )
