@@ -1,19 +1,23 @@
 """03 · SUMMIT: the badge, a standard hex.
 
-A trail map with no names on it: one mountain, tinted by height the way survey sheets are, in
-the CXC blues, with snow at the top. A dotted trail climbs past two waypoints to the summit,
-where the goat already stands. The mark is the only lettering, because the sticker is only
-44 mm across. It is cut to the hex that data people already collect (1.73 × 2 in, point up),
-so it tiles with the rest of a laptop lid.
+Set out like MLH's I DEMOED badge: a dark cap over the head of the hex, its lower edge an arch,
+with MLH in it, and I DEMOED arched under that edge. Below them, a trail map with no names on it:
+one mountain, tinted by height the way survey sheets are, in the CXC blues, with snow at the top.
+A dotted trail climbs past two waypoints to the summit, where the goat already stands, and the
+mark sits at the foot. The words are the only other lettering, because the sticker is only 44 mm
+across. It is cut to the hex that data people already collect (1.73 × 2 in, point up), so it
+tiles with the rest of a laptop lid.
 """
 import math
 
 import numpy as np
+from fontTools.pens.svgPathPen import SVGPathPen
 from scipy.ndimage import gaussian_filter
 from shapely.geometry import Polygon
 from skimage import measure
 
-from lib import C, logo, n, pixel_goat, smooth_open, smooth_path
+import lib
+from lib import C, CAP, logo, n, pixel_goat, smooth_open, smooth_path, text
 
 R = 254.0                              # 2 in point to point
 W, H = 2 * R * math.cos(math.radians(30)), 2 * R
@@ -22,6 +26,9 @@ STEP = 2.0
 SEED = 27
 BLEED = 20                             # 2 mm of terrain past the cut
 FRAME = 22                             # the neatline sits 2.2 mm inside the cut
+ARCH_Y, ARCH_R = 124.0, 430.0          # the top of the cap's arch, and how wide it is drawn
+MLH_BASE = 106.0
+CAP_INK = '#061B4C'                    # the cap: a blue deeper than the lowest ground
 TINTS = ['#082B71', '#0A3791', '#0C42AD', '#0E4DC8', '#145AE4', '#1B66FF', '#4A85FF', '#7EA7FF', '#B6CCFF', '#F7F7F7']
 
 
@@ -29,9 +36,32 @@ def hexagon(r=R, cx=CX, cy=CY):
     return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in (-90, -30, 30, 90, 150, 210)]
 
 
+def _at(x, y):
+    """Where a point of the first survey now lies: the mountain moved down and drawn in, under the cap and the words."""
+    return CX + (x - 236) * 0.95 - 4, 266 + (y - 196) * 0.72
+
+
 def hex_d(r=R):
     p = hexagon(r)
     return 'M' + 'L'.join(f'{n(x, 2)} {n(y, 2)}' for x, y in p) + 'Z'
+
+
+def arch_text(s, c, r, size, wght, ls):
+    """A line of type on an arch over the centre c, reading left to right with the letters standing on it."""
+    f, glyphs, w, upm = lib._shape(s, 'grot', wght, ls, None)
+    k = size / upm
+    a0 = -math.pi / 2 - (w * k) / 2 / r
+    out = []
+    for gid, gx, _ in glyphs:
+        pen = SVGPathPen(None, ntos=lambda v: str(int(round(v))))
+        f.draw_glyph_with_pen(gid, pen)
+        d = pen.getCommands()
+        if not d:
+            continue
+        a = a0 + gx * k / r
+        px, py = c[0] + r * math.cos(a), c[1] + r * math.sin(a)
+        out.append(f'<path transform="translate({n(px, 2)} {n(py, 2)}) rotate({math.degrees(a) + 90:.3f}) scale({k:.5f} {-k:.5f})" d="{d}"/>')
+    return ''.join(out)
 
 
 def _field():
@@ -51,10 +81,10 @@ def _field():
         v = -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
         return np.exp(-0.5 * ((u / sx) ** 2 + (v / sy) ** 2))
 
-    h = (1.00 * hill(236, 196, 66, 52, -24)          # the summit
-         + 0.50 * hill(150, 296, 84, 44, 38)         # the south-west ridge, where the trail climbs
-         + 0.34 * hill(338, 300, 46, 70, -8)         # an east shoulder
-         + 0.20 * hill(110, 150, 50, 40, 20)         # a north-west spur
+    h = (1.00 * hill(*_at(236, 196), 58, 45, -24)     # the summit
+         + 0.50 * hill(*_at(150, 296), 74, 37, 38)    # the south-west ridge, where the trail climbs
+         + 0.34 * hill(*_at(338, 300), 41, 58, -8)    # an east shoulder
+         + 0.20 * hill(*_at(110, 150), 44, 34, 20)    # a north-west spur
          + 0.15 * noise(46) + 0.055 * noise(15))
     return xs, ys, h
 
@@ -104,7 +134,7 @@ def build():
     WHT = '#FFFFFF'
 
     # ── the trail: from the trailhead, past camp, to the summit ───────────────────────────
-    trail = [(90, 350), (116, 327), (152, 316), (136, 289), (170, 271), (199, 254), (184, 231), (208, 219)]
+    trail = [_at(x, y) for x, y in ((90, 350), (116, 327), (152, 316), (136, 289), (170, 271), (199, 254), (184, 231), (208, 219))]
     art.append(f'<path d="{smooth_open(trail)}" fill="none" stroke="{WHT}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 7.4"/>')
 
     def waypoint(x, y):
@@ -117,10 +147,24 @@ def build():
     cell = 3.0
     art.append(pixel_goat(sx - 7.5 * cell - 2, sy + 10, cell, C['navy']))
 
-    # ── the frame ─────────────────────────────────────────────────────────────────────────
-    art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
+    # ── the cap: MLH's, dark, over the head of the hex, its lower edge an arch ────────────
+    inner_r = R - FRAME / math.cos(math.radians(30))
+    arch_c, arch_r = (CX, ARCH_Y + ARCH_R), ARCH_R
+    cap_d = (f'M-60 -60H{n(W + 60)}V{n(arch_c[1] - math.sqrt(arch_r ** 2 - (W / 2 + 60) ** 2), 2)}'
+             f'A{n(arch_r)} {n(arch_r)} 0 0 0 -60 {n(arch_c[1] - math.sqrt(arch_r ** 2 - (W / 2 + 60) ** 2), 2)}Z')
+    art.append(f'<g clip-path="url(#summit-hex)"><path d="{cap_d}" fill="{CAP_INK}"/></g>')
+    art.append(f'<g clip-path="url(#summit-in)"><circle cx="{n(arch_c[0])}" cy="{n(arch_c[1])}" r="{n(arch_r)}" '
+               f'fill="none" stroke="url(#holo)" stroke-width="2"/></g>')
 
-    # ── the mark, the only lettering on the sheet ─────────────────────────────────────────
+    # ── the frame ─────────────────────────────────────────────────────────────────────────
+    art.append(f'<path d="{hex_d(inner_r)}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
+    art.append(text('MLH', CX, MLH_BASE, 50, 'grot', 900, 0.06, 'middle', fill=WHT))
+
+    # ── I DEMOED, arched under the cap's edge, white with a keyline of the low ground round it ──
+    words = arch_text('I DEMOED', arch_c, arch_r - 13 - 52 * CAP['grot'], 52, 900, 0.07)
+    art.append(f'<g fill="{WHT}" stroke="{TINTS[0]}" stroke-width="7" stroke-linejoin="round" paint-order="stroke">{words}</g>')
+
+    # ── the mark, at the foot ─────────────────────────────────────────────────────────────
     lw, ly = 146, 374
     art.append(logo(CX - lw / 2, ly, lw, WHT))
 
@@ -131,7 +175,8 @@ def build():
             '<stop offset="1" stop-color="#8FE3FF"/></linearGradient>')
     return dict(
         id='summit', anchor='summit', no='03', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
-        art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
+        art=''.join(art), defs=(f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>'
+                                f'<clipPath id="summit-in"><path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}"/></clipPath>' + holo),
         cut=hex_d(), cut_shape=cut,
-        kind='The badge', alt='Sticker 03: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo.',
+        kind='The badge', alt='Sticker 03: a blue hexagon badge. A dark cap across its top reads MLH, and under its arched edge the words I DEMOED arch over a contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. At the foot, the CXC logo.',
     )
