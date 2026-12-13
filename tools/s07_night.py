@@ -27,10 +27,11 @@ paler cloud behind. Each lobe's curl leaves the cusp along the inner gold edge, 
 ends in a round terminal. The planet at the bottom is a banded giant: rainbow foil engraved in blue along its
 latitudes, the lines crowded and heavier in its belts and in its shade, parted round one storm that turns in on
 itself as a single spiral. Up the lower left edge climb three waves, drawn the way the old cloud-and-wave patterns
-draw them: a broad back and a hollowed face rise together into a curl that winds in on itself and ends in a gold
-bead. Each is engraved as the moon is, deep blue cut with rainbow lines that run with the water round the curl and
+draw them: a broad back and a hollowed face rise together into a crest whose lip curls over and down, rounded at its
+end, above the hollow it leaves. Each is engraved as the moon is, deep blue cut with rainbow lines that run with the water round the curl and
 swell where the light catches the back and the crest, and edged in a fine line of gold. Its crest is capped with
-foam cut as the clouds are: pearl lobes edged twice in gold, each curled the way the wave curls. The middle one
+foam cut as the clouds are: pearl lobes edged twice in gold, each curled the way the wave curls, growing as they
+come over the top and breaking forward over the lip. The middle one
 breaks over the planet, and the one in front rides across it, the planet's rainbow showing in its hollow.
 
 The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
@@ -380,19 +381,20 @@ def great_path(c, bearing, length, k=16, centre=MC, radius=MR):
 
 # ── the waves ─────────────────────────────────────────────────────────────────────────────
 # Three waves climb the lower left edge, back to front, drawn the way the old cloud-and-wave patterns draw one: a broad
-# back and a hollowed face that rise together into a curl and wind in on themselves. In a wave's own units the curl
-# turns about (0, 0), at radius 1 where it starts: phi0 is where that is (degrees, clockwise from east), turns how far
-# it winds, r_end how tight it ends, alpha how thick the water runs against the curl's radius. back and trough are
+# back and a hollowed face that rise together into a crest, and a lip that curls over and down, less than a turn, and
+# ends round, not in a point, so it reads as water and not as a tendril. In a wave's own units the lip curls about
+# (0, 0), at radius 1 where it starts: phi0 is where that is (degrees, clockwise from east), turns how far it curls,
+# r_end how tight it ends, alpha how thick the water runs against the curl's radius. back and trough are
 # where the back and the face go down into the sea, deep how far they carry on out of sight, and the rest how each
 # is bowed.
-WAVE = dict(phi0=-160.0, turns=1.25, r_end=0.1, alpha=0.5, back=(-2.7, 2.4), back_lift=0.9, back_pull=0.55,
-            trough=(0.9, 2.4), face_dx=-0.45, face_drop=0.35, face_pull=0.4, deep=3.0)
+WAVE = dict(phi0=-160.0, turns=0.85, r_end=0.34, alpha=0.48, back=(-3.4, 2.4), back_lift=0.7, back_pull=0.6,
+            trough=(1.7, 2.4), face_dx=-1.3, face_drop=0.55, face_pull=0.45, deep=3.0)
 # For each: where the top of its crest stands, its scale, its turn (degrees), what of its shape differs, the gap
 # between its lines, and its inks.
 WAVES = (
-    dict(at=(64.0, 438.0), s=36.0, rot=-6.0, shape=dict(phi0=-150.0, back=(-2.3, 2.6), trough=(0.8, 2.6)), gap=2.3, tone='far'),
+    dict(at=(64.0, 438.0), s=36.0, rot=-6.0, shape=dict(phi0=-150.0, back=(-3.0, 2.6), trough=(0.7, 2.6), face_dx=-0.5), gap=2.3, tone='far'),
     dict(at=(150.0, 505.0), s=50.0, rot=0.0, shape={}, gap=2.6, tone='near'),
-    dict(at=(228.0, 640.0), s=42.0, rot=5.0, shape=dict(alpha=0.46, back=(-3.0, 2.2), trough=(1.1, 2.3), turns=1.15), gap=2.5, tone='front'),
+    dict(at=(228.0, 640.0), s=42.0, rot=5.0, shape=dict(alpha=0.46, back=(-3.7, 2.2), trough=(1.9, 2.3), turns=0.8), gap=2.5, tone='front'),
 )
 N_BACK = 2                                 # the first two stand behind the planet, the last in front of it
 
@@ -428,7 +430,7 @@ def wave_edges(p):
     tg = np.gradient(spine, axis=0)
     tg /= np.linalg.norm(tg, axis=1)[:, None]
     into = np.column_stack([-tg[:, 1], tg[:, 0]])
-    w = p['alpha'] * r * np.clip((ph[-1] - ph) / 0.9, 0, 1) ** 0.6          # it narrows over the last stretch
+    w = p['alpha'] * r * np.sqrt(np.clip((ph[-1] - ph) / 0.75, 0, 1) * (2 - np.clip((ph[-1] - ph) / 0.75, 0, 1)))  # a round end
     o_c, i_c = spine - into * w[:, None], spine + into * w[:, None]
     t0 = tg[0]
     B, T = np.array(p['back'], float), np.array(p['trough'], float)
@@ -492,10 +494,11 @@ def wave_lines(wv, lit):
     return ''.join(out)
 
 
-def wave_foam(wv, back_len=0.55, phi_end=20.0, r0=0.36, r1=0.15, depth=0.16, turns=1.1):
+def wave_foam(wv, back_len=0.6, phi_end=-5.0, r_min=0.17, r_max=0.37, peak=0.72, depth=0.18, turns=1.1):
     """The foam on a crest: round lobes along the outer edge, from a little way down the back, over the crest, to the
-    front of the lip, smaller as they go, on a band that follows the edge. Cut and curled as the clouds are, so each
-    lobe winds in on itself the way the wave does. Lengths in the wave's own units."""
+    front of the lip, on a band that follows the edge. They grow as they come over the top, largest at `peak` of the
+    way along, where the crest breaks, and smaller again at both ends, so they read as foam and not as a row of beads.
+    Cut and curled as the clouds are, so each lobe winds in the way the wave breaks. Lengths in the wave's own units."""
     s, O, jo = wv['s'], wv['O'], wv['jo']
     seg = np.hypot(*np.diff(O, axis=0).T)
     cum = np.concatenate([[0], np.cumsum(seg)])
@@ -509,13 +512,13 @@ def wave_foam(wv, back_len=0.55, phi_end=20.0, r0=0.36, r1=0.15, depth=0.16, tur
     L = se[-1]
     lobes, pos = [], 0.0
     while True:
-        r = (r0 + (r1 - r0) * min(pos / L, 1)) * s
+        r = (r_min + (r_max - r_min) * math.exp(-((min(pos / L, 1) - peak) / 0.32) ** 2)) * s
         if pos > L:
             break
         i = int(np.searchsorted(se, pos).clip(0, len(E) - 1))
-        x, y = E[i] + out_[i] * 0.12 * r
+        x, y = E[i] + out_[i] * 0.16 * r
         lobes.append((x, y, r))
-        pos += 1.4 * r
+        pos += 1.3 * r
     band = unary_union([Point(*E[i]).buffer((depth + (0.6 * depth - depth) * se[i] / L) * s, quad_segs=12)
                         for i in range(0, len(E), 4)]).intersection(wv['body'].buffer(0.5))
     sc = s / 50.0
@@ -852,7 +855,9 @@ def build():
     waves = [dict(make_wave(w), i=i) for i, w in enumerate(WAVES)]
     for wv in waves:
         wv['foam'] = wave_foam(wv)
-    wave_shape = unary_union([w['body'] for w in waves] + [w['foam'][0] for w in waves]).buffer(3)
+    # the stars keep out of the hollow under each curl too
+    wave_shape = unary_union([w['body'] for w in waves] + [w['foam'][0] for w in waves]
+                             + [Polygon(w['O'][w['jo']:]).buffer(0) for w in waves]).buffer(3)
     # the cloud sits on the white body's left shoulder, over the wheel's limb; a paler one stands behind it
     cl_back = cloud(664, 262, 1.0, [(0, 0, 17, 200, 1.1), (26, -12, 21, 210, 1.2), (54, -4, 17, 230, 1.1), (74, 8, 12, 0, 0),
                                     (12, 12, 13, 0, 0), (40, 12, 14, 0, 0)])
@@ -1054,9 +1059,8 @@ def build():
     DEFS.append(f'<clipPath id="wave-cut"><circle cx="400" cy="400" r="{R - RIM}"/></clipPath>')
     # Each is cut from the sticker's own foils: its water deep blue, engraved in rainbow lines that run with it round
     # the curl and swell where the light catches the back and the crest, as the moon's white lines swell where it is
-    # lit; its edges a fine line of gold; its foam pearl, edged and curled in gold as the clouds are; and its curl
-    # ending in a gold bead, as each of theirs does. By depth: the far wave lighter, as though through haze, the
-    # near one in the sticker's blues, the front one deepest.
+    # lit; its edges a fine line of gold; its foam pearl, edged and curled in gold as the clouds are. By depth: the far
+    # wave lighter, as though through haze, the near one in the sticker's blues, the front one deepest.
     DEFS.append('<linearGradient id="g-wave-holo" x1="0" y1="420" x2="320" y2="780" gradientUnits="userSpaceOnUse">'
                 '<stop offset="0" stop-color="#8FD6F4"/><stop offset=".22" stop-color="#93B4F8"/><stop offset=".42" stop-color="#ABA6F4"/>'
                 '<stop offset=".56" stop-color="#E4B3E3"/><stop offset=".7" stop-color="#9EE0EC"/><stop offset="1" stop-color="#8DB9F7"/></linearGradient>')
@@ -1088,9 +1092,8 @@ def build():
             inner = foam.buffer(-INSET * sc, quad_segs=24)
             ind = lines_d(MultiLineString([LineString(r.coords) for pg in polys(inner) for r in [pg.exterior]]))
             w_out, w_in, w_sp, w_ed = 1.5 * sc, 0.55 * sc, 1.35 * sc, 0.75 * sc
-            cut = unary_union([curl_d(c_, w_in, w_sp, b_[2]) for c_, b_ in zip(curls, beads)]
-                              + [Point(*wv['tip']).buffer(0.075 * wv['s'], quad_segs=16)])
-            cud = shape_d(cut.intersection(foam.buffer(-1.0 * sc)).union(Point(*wv['tip']).buffer(0.075 * wv['s'], quad_segs=16)))
+            cut = unary_union([curl_d(c_, w_in, w_sp, b_[2]) for c_, b_ in zip(curls, beads)])
+            cud = shape_d(cut.intersection(foam.buffer(-1.0 * sc)))
             art.append(f'<path d="{bd}" fill="url(#g-deep-{wv["tone"]})"/>'
                        f'<path d="{ld}" fill="url(#g-wave-holo)"/>'
                        f'<path d="{ed}" stroke="url(#g-gold-w)" stroke-width="{f2(w_ed)}" fill="none" stroke-linejoin="round"/>'
@@ -1236,7 +1239,7 @@ def build():
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three waves climbing the '
                                     'lower left edge, two behind the planet and one in front of it, deep blue engraved with rainbow lines and edged in gold, '
-                                    'each curling into a spiral that ends in a gold bead, their crests capped with pearl foam edged and curled in gold '
+                                    'each lip curling over and down above its hollow, their crests capped with pearl foam edged and curled in gold '
                                     'like the clouds, all inside a thin blue rim.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )
