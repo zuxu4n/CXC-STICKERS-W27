@@ -5,8 +5,9 @@ engraved in blue, gold craters, a cloud, a planet and waves, in foils that turn 
 
 Here the disc is a star wheel set the way a planisphere is set: the pole at its rivet, the stars where they stand
 over Waterloo, 43°28'N, on a February night near midnight. The figures are the real ones, from d3-celestial
-(data/sky.json, cut down by data/sky_trim.py). The mark sits across the wheel in CXC blue with the goat on its first
-C. CXC × HACKATHON × WATERLOO runs round the wheel's edge in gold.
+(data/sky.json, cut down by data/sky_trim.py). The mark sits across the wheel in CXC blue, engraved in rippling
+lines of rainbow foil and edged in gold, with the goat in gold foil on its first C. CXC × HACKATHON × WATERLOO runs
+round the wheel's edge in gold.
 
 The wheel is silver turned on a lathe, catching the light in a bow tie through its rivet that falls away without an
 edge. Everything on it stays inside its hour ring. Its figures are raised hairlines that stop the same distance
@@ -1197,11 +1198,34 @@ def build():
     # ── 9 · gold foil type round the limb ─────────────────────────────────────────────────
     add(f'<g fill="url(#g-gold-u)">{arc_markup}</g>', arc_markup.replace('<path ', '<path class="f f-gold" '))
 
-    # ── 10 · the mark and the goat, in CXC blue ──────────────────────────────────────────
+    # ── 10 · the mark and the goat ───────────────────────────────────────────────────────
+    # The mark keeps its own outline and its own blue, and is cut the way everything else here is: engraved across in
+    # rippling lines of rainbow foil, each a beat behind the one above, so the ripples run on a slant like the swell
+    # below them; the lines swell toward the light, which falls from the upper left, and come to a point short of the
+    # edge, so a rim of solid blue holds each letter; the whole edged in a fine line of gold. The goat stands on it
+    # in gold foil.
     ld = logo_d(LX, LY, LW)
-    goat_svg = pixel_goat(goat_gx, LY + 0.01, GOAT_CELL, BLUE)
-    add(f'<path d="{ld}" fill="{BLUE}"/>{goat_svg}',
-        sil_f(ld, 'wheel', 'a30') + goat_svg.replace('<path ', '<path class="f f-wheel a30" ').replace(f' fill="{BLUE}"', ''))
+    L_GAP, L_RIM = 2.3, 2.4
+    inset = logo_sh.buffer(-L_RIM)
+    rows = []
+    xs_ = np.arange(LX - 6, LX + LW + 6, 0.8)
+    for k, y in enumerate(np.arange(LY + L_RIM - 2 * L_GAP, LY + LH + 2 * L_GAP, L_GAP)):
+        ys_ = y + 0.45 * L_GAP * np.sin(2 * np.pi * (xs_ - LX) / 26.0 + k * 0.32)     # ripples a beat apart
+        rows += [np.asarray(ln.coords) for ln in lines(LineString(np.column_stack([xs_, ys_])).intersection(inset))]
+
+    def logo_lit(q):
+        t = np.clip(0.45 * (q[:, 0] - LX) / LW + 0.55 * (q[:, 1] - LY) / LH, 0, 1)
+        return L_GAP * (0.1 + 0.42 * (1 - t) ** 1.3)
+    rows_d = ribbon_d(rows, logo_lit, ds=1.0, w_min=0.14, entry=2.5)
+    DEFS.append(f'<linearGradient id="g-logo-holo" x1="{LX}" y1="{LY}" x2="{LX + LW}" y2="{LY + LH}" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#86D3F2"/><stop offset=".2" stop-color="#9DB4F7"/><stop offset=".38" stop-color="#BBA6F2"/>'
+                '<stop offset=".55" stop-color="#EDB1DA"/><stop offset=".72" stop-color="#F4CDA2"/><stop offset=".86" stop-color="#A6E3C9"/>'
+                '<stop offset="1" stop-color="#86D3F2"/></linearGradient>')
+    goat_d = re.search(r' d="([^"]+)"', pixel_goat(goat_gx, LY + 0.01, GOAT_CELL, BLUE)).group(1)
+    add(f'<path d="{ld}" fill="{BLUE}"/><path d="{rows_d}" fill="url(#g-logo-holo)"/>'
+        f'<path d="{ld}" stroke="url(#g-gold)" stroke-width="1.1" fill="none" stroke-linejoin="round"/>'
+        f'<path d="{goat_d}" fill="url(#g-gold)"/>',
+        sil_f(ld) + sil_f(rows_d, 'holo') + sil_s(ld, 1.1, 'gold') + sil_f(goat_d, 'gold'))
 
     # ── 11 · sparkles ─────────────────────────────────────────────────────────────────────
     # only in the open sky past the wheel, and one on the moon; none among the stars, where they would pass for stars
@@ -1235,7 +1259,7 @@ def build():
                                     'sky over Waterloo, its constellations raised out of the foil in fine lines, their stars pressed in as rainbow '
                                     'discs, the brightest with gold glints, the Milky Way engraved across it in rainbow lines, '
                                     'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
-                                    "rainbow band round its edge. Across it, the CXC logo in blue with a pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
+                                    "rainbow band round its edge. Across it, the CXC logo in blue engraved with rippling rainbow lines and edged in gold, with a gold pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three waves climbing the '
                                     'lower left edge, two behind the planet and one in front of it, deep blue engraved with rainbow lines and edged in gold, '
