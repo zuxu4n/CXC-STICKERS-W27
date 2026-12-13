@@ -1,7 +1,9 @@
 """07 · Night Shift: the foil, round, 80 mm across.
 
 After the round foil stickers that space agencies hand out: a disc of silver with the stars raised in it, a moon
-engraved in blue, gold craters, clouds and a planet, in foils that turn as the sticker does.
+engraved in blue, gold craters, clouds and a planet, in foils that turn as the sticker does. It is night: the sky and
+the wheel are a deep blue ink printed over the silver, so the foil turns under the ink, and every star, figure and
+line on the chart is the bare foil let through it.
 
 Here the disc is a star wheel set the way a planisphere is set: the pole at its rivet, the stars where they stand
 over Waterloo, 43°28'N, on a February night near midnight. The figures are the real ones, from d3-celestial
@@ -9,13 +11,15 @@ over Waterloo, 43°28'N, on a February night near midnight. The figures are the 
 lines of rainbow foil and edged in gold, with the goat in gold foil on its first C. CXC × HACKATHON × WATERLOO runs
 round the wheel's edge in gold.
 
-The wheel is silver turned on a lathe, catching the light in a bow tie through its rivet that falls away without an
-edge. Everything on it stays inside its hour ring. Its figures are raised hairlines that stop the same distance
-short of every star; the stars are discs of rainbow foil pressed into it in five sizes, as a chart's key would give
-them, the brightest ringed and the very brightest crossed by a fine gold glint; Polaris is the rivet; and the
-Pleiades are drawn at four times their spread so the seven can be told apart. The Milky Way is engraved across it in
-rainbow foil, along the galaxy's own latitude, its lines swelling where it is brightest. A band of rainbow foil runs
-round its limb.
+The wheel is silver turned on a lathe under the night ink, like the dial of a watch, catching the light in a bow tie
+through its rivet that falls away without an edge. Everything on it stays inside its hour ring. Its figures are raised
+hairlines of bare silver that stop the same distance short of every star; the stars are discs of rainbow foil pressed
+into it in five sizes, as a chart's key would give them, each with a point of light in it, the brightest ringed and
+haloed in a lighter ink and the very brightest crossed by a fine gold glint; behind the figures the fainter stars are
+fine points of silver; Polaris is the rivet; and the Pleiades are drawn at four times their spread so the seven can
+be told apart. The Milky Way is engraved across it in rainbow foil, along the galaxy's own latitude, its lines swelling
+where it is brightest, over a glow where the ink lightens in soft steps. The mark stands on its own shadow. A band of
+rainbow foil runs round the wheel's limb, and past it a fainter one of silver under a thin veil of the night.
 
 The moon is engraved in white out of deep blue, the way a banknote is: lines that run round the globe on parallel
 planes, bend into rings round each crater, swell toward the light, which comes from the white body's side, and thin
@@ -29,7 +33,7 @@ ends in a round terminal. The planet at the bottom is a banded giant: rainbow fo
 latitudes, the lines crowded and heavier in its belts and in its shade, parted round one storm that turns in on
 itself as a single spiral. Down in the lower left, where the sky comes down to the planet, more clouds gather the
 same way: a tall bank at the rim, rainbow film in front of a paler one, a small cloud trailing from it into the dip,
-a pale one floating out toward the wheel's edge, and one drifting across the planet's limb.
+and one drifting across the planet's limb. The chart itself is left clear of them.
 
 The edge is a band of CXC blue engraved the way the mark is: three lines of rainbow foil weave round it like the
 border of a banknote, heavier toward the light, and a fine line of gold edges it on the inside.
@@ -72,6 +76,11 @@ K = 112.0                                  # stereographic scale: the wheel's ed
 
 BLUE, BLUE_D, NAVY = C['blue'], C['blue_d'], C['navy']
 INK = '#1546C8'                            # the moon's ink, between CXC blue and its dark
+# the night: a deep blue ink printed over the silver, so the foil still turns under it, and knocked out wherever a star,
+# a figure or the Milky Way lets the bare foil through
+NIGHT_HI, NIGHT, NIGHT_LO = '#16296A', '#0E1C50', '#091238'
+DIAL_HI, DIAL, DIAL_LO = '#203F95', '#14296E', '#0B1A4C'
+SILVER = '#D5DDF0'                         # bare silver, seen against the night
 CUT = Point(CX, CY).buffer(R, quad_segs=128)
 
 
@@ -160,8 +169,8 @@ WB_C, WB_R = (745.0, 262.0), 128.0         # a white body, in front of the moon,
 WBODY = disc(WB_C, WB_R, 160)
 PLANET = disc(PC, PR, 160)
 
-LW = 326.0
-LX, LY = 125.0, 344.0                     # clear of the clouds below, the goat looking up at the rivet
+LW = 340.0
+LX, LY = 116.0, 341.0                     # clear of the clouds below, the goat looking up at the rivet
 LH = LW * 163 / 559
 GOAT_CELL = 4.5
 
@@ -198,16 +207,17 @@ def wedge_d(c, r, a0, a1):
     return f'M{f2(c[0])} {f2(c[1])}L{f2(p0[0])} {f2(p0[1])}A{f2(r)} {f2(r)} 0 0 1 {f2(p1[0])} {f2(p1[1])}Z'
 
 
-def emboss(d, w, body='#E3E6EB', ref=None):
-    """A raised line on silver: its shadow below and to the right, its body, and light along its upper left edge."""
-    return (f'<path d="{d}" stroke="#6E7584" stroke-opacity=".5" stroke-width="{f2(w + .3)}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(.65 .8)"/>'
+def emboss(d, w, body='#CDD7F0', ref=None):
+    """A raised line of bare silver in the night ink: its shadow below and to the right, its body, and light along its
+    upper left edge."""
+    return (f'<path d="{d}" stroke="#01041A" stroke-opacity=".7" stroke-width="{f2(w + .45)}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(.65 .8)"/>'
             f'<path d="{d}" stroke="#FFFFFF" stroke-width="{f2(w * .85)}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-.4 -.5)"/>'
             f'<path d="{d}" stroke="{body}" stroke-width="{f2(w * .8)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
-def emboss_fill(d, body='#E9EBEF'):
+def emboss_fill(d, body='#E1E7F5'):
     """Raised lettering: the same, for shapes that are filled."""
-    return (f'<path d="{d}" fill="#6E7584" fill-opacity=".5" transform="translate(.6 .75)"/>'
+    return (f'<path d="{d}" fill="#01041A" fill-opacity=".7" transform="translate(.6 .75)"/>'
             f'<path d="{d}" fill="#FFFFFF" transform="translate(-.35 -.45)"/>'
             f'<path d="{d}" fill="{body}"/>')
 
@@ -389,8 +399,6 @@ LOW_A = ((-30, 4, 18, 160, -1.15), (0, -14, 25, 195, 1.25), (38, -24, 26, 205, 1
 LOW_B = ((-24, 2, 20, 160, -1.15), (8, -18, 27, 190, 1.25), (50, -28, 30, 200, 1.3), (92, -12, 25, 215, 1.25),
          (124, 4, 18, 230, 1.15), (-8, 24, 15, 120, -1.1), (22, 27, 16, 0, 0), (54, 24, 16, 160, -1.05),
          (86, 25, 15, 0, 0), (118, 22, 14, 150, -1.0), (144, 14, 11, 200, 1.0))
-LOW_C = ((-40, 8, 16, 160, -1.1), (-10, -12, 24, 200, 1.25), (30, -20, 25, 210, 1.25), (64, -2, 18, 230, 1.15),
-         (-24, 24, 13, 0, 0), (6, 25, 14, 150, -1.05), (36, 24, 14, 0, 0), (62, 18, 12, 200, 1.0))
 LOW_D = ((-36, 6, 16, 160, -1.1), (-6, -12, 23, 195, 1.25), (32, -18, 24, 205, 1.25), (66, -2, 18, 225, 1.15),
          (-20, 22, 13, 0, 0), (10, 24, 14, 150, -1.05), (40, 22, 14, 0, 0), (66, 16, 11, 200, 1.0))
 LOW_E = ((-60, 8, 17, 160, -1.15), (-30, -10, 24, 190, 1.25), (8, -22, 28, 200, 1.3), (48, -12, 24, 215, 1.25),
@@ -492,17 +500,19 @@ def build():
     # ── defs: inks and foils as they stand flat ────────────────────────────────────────────
     DEFS.append(f'<clipPath id="bleed"><circle cx="{f2(CX)}" cy="{f2(CY)}" r="{f2(R + BLEED)}"/></clipPath>')
     DEFS.append('<linearGradient id="g-sky" x1="0" y1="0" x2="1" y2="1">'
-                '<stop offset="0" stop-color="#e9ebee"/><stop offset=".45" stop-color="#cdd1d7"/>'
-                '<stop offset=".7" stop-color="#bcc1c9"/><stop offset="1" stop-color="#d4d7dc"/></linearGradient>')
+                f'<stop offset="0" stop-color="{NIGHT_HI}"/><stop offset=".45" stop-color="{NIGHT}"/>'
+                f'<stop offset="1" stop-color="{NIGHT_LO}"/></linearGradient>')
     DEFS.append(f'<radialGradient id="g-lathe" cx="{DC[0]}" cy="{DC[1]}" r="{DR}" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#EEF0F3"/><stop offset=".6" stop-color="#E2E5E9"/>'
-                '<stop offset="1" stop-color="#D0D4DA"/></radialGradient>')
+                f'<stop offset="0" stop-color="{DIAL_HI}"/><stop offset=".55" stop-color="{DIAL}"/>'
+                f'<stop offset="1" stop-color="{DIAL_LO}"/></radialGradient>')
     DEFS.append(f'<radialGradient id="g-turn" cx="{DC[0]}" cy="{DC[1]}" r="{DR}" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".5"/>'
-                '<stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></radialGradient>')
+                '<stop offset="0" stop-color="#B4C8FF" stop-opacity="0"/><stop offset=".25" stop-color="#B4C8FF" stop-opacity=".5"/>'
+                '<stop offset=".7" stop-color="#B4C8FF" stop-opacity=".32"/><stop offset="1" stop-color="#B4C8FF" stop-opacity=".16"/></radialGradient>')
     DEFS.append(f'<linearGradient id="g-star" x1="{DC[0] - 300}" y1="{DC[1] - 250}" x2="{DC[0] + 280}" y2="{DC[1] + 300}" gradientUnits="userSpaceOnUse">'
                 '<stop offset="0" stop-color="#E9B95A"/><stop offset=".2" stop-color="#E99AB8"/><stop offset=".4" stop-color="#A99BEB"/>'
                 '<stop offset=".6" stop-color="#6FBFE6"/><stop offset=".8" stop-color="#86CFA8"/><stop offset="1" stop-color="#E3B861"/></linearGradient>')
+    DEFS.append('<radialGradient id="g-halo"><stop offset="0" stop-color="#8FB0FF" stop-opacity=".42"/>'
+                '<stop offset=".35" stop-color="#7698F5" stop-opacity=".16"/><stop offset="1" stop-color="#6D8BEA" stop-opacity="0"/></radialGradient>')
     DEFS.append('<linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">'
                 '<stop offset="0" stop-color="#8a5a18"/><stop offset=".28" stop-color="#d6a447"/>'
                 '<stop offset=".5" stop-color="#f6dd92"/><stop offset=".66" stop-color="#c58d2f"/>'
@@ -521,12 +531,12 @@ def build():
                 '<stop offset=".6" stop-color="#eef7f8"/><stop offset=".8" stop-color="#fbf1f2"/>'
                 '<stop offset="1" stop-color="#e9ecf2"/></linearGradient>')
     DEFS.append('<linearGradient id="g-cres2" x1="0" y1="0" x2="1" y2="1">'
-                '<stop offset="0" stop-color="#eef0f3"/><stop offset=".5" stop-color="#dadde2"/><stop offset="1" stop-color="#cdd1d8"/></linearGradient>')
+                '<stop offset="0" stop-color="#B9C8EE"/><stop offset=".5" stop-color="#8EA3DA"/><stop offset="1" stop-color="#6F86C6"/></linearGradient>')
     DEFS.append('<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
                 '<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="t"/>'
                 '<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -1.05"/></filter>')
 
-    # ── 1 · the sky: silver foil, brushed straight across ─────────────────────────────────
+    # ── 1 · the sky: silver foil, brushed straight across, under the night ink ────────────
     sky_d = 'M0 0H800V800H0Z'
     brush = {}
     for y in np.arange(0.5, 800, 1.05):
@@ -534,10 +544,11 @@ def build():
         k = int(np.clip(round(v * 1.6), -4, 4))
         if k:
             brush.setdefault(k, []).append(f'M0 {f2(y + rng.uniform(-.2, .2))}H800')
-    bl = ''.join(f'<path d="{"".join(ds)}" stroke="{"#ffffff" if k > 0 else "#4b5260"}" stroke-opacity="{abs(k) * (0.06 if k > 0 else 0.035):.3f}" stroke-width="0.85" fill="none"/>'
-                 for k, ds in sorted(brush.items()))
-    add(f'<rect width="800" height="800" fill="url(#g-sky)"/>{bl}'
-        f'<rect width="800" height="800" filter="url(#grain)" opacity=".16"/>', sil_f(sky_d, 'sky'))
+    # under the night ink the brushing only just shows, a little lighter where it catches
+    bl_night = ''.join(f'<path d="{"".join(ds)}" stroke="{"#7F9CFF" if k > 0 else "#02071C"}" stroke-opacity="{abs(k) * (0.03 if k > 0 else 0.05):.3f}" stroke-width="0.85" fill="none"/>'
+                       for k, ds in sorted(brush.items()))
+    add(f'<rect width="800" height="800" fill="url(#g-sky)"/>{bl_night}'
+        f'<rect width="800" height="800" filter="url(#grain)" opacity=".07"/>', sil_f(sky_d, 'sky'))
 
     # ── 2 · the moon, engraved in white out of deep blue, the way a banknote is ──────────
     # The ink is the dark. What the light falls on is left as white lines that run round the globe on parallel planes,
@@ -689,7 +700,7 @@ def build():
         k = int(np.clip(round(v * 1.7), -4, 4))
         if k:
             lathe.setdefault(k, []).append(circle_d(DC[0], DC[1], r_ + rng.uniform(-.25, .25)))
-    ll = ''.join(f'<path d="{"".join(ds)}" stroke="{"#ffffff" if k > 0 else "#454c59"}" stroke-opacity="{abs(k) * (0.03 if k > 0 else 0.016):.3f}" stroke-width="0.7" fill="none"/>'
+    ll = ''.join(f'<path d="{"".join(ds)}" stroke="{"#A8BCFF" if k > 0 else "#020717"}" stroke-opacity="{abs(k) * (0.035 if k > 0 else 0.05):.3f}" stroke-width="0.7" fill="none"/>'
                  for k, ds in sorted(lathe.items()))
     # turned metal catches the light in a bow tie through its centre, and goes grey across it: each a stack of thin
     # slices, wider ones fainter, so the sheen falls away smoothly with the angle and has no edge
@@ -701,9 +712,9 @@ def build():
     bow = sheen((0, 180), 13.0, 22)
     dim = sheen((90, 270), 20.0, 12)
     add(f'<g clip-path="url(#disc-clip)"><path d="{wheel_d}" fill="url(#g-lathe)"/>'
-        f'<path d="{dim}" fill="#5D6472" fill-opacity=".012"/><path d="{bow}" fill="url(#g-turn)" fill-opacity=".075"/>{ll}'
-        f'<rect width="800" height="800" filter="url(#grain)" opacity=".07"/></g>'
-        f'<path d="{wheel_d}" stroke="#8d939d" stroke-opacity=".55" stroke-width=".8" fill="none"/>',
+        f'<path d="{dim}" fill="#02061A" fill-opacity=".03"/><path d="{bow}" fill="url(#g-turn)" fill-opacity=".06"/>{ll}'
+        f'<rect width="800" height="800" filter="url(#grain)" opacity=".06"/></g>'
+        f'<path d="{wheel_d}" stroke="{SILVER}" stroke-opacity=".8" stroke-width="1.1" fill="none"/>',
         sil_f(wheel_d, 'wheel'))
 
     # ── what stands in front of the silver, so the stars can stay clear of it ─────────────
@@ -713,7 +724,7 @@ def build():
     # closed over its counters and the gaps between its letters, so no star or line shows through the mark
     logo_hull = logo_sh.buffer(14).buffer(-9.5)
     arc_r = DR - 17.5
-    arc_paths = arc_text('CXC × HACKATHON × WATERLOO', DC, arc_r, 7.0, 18.5, 'grot', 620, 0.34)
+    arc_paths = arc_text('CXC × HACKATHON × WATERLOO', DC, arc_r, 7.0, 19.0, 'grot', 700, 0.34)
     arc_markup = ''.join(arc_paths)
     arc_shape = text_shape(arc_markup)
 
@@ -728,12 +739,11 @@ def build():
                                      (14, 25, 15, 0, 0), (43, 22, 15, 160, -1.05), (72, 23, 14, 0, 0), (100, 21, 13, 150, -1.0),
                                      (124, 13, 10, 200, 1.0)])
     # and in the lower left, where the sky comes down to the planet, a bank of them: a tall one standing at the rim
-    # with a paler one behind it, a low one in the dip, one rising beside the moon, and one drifting across the
-    # planet's limb. Each is (its lobes, pale or not), back to front.
+    # with a paler one behind it, a low one in the dip, and one drifting across the planet's limb, none of them out
+    # over the chart. Each is (its lobes, pale or not), back to front.
     low = [
         (cloud(46, 486, 0.82, LOW_A), True),
         (cloud(20, 548, 0.92, LOW_B), False),
-        (cloud(300, 532, 0.72, LOW_C), True),
         (cloud(176, 588, 0.66, LOW_D), False),
         (cloud(196, 664, 0.86, LOW_E), False),
     ]
@@ -787,6 +797,18 @@ def build():
         v = map_coordinates(lev, [(q[:, 1] - gy_[0]) / st_, (q[:, 0] - gx_[0]) / st_], order=1, mode='nearest')
         return 1.35 * np.clip(v, 0, 1) ** 0.9
     mw_d = ribbon_d(runs, mw_w, ds=1.2, w_min=0.16, entry=5)
+    # under the engraving the night ink lightens in a few soft steps where the galaxy is brightest, so the band glows
+    glow = np.pad(gaussian_filter(lev, 10.0 / st_), 1)
+    dial_in = Point(*DC).buffer(DR - 2, quad_segs=160)
+    glow_d = []
+    for lv in (0.06, 0.16, 0.28, 0.42, 0.58):
+        g = None
+        for cnt in measure.find_contours(glow, lv):
+            if len(cnt) > 8:
+                p_ = Polygon(np.column_stack([gx_[0] + (cnt[:, 1] - 1) * st_, gy_[0] + (cnt[:, 0] - 1) * st_])).buffer(0)
+                g = p_ if g is None else g.symmetric_difference(p_)
+        if g is not None:
+            glow_d.append(shape_d(g.simplify(0.4).intersection(dial_in), 1))
 
     # constellation figures
     star_xy = np.array([(ra % 360, dec) for ra, dec, _ in stars])
@@ -875,8 +897,29 @@ def build():
                      for (x, y), m in shown.items()
                      if m < 0.6 and chart.union(rim_gap).contains(Point(x, y).buffer(srad[(x, y)] * 3.6 + 1)))
     star_d = ''.join(circle_d(x, y, r_) for x, y, r_ in star_body)
-    star_sh = ''.join(circle_d(x + .42, y + .52, r_ + .2) for x, y, r_ in star_body)
+    star_sh = ''.join(circle_d(x + .42, y + .52, r_ + .25) for x, y, r_ in star_body)
     star_hl = ''.join(circle_d(x - .3, y - .38, r_) for x, y, r_ in star_body)
+    # each pressed disc holds a point of bare light, up and to the left of its middle
+    star_core = ''.join(circle_d(x - r_ * .2, y - r_ * .24, r_ * .42) for x, y, r_ in star_body if r_ >= 2.2)
+    # the bright ones light the ink round them, the way a star lights the air
+    halos = ''.join(f'<circle cx="{f2(x)}" cy="{f2(y)}" r="{f2(srad[(x, y)] * (5.2 if m < 0.6 else 3.8))}" fill="url(#g-halo)"/>'
+                    for (x, y), m in shown.items() if m < 1.6)
+    # and behind the figures, the fainter stars, as fine points of bare silver, the way the eye finds them after a while
+    faint = []
+    fig_buf = fig_lines.buffer(2.2) if not fig_lines.is_empty else Point(-999, -999)
+    room = chart.buffer(-2.0)
+    for (ra, dec), m in sorted(zip(star_xy.tolist(), star_mag.tolist()), key=lambda t: t[1]):
+        if not 3.6 < m <= 4.75:
+            continue
+        x, y = project(ra, dec)
+        if (round(x, 2), round(y, 2)) in fig_stars or not room.contains(Point(x, y)) or fig_buf.contains(Point(x, y)):
+            continue
+        if any(math.dist((x, y), q) < srad[q] + 3.2 for q in shown) or any(math.dist((x, y), q[:2]) < 3.6 for q in faint):
+            continue
+        if math.dist(pc_, (x, y)) < 30:
+            continue
+        faint.append((x, y, 1.0 + 0.4 * (4.75 - m)))
+    faint_d = ''.join(circle_d(x, y, r_) for x, y, r_ in faint)
 
     # the wheel's hour ring and its rivet: Polaris
     ticks = []
@@ -892,15 +935,17 @@ def build():
     hour_ring = LineString(Point(*DC).buffer(ring_r, quad_segs=180).exterior.coords).intersection(silver)
     rivet = (circle_d(DC[0], DC[1], 7.5), circle_d(DC[0], DC[1], 3.9))
     FL = 1.1
-    con_art = (f'<path d="{mw_d}" fill="url(#g-star)" fill-opacity=".7"/>'
+    con_art = (''.join(f'<path d="{d_}" fill="#7393F2" fill-opacity=".1" fill-rule="evenodd"/>' for d_ in glow_d)
+               + f'<path d="{mw_d}" fill="url(#g-star)" fill-opacity=".85"/>'
+               + f'<path d="{faint_d}" fill="{SILVER}"/>' + halos
                + emboss(lines_d(fig_lines), FL) + emboss(lines_d(hour_ring) + lines_d(tick_g), 0.9)
                + emboss(ring_d, 0.55) + emboss(rivet[0], 1.3)
-               + f'<path d="{rivet[1]}" fill="#59606F" fill-opacity=".4" transform="translate(.42 .52)"/>'
+               + f'<path d="{rivet[1]}" fill="#01041A" fill-opacity=".7" transform="translate(.42 .52)"/>'
                + f'<path d="{rivet[1]}" fill="#FFFFFF" transform="translate(-.3 -.38)"/><path d="{rivet[1]}" fill="url(#g-star)"/>'
                + f'<path d="{glints}" fill="url(#g-gold-u)"/>'
-               + f'<path d="{star_sh}" fill="#59606F" fill-opacity=".4"/><path d="{star_hl}" fill="#FFFFFF"/>'
-               + f'<path d="{star_d}" fill="url(#g-star)"/>')
-    con_sil = (sil_f(mw_d, 'holo') + sil_s(lines_d(fig_lines), FL, 'holo')
+               + f'<path d="{star_sh}" fill="#01041A" fill-opacity=".7"/><path d="{star_hl}" fill="#FFFFFF"/>'
+               + f'<path d="{star_d}" fill="url(#g-star)"/><path d="{star_core}" fill="#FFFFFF" fill-opacity=".92"/>')
+    con_sil = (sil_f(mw_d, 'holo') + sil_f(faint_d, 'wheel') + sil_s(lines_d(fig_lines), FL, 'holo')
                + sil_s(lines_d(hour_ring) + lines_d(tick_g), 0.9, 'holo') + sil_s(ring_d, 0.55, 'holo')
                + sil_f(glints, 'gold') + sil_f(star_d + rivet[1], 'holo') + sil_s(rivet[0], 1.2, 'holo'))
     add(con_art, con_sil)
@@ -921,8 +966,8 @@ def build():
         ring = LineString(Point(*cc).buffer(DR + 3 * t_, quad_segs=180).exterior.coords).intersection(CRES1.buffer(-0.5))
         cres_lines.append(lines_d(ring))
     DEFS.append(f'<clipPath id="cres2-clip"><path d="{c2}"/></clipPath>')
-    add(f'<path d="{c2}" fill="url(#g-cres2)"/><g clip-path="url(#cres2-clip)">{bl}'
-        f'<rect width="800" height="800" filter="url(#grain)" opacity=".2"/></g>', sil_f(c2, 'sky'))
+    add(f'<path d="{c2}" fill="url(#g-cres2)"/><g clip-path="url(#cres2-clip)">{bl_night}'
+        f'<rect width="800" height="800" filter="url(#grain)" opacity=".12"/></g>', sil_f(c2, 'sky'))
     # the near one in rainbow foil, running teal to violet round the curve the way the light comes off it
     DEFS.append(f'<linearGradient id="g-cres1" x1="{DC[0] + 120}" y1="{DC[1] - 330}" x2="{DC[0] + 250}" y2="{DC[1] + 260}" gradientUnits="userSpaceOnUse">'
                 '<stop offset="0" stop-color="#E9F4FF"/><stop offset=".22" stop-color="#BFEFF0"/><stop offset=".42" stop-color="#9FD8F7"/>'
@@ -1007,7 +1052,7 @@ def build():
     for k, ((shape, curls, beads), back) in enumerate([(cl_back, True), (cl_main, False)] + low):
         sd = shape_d(shape)
         inner = shape.buffer(-INSET * (1.0 if back else 1.08), quad_segs=24)
-        w_out, w_in, w_sp, op = (1.4, 0.6, 1.35, '.78') if back else (2.2, 0.8, 1.9, '1')
+        w_out, w_in, w_sp, op = (1.5, 0.65, 1.4, '1') if back else (2.2, 0.8, 1.9, '1')
         cut = unary_union([curl_d(c_, w_in, w_sp, b_[2]) for c_, b_ in zip(curls, beads)]).intersection(shape.buffer(-1.2))
         cud = shape_d(cut)
         ind = lines_d(MultiLineString([LineString(r.coords) for pg in polys(inner) for r in [pg.exterior]]))
@@ -1040,23 +1085,25 @@ def build():
 
     def logo_lit(q):
         t = np.clip(0.45 * (q[:, 0] - LX) / LW + 0.55 * (q[:, 1] - LY) / LH, 0, 1)
-        return L_GAP * (0.1 + 0.42 * (1 - t) ** 1.3)
+        return L_GAP * (0.08 + 0.34 * (1 - t) ** 1.3)
     rows_d = ribbon_d(rows, logo_lit, ds=1.0, w_min=0.14, entry=2.5)
     DEFS.append(f'<linearGradient id="g-logo-holo" x1="{LX}" y1="{LY}" x2="{LX + LW}" y2="{LY + LH}" gradientUnits="userSpaceOnUse">'
                 '<stop offset="0" stop-color="#86D3F2"/><stop offset=".2" stop-color="#9DB4F7"/><stop offset=".38" stop-color="#BBA6F2"/>'
                 '<stop offset=".55" stop-color="#EDB1DA"/><stop offset=".72" stop-color="#F4CDA2"/><stop offset=".86" stop-color="#A6E3C9"/>'
                 '<stop offset="1" stop-color="#86D3F2"/></linearGradient>')
     goat_d = re.search(r' d="([^"]+)"', pixel_goat(goat_gx, LY + 0.01, GOAT_CELL, BLUE)).group(1)
-    add(f'<path d="{ld}" fill="{BLUE}"/><path d="{rows_d}" fill="url(#g-logo-holo)"/>'
-        f'<path d="{ld}" stroke="url(#g-gold)" stroke-width="1.1" fill="none" stroke-linejoin="round"/>'
+    add(f'<path d="{ld}" fill="#01041A" fill-opacity=".55" stroke="#01041A" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round" transform="translate(1.6 2.6)"/>'
+        f'<path d="{goat_d}" fill="#01041A" fill-opacity=".55" transform="translate(1.2 2)"/>'
+        f'<path d="{ld}" fill="{BLUE}"/><path d="{rows_d}" fill="url(#g-logo-holo)"/>'
+        f'<path d="{ld}" stroke="url(#g-gold)" stroke-width="2.1" fill="none" stroke-linejoin="round"/>'
         f'<path d="{goat_d}" fill="url(#g-gold)"/>',
-        sil_f(ld) + sil_f(rows_d, 'holo') + sil_s(ld, 1.1, 'gold') + sil_f(goat_d, 'gold'))
+        sil_f(ld) + sil_f(rows_d, 'holo') + sil_s(ld, 2.1, 'gold') + sil_f(goat_d, 'gold'))
 
     # ── 10 · sparkles ─────────────────────────────────────────────────────────────────────
     # only in the open sky past the wheel, and one on the moon; none among the stars, where they would pass for stars
     spk_h, spk_g = [], []
     for x, y, r_, kind in ((543, 58, 10, 'h'), (609, 87, 5, 'g'), (689, 162, 6.5, 'g'), (763, 304, 5, 'g'),
-                           (474, 604, 8, 'h')):
+                           (474, 604, 8, 'h'), (640, 132, 3.4, 'g'), (604, 178, 2.8, 'h'), (668, 74, 2.6, 'g')):
         (spk_h if kind == 'h' else spk_g).append(twinkle_d(x, y, r_))
     hd, gd = ''.join(spk_h), ''.join(spk_g)
     add(f'<path d="{hd}" fill="url(#g-holo-u)" stroke="#ffffff" stroke-width=".5"/><path d="{gd}" fill="url(#g-gold-u)"/>',
@@ -1104,11 +1151,12 @@ def build():
         id='night', anchor='night', no='07', name='Night Shift', w=int(S), h=int(S), bleed=BLEED,
         art=own(f'<g clip-path="url(#bleed)">{"".join(ART)}</g>'), defs=own(''.join(DEFS)),
         cut=circle_d(CX, CY, R), cut_shape=CUT,
-        kind='The foil', alt="Sticker 07: a round foil sticker. A star wheel of turned silver shows the "
-                                    'sky over Waterloo, its constellations raised out of the foil in fine lines, their stars pressed in as rainbow '
-                                    'discs, the brightest with gold glints, the Milky Way engraved across it in rainbow lines, '
+        kind='The foil', alt="Sticker 07: a round foil sticker of the night. A star wheel of turned silver under midnight blue, like a watch "
+                                    'dial, shows the sky over Waterloo, its constellations raised in fine silver lines, their stars pressed in as '
+                                    'pearly rainbow discs, the brightest haloed and glinting gold, fainter stars as points of silver, and the Milky Way '
+                                    'glowing across it in rainbow lines, '
                                     'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
-                                    "rainbow band round its edge. Across it, the CXC logo in blue engraved with rippling rainbow lines and edged in gold, with a gold pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
+                                    "rainbow band round its edge. Across it, the CXC logo in blue engraved with rippling rainbow lines and edged in gold, raised on its shadow, with a gold pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and more '
                                     'clouds like it in the lower left, rainbow and pale, banked at the rim, trailing into the sky and '
