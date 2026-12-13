@@ -3,7 +3,7 @@ import importlib
 import os
 import sys
 
-MODS = {'goat': 's01_goat', 'strata': 's02_strata', 'summit': 's03_summit', 'detect': 's04_detect', 'ticket': 's05_ticket'}
+MODS = {'goat': 's01_goat', 'strata': 's02_strata', 'summit': 's03_summit', 'detect': 's04_detect', 'ticket': 's05_ticket', 'wheel': 's06_wheel'}
 
 
 def svg(st, pad=40, bg='#E8E8E8', scale=1.0, cutline=False, backing=True):

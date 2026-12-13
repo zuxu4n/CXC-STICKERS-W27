@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{#ALONE}}
 <title>CXC Stickers</title>
-<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box and a clear souvenir ticket to Waterloo with a canal quay on it. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box, a clear souvenir ticket to Waterloo with a canal quay on it, and a round silver foil star wheel of the sky over Waterloo with an engraved moon. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. The foil one also opens on a page of its own where its foils catch the light as the pointer moves. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -108,6 +108,8 @@ main{padding-bottom:var(--gap)}
 .exp:hover{background:var(--blue)}
 .exp.ghost{background:transparent;color:var(--black);box-shadow:inset 0 0 0 2px var(--black)}
 .exp.ghost:hover{background:var(--black);color:var(--smoke)}
+.exp.go{grid-column:1/-1;background:var(--blue);text-decoration:none}
+.exp.go:hover{background:var(--black)}
 .exp[disabled]{opacity:.55;cursor:progress}
 
 .toast{position:fixed;left:50%;bottom:24px;z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--black);color:var(--smoke);

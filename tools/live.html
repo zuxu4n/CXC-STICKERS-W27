@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{NO}} {{NAME}} · CXC Stickers</title>
+<meta name="description" content="{{ALT}}">
+<link rel="icon" href="{{FAVICON}}">
+<!--
+  CXC W27 · STICKERS · {{NO}} {{NAME}}, LIVE
+
+  The sticker in its foils, lit by the pointer: silver brushed straight across, silver turned on a lathe,
+  rainbow foil, a softer rainbow film, pearl and gold, each lit through its own mask, and the embossed
+  lines lifted as light and shadow. Left alone, the light drifts by itself. A close-up follows.
+
+  This file is generated. The sticker is drawn by its module in tools/ and laid into tools/live.html
+  by tools/build.py. Edit those, then run:  python tools/build.py
+-->
+<style>
+@font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:200 800;src:url(data:font/woff2;base64,{{FONT_MONO}}) format('woff2')}
+:root {
+  --nx: 0; --ny: 0; --lx: -.6; --ly: -.8; --la: 0; --mag: .4;
+  --page: #efefec;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 80% at 50% 30%, #fbfbf9 0%, #f1f1ee 50%, #e3e3df 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8vmin; padding: max(8vmin, 76px) 0 10vmin;     /* room at the top for the way back */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {                       /* the paper the sticker lies on */
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .09 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+}
+
+.shot { position: relative; width: min(90vmin, 860px); aspect-ratio: 1; perspective: 1700px; touch-action: none; }
+/* the way back */
+.back { position: fixed; top: clamp(12px, 2.4vw, 28px); left: clamp(12px, 2.4vw, 28px); z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px;
+  font: 400 12px/1 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase;
+  color: #101010; text-decoration: none; background: rgba(251,251,249,.72); box-shadow: inset 0 0 0 1.5px #101010;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .15s, color .15s; }
+.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.back:hover { background: #101010; color: #f7f7f7; }
+.back:focus-visible { outline: 2px solid #1B66FF; outline-offset: 3px; }
+
+.detail { position: relative; width: min(90vmin, 860px); aspect-ratio: 5 / 4; overflow: hidden; border-radius: 22px;
+  background: radial-gradient(130% 120% at 30% 20%, #fcfcfb, #ecece8);
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 30px 60px -40px rgba(20,25,45,.35); }
+
+.lift { position: absolute; inset: 5%; transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ny) * -9deg)) rotateY(calc(var(--nx) * 11deg)); }
+.shadow { position: absolute; inset: 5%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(18,24,52,.42), rgba(18,24,52,.18) 70%, rgba(18,24,52,0));
+  filter: blur(14px);
+  transform: translate(calc(var(--nx) * -2.2%), calc(3.2% + var(--ny) * -2%)) scale(.985); }
+.contact { position: absolute; inset: 5%; border-radius: 50%; box-shadow: 0 1px 2px rgba(20,25,45,.35), 0 3px 8px rgba(20,25,45,.12); }
+
+.sticker { position: absolute; inset: 0; border-radius: 50%; isolation: isolate; overflow: hidden; }
+.sticker > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; will-change: transform; }
+.sticker svg { display: block; }
+
+/* the emboss: the raised lines again, as light and as shadow, pulled apart by where the light is */
+.emb { overflow: visible; }
+.emb.lo { color: rgba(40, 48, 66, .5); transform: translate(calc(var(--lx) * -.13%), calc(var(--ly) * -.13%)); }
+.emb.hi { color: rgba(255, 255, 255, .95); transform: translate(calc(var(--lx) * .1%), calc(var(--ly) * .1%)); }
+
+.fx { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+/* silver, brushed straight: the streak runs across the grain, and slides with the light */
+.fx.sky { -webkit-mask-image: var(--m-sky); mask-image: var(--m-sky);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,.72) 49%, rgba(255,255,255,.72) 51%, rgba(255,255,255,0) 60%, rgba(255,255,255,0) 100%)
+      calc(50% + var(--nx) * -60%) 0 / 300% 100% no-repeat,
+    linear-gradient(calc(135deg + var(--nx) * 30deg), rgba(255,255,255,.32), rgba(70,78,96,.34) 60%, rgba(255,255,255,.12));
+  mix-blend-mode: overlay; }
+
+/* silver, turned on a lathe: the light lies along a bow tie through the rivet, and turns with the light */
+.fx.wheel { -webkit-mask-image: var(--m-wheel); mask-image: var(--m-wheel);
+  background:
+    conic-gradient(from calc(var(--la) * 1deg) at 29.75% 39.5%,
+      rgba(255,255,255,.95) 0deg, rgba(255,255,255,.2) 16deg, rgba(40,46,60,.0) 38deg, rgba(40,46,60,.42) 90deg, rgba(40,46,60,0) 142deg,
+      rgba(255,255,255,.2) 164deg, rgba(255,255,255,.95) 180deg, rgba(255,255,255,.2) 196deg, rgba(40,46,60,0) 218deg,
+      rgba(40,46,60,.42) 270deg, rgba(40,46,60,0) 322deg, rgba(255,255,255,.2) 344deg, rgba(255,255,255,.95) 360deg);
+  mix-blend-mode: overlay; opacity: calc(.45 + var(--mag) * .55); }
+
+/* rainbow foil: bands of colour that move against the tilt, and a fine diffraction grain */
+.fx.holo { -webkit-mask-image: var(--m-holo); mask-image: var(--m-holo);
+  background:
+    repeating-linear-gradient(122deg, #ff5f8f 0%, #ffb35c 5%, #f2f56b 10%, #6dffb0 15%, #47d7ff 20%, #7f7dff 25%, #f06bff 30%, #ff5f8f 35%)
+      calc(50% + var(--nx) * 46%) calc(50% + var(--ny) * 46%) / 320% 320%;
+  mix-blend-mode: color-dodge; opacity: .78; }
+.fx.holo-grain { -webkit-mask-image: var(--m-holo); mask-image: var(--m-holo);
+  background:
+    repeating-linear-gradient(calc(60deg + var(--nx) * 20deg), rgba(255,255,255,.0) 0 1.5px, rgba(255,255,255,.55) 2px, rgba(255,255,255,0) 3px),
+    radial-gradient(circle at calc(50% + var(--nx) * 45%) calc(50% + var(--ny) * 45%), rgba(255,255,255,.75), rgba(255,255,255,0) 40%);
+  mix-blend-mode: soft-light; }
+
+/* the planet and the sea: a softer film of the same rainbow */
+.fx.film { -webkit-mask-image: var(--m-film); mask-image: var(--m-film);
+  background:
+    repeating-linear-gradient(122deg, #ff5f8f 0%, #ffb35c 5%, #f2f56b 10%, #6dffb0 15%, #47d7ff 20%, #7f7dff 25%, #f06bff 30%, #ff5f8f 35%)
+      calc(50% + var(--nx) * 46%) calc(50% + var(--ny) * 46%) / 320% 320%;
+  mix-blend-mode: overlay; opacity: .42; }
+.fx.film-grain { -webkit-mask-image: var(--m-film); mask-image: var(--m-film);
+  background: radial-gradient(circle at calc(50% + var(--nx) * 45%) calc(50% + var(--ny) * 45%), rgba(255,255,255,.55), rgba(255,255,255,0) 38%);
+  mix-blend-mode: soft-light; }
+
+/* pearl: white that blushes as it turns */
+.fx.pearl { -webkit-mask-image: var(--m-pearl); mask-image: var(--m-pearl);
+  background: linear-gradient(115deg, #ffd3e6, #d3eeff, #dcffe6, #fff0cc, #e4d6ff, #ffd3e6, #d3eeff)
+    calc(50% + var(--nx) * 50%) calc(50% + var(--ny) * 30%) / 300% 300%;
+  mix-blend-mode: multiply; opacity: .55; }
+.fx.pearl-sheen { -webkit-mask-image: var(--m-pearl); mask-image: var(--m-pearl);
+  background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 65%)
+    calc(50% - var(--nx) * 70%) calc(50% - var(--ny) * 70%) / 260% 260%;
+  mix-blend-mode: screen; }
+
+/* gold foil */
+.fx.gold { -webkit-mask-image: var(--m-gold); mask-image: var(--m-gold);
+  background:
+    linear-gradient(118deg, rgba(70,38,0,.75) 0%, rgba(255,214,120,0) 30%, rgba(255,250,228,1) 46%, rgba(255,250,228,1) 50%, rgba(255,214,120,0) 66%, rgba(70,38,0,.7) 100%)
+      calc(50% - var(--nx) * 55%) calc(50% - var(--ny) * 55%) / 280% 280%;
+  mix-blend-mode: overlay; }
+
+/* the last of the light, over everything, and the cut edge */
+.glare { background:
+    radial-gradient(farthest-corner circle at calc(50% + var(--nx) * 42%) calc(50% + var(--ny) * 42%),
+      rgba(255,255,255,.34) 0%, rgba(255,255,255,.1) 18%, rgba(255,255,255,0) 42%, rgba(10,14,30,.2) 100%);
+  mix-blend-mode: soft-light; }
+.edge { box-shadow: inset 0 0 0 .6px rgba(255,255,255,.55), inset 0 -1px 1.5px rgba(0,0,30,.25), inset 0 1px 1px rgba(255,255,255,.5); }
+
+/* the close-up: the same sticker, much bigger, seen through a window */
+.detail .lift { inset: auto; width: 160%; height: auto; aspect-ratio: 1; left: -14%; top: -48%;
+  transform: rotateX(calc(var(--ny) * -3deg)) rotateY(calc(var(--nx) * 4deg)); }
+.detail .shadow { inset: auto; width: 160%; aspect-ratio: 1; left: -14%; top: -48%; filter: blur(24px); }
+
+/* on a narrow screen Chrome draws a small sticker in perspective at too low a resolution: tilt it flat there */
+@media (max-width: 600px) {
+  .shot { perspective: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift { transform: none !important; }
+  .back { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html#{{ANCHOR}}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M14.5 8H3M7.4 3.5 2.9 8l4.5 4.5"/></svg>Stickers</a>
+
+<div class="shot" id="shot" role="img" aria-label="{{ALT}}">
+  <div class="shadow"></div>
+  <div class="contact"></div>
+  <div class="lift">
+    <div class="sticker" id="sticker">
+      {{ART}}
+      <svg class="emb lo" viewBox="0 0 800 800" fill="currentColor" stroke="currentColor" aria-hidden="true">{{EMB}}</svg>
+      <svg class="emb hi" viewBox="0 0 800 800" fill="currentColor" stroke="currentColor" aria-hidden="true">{{EMB}}</svg>
+      <div class="fx sky"></div>
+      <div class="fx wheel"></div>
+      <div class="fx holo"></div>
+      <div class="fx holo-grain"></div>
+      <div class="fx film"></div>
+      <div class="fx film-grain"></div>
+      <div class="fx pearl"></div>
+      <div class="fx pearl-sheen"></div>
+      <div class="fx gold"></div>
+      <div class="glare"></div>
+      <div class="edge"></div>
+    </div>
+  </div>
+</div>
+
+<div class="detail" id="detail" aria-hidden="true"></div>
+
+<script type="text/plain" id="sil">{{SIL}}</script>
+<script>
+(() => {
+  const root = document.documentElement;
+
+  // masks: one per foil, cut from the same silhouettes, each lit only where that foil shows.
+  // Drawn once into bitmaps, so moving the light never has to redraw the vector silhouettes.
+  const tpl = document.getElementById('sil').textContent;
+  const side = Math.min(2048, Math.ceil(Math.max(1200, innerWidth * .9 * 1.6) * Math.min(2, devicePixelRatio || 1) / 256) * 256);
+  const svgURL = svg => {
+    try { return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); }
+    catch (e) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+  };
+  for (const m of ['sky', 'wheel', 'holo', 'film', 'pearl', 'gold']) {
+    const css = `.f{fill:#000}.s{stroke:#000}.f-${m}{fill:#fff}.s-${m}{stroke:#fff}.f-${m}.a30{fill:#3a3a3a}`;
+    const src = svgURL(tpl.replace('/*S*/', css));
+    root.style.setProperty(`--m-${m}`, `url("${src}")`);           // vector, until the bitmap is ready
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = side;
+        c.getContext('2d').drawImage(img, 0, 0, side, side);
+        c.toBlob(b => { if (b) root.style.setProperty(`--m-${m}`, `url("${URL.createObjectURL(b)}")`); }, 'image/png');
+      } catch (e) { /* keep the vector mask */ }
+    };
+    img.src = src;
+  }
+
+  // the close-up is the same sticker, cloned
+  const shot = document.getElementById('shot');
+  const detail = document.getElementById('detail');
+  detail.appendChild(shot.querySelector('.shadow').cloneNode(true));
+  detail.appendChild(shot.querySelector('.lift').cloneNode(true));
+
+  // light: follows the pointer, and drifts on its own when left alone
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tx = -.35, ty = -.45, x = tx, y = ty, last = -1e9;
+  addEventListener('pointermove', e => {
+    const r = shot.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    tx = Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * .55)));
+    ty = Math.max(-1, Math.min(1, (e.clientY - cy) / (r.height * .55)));
+    last = performance.now();
+  }, { passive: true });
+
+  const t0 = performance.now();
+  function frame(now) {
+    if (now - last > 2600 && !reduce) {
+      const t = (now - t0) / 1000;
+      tx = .62 * Math.sin(t * .37) + .12 * Math.sin(t * 1.1);
+      ty = .5 * Math.sin(t * .23 + 1.2) + .1 * Math.cos(t * .9);
+    }
+    const k = now - last > 2600 ? .04 : .14;
+    x += (tx - x) * k; y += (ty - y) * k;
+    const mag = Math.min(1, Math.hypot(x, y));
+    const lx = mag > .02 ? x / Math.max(mag, .35) : -.6, ly = mag > .02 ? y / Math.max(mag, .35) : -.8;
+    root.style.setProperty('--nx', x.toFixed(4));
+    root.style.setProperty('--ny', y.toFixed(4));
+    root.style.setProperty('--lx', (-lx).toFixed(3));
+    root.style.setProperty('--ly', (-ly).toFixed(3));
+    root.style.setProperty('--la', (Math.atan2(y, x) * 180 / Math.PI + 90).toFixed(2));
+    root.style.setProperty('--mag', mag.toFixed(3));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
