@@ -4,8 +4,8 @@ The star wheel of 07, taken further toward the foil stickers it follows. Same sk
 edge; most of what stands around them is redrawn.
 
 The wheel is silver turned on a lathe, catching the light in a bow tie through its rivet. Its figures are raised
-out of the foil, their stars set in it as beads of rainbow foil, their names raised with them, and the Pleiades
-drawn at four times their spread so the seven can be told apart. A band of rainbow foil runs round its limb.
+out of the foil, unnamed, their stars set in it as beads of rainbow foil, and the Pleiades drawn at four times
+their spread so the seven can be told apart. A band of rainbow foil runs round its limb.
 
 The moon is cut in white out of deep blue, the way a woodcut is: contour lines that widen toward the light, broken
 into flicks and stipple in the half tones, gold craters with white lips, a young crater throwing long white rays,
@@ -162,16 +162,10 @@ def sky():
     return d['stars'], d['lines'], d['names'], d['milky_way']
 
 
-KNOWN = {'And', 'Aql', 'Aqr', 'Ari', 'Aur', 'Boo', 'Cnc', 'CMa', 'CMi', 'Cap', 'Cas', 'Cep', 'Cet', 'Com', 'CrB', 'Crv',
-         'Crt', 'Cyg', 'Del', 'Dra', 'Eri', 'Gem', 'Her', 'Hya', 'Leo', 'LMi', 'Lep', 'Lib', 'Lyn', 'Lyr', 'Mon', 'Oph', 'Ori',
-         'Peg', 'Per', 'Psc', 'Sge', 'Ser', 'Tau', 'Tri', 'UMa', 'UMi', 'Vir', 'Vul', 'Equ', 'Lac', 'CVn', 'Cam'}
-
-
 def star_r(mag):
     return float(np.clip(1.5 + 1.0 * (4.6 - mag), 1.75, 6.0))
 
 
-LAB = 15.0                                 # the names of the constellations, in units of font size
 PLEIADES = ((56.871, 24.105, 2.87), (57.291, 24.054, 3.62), (56.219, 24.113, 3.70), (56.456, 24.368, 3.87),
             (56.581, 23.948, 4.18), (56.302, 24.467, 4.30), (57.297, 24.137, 5.05))
 
@@ -804,7 +798,7 @@ def build():
     silver = unary_union([CUT.difference(MOON).difference(WBODY), WHEEL]).difference(front)
 
     # ── 4 · the stars, embossed through the foil ──────────────────────────────────────────
-    stars, cons, names, mw = sky()
+    stars, cons, _, mw = sky()
     # the Milky Way, as a powder of tiny stars
     bands = []
     for f in mw:
@@ -882,48 +876,6 @@ def build():
     bead_hi = ''.join(circle_d(x - r_ * .32, y - r_ * .36, r_ * .3) for x, y, r_ in star_d if r_ > 2.2)
     star_d, ring_d = ''.join(circle_d(x, y, r_) for x, y, r_ in star_d), ''.join(ring_d)
 
-    # names: the three-letter IAU abbreviations, set small, in capitals
-    glints = []
-    for (ra, dec), m in zip(star_xy, star_mag):
-        if m < 0.6:
-            glints.append(project(ra, dec))
-    lab_parts = []
-    taken = front.buffer(2)
-    seen = set()
-    for desig, ra, dec in ((k, ra, dec) for k, spots in names.items() for ra, dec in spots):
-        if desig not in KNOWN:
-            continue
-        x, y = project(ra % 360, dec)
-        if math.dist((x, y), (CX, CY)) > R - 20:
-            continue
-        if any(math.dist((x, y + 5), (bx, by)) < 26 for bx, by in glints):
-            continue
-        lab = desig.upper()
-        if lab in seen:
-            continue
-        seen.add(lab)
-        t = text(lab, x, y + LAB * .36, LAB, 'mono', 700, 0.12, 'middle', fill='#fff')
-        sh = text_shape(t)
-        if sh.is_empty or not silver.buffer(-1).contains(sh.envelope.buffer(1.5)):
-            continue
-        if sh.envelope.buffer(4).intersects(taken):
-            continue
-        hit = fig_lines.intersection(sh.envelope.buffer(2.5))
-        if not hit.is_empty and hit.length > 4:
-            # nudge it off the figure, down then up
-            for dy in (16, -16, 24, -24):
-                t2 = text(lab, x, y + LAB * .36 + dy, LAB, 'mono', 700, 0.12, 'middle', fill='#fff')
-                sh2 = text_shape(t2)
-                if (silver.buffer(-1).contains(sh2.envelope.buffer(1.5)) and not sh2.envelope.buffer(4).intersects(taken)
-                        and fig_lines.intersection(sh2.envelope.buffer(2.5)).length < 2):
-                    t, sh = t2, sh2
-                    break
-            else:
-                continue
-        lab_parts.append(t)
-        taken = taken.union(sh.envelope.buffer(3))
-    lab_d = ''.join(lab_parts).replace(' fill="#fff"', '')
-
     # the wheel's hour ring and its rivet: Polaris
     ticks = []
     for i in range(24 * 6):
@@ -938,18 +890,15 @@ def build():
     hour_ring = LineString(Point(*DC).buffer(ring_r, quad_segs=180).exterior.coords).intersection(silver)
     rivet = (circle_d(DC[0], DC[1], 7.5), circle_d(DC[0], DC[1], 4.2))
 
-    lab_glyphs = ''.join(re.findall(r'<path [^>]*/>', lab_d))
     con_art = (f'<path d="{dust_d}" fill="url(#g-holo-u)"/>'
                + emboss(lines_d(fig_lines), 1.6) + emboss(lines_d(hour_ring) + lines_d(tick_g), 0.9)
                + emboss(ring_d, 0.8) + emboss(rivet[0], 1.3)
-               + f'<g fill="#6E7584" fill-opacity=".5" transform="translate(.6 .75)">{lab_glyphs}</g>'
-               f'<g fill="#FFFFFF" transform="translate(-.35 -.45)">{lab_glyphs}</g><g fill="#E9EBEF">{lab_glyphs}</g>'
-               f'<path d="{bead_sh}" fill="#4F5767" fill-opacity=".42"/><path d="{star_d}" fill="url(#g-bead)"/>'
+               + f'<path d="{bead_sh}" fill="#4F5767" fill-opacity=".42"/><path d="{star_d}" fill="url(#g-bead)"/>'
                f'<path d="{star_d}" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".5"/>'
                f'<path d="{bead_hi}" fill="#FFFFFF" fill-opacity=".85"/>')
     con_sil = (sil_f(dust_d, 'holo') + sil_s(lines_d(fig_lines), 1.6, 'holo')
                + sil_s(lines_d(hour_ring) + lines_d(tick_g), 0.9, 'holo') + sil_s(ring_d, 0.8, 'holo')
-               + sil_f(star_d, 'holo') + ''.join(p.replace('<path ', '<path class="f f-holo" ') for p in lab_parts).replace(' fill="#fff"', '')
+               + sil_f(star_d, 'holo')
                + sil_s(rivet[0], 1.2, 'holo'))
     add(con_art, con_sil)
     # the emboss: every raised line again, as light and as shadow, for the page to slide apart
@@ -957,7 +906,6 @@ def build():
                f'<path d="{lines_d(hour_ring)}{lines_d(tick_g)}" stroke-width=".9" fill="none"/>'
                f'<path d="{ring_d}" stroke-width=".8" fill="none"/>'
                f'<path d="{star_d}" stroke-width=".8" fill="none"/>'
-               f'<g stroke="none">{lab_d}</g>'
                f'<path d="{rivet[0]}" stroke-width="1.3" fill="none"/>')
 
     # ── 5 · the limb of the wheel: a pearl crescent, and a fainter one past it ────────────
@@ -1137,8 +1085,8 @@ def build():
         art=own(f'<g clip-path="url(#bleed)">{"".join(ART)}</g>'), defs=own(''.join(DEFS)),
         cut=circle_d(CX, CY, R), cut_shape=CUT,
         kind='The foil, again', alt="Sticker 08: a round foil sticker, the star wheel taken further. A wheel of turned silver shows the "
-                                    'sky over Waterloo, its constellations raised out of the foil, their stars set as rainbow beads and their '
-                                    'three-letter names raised with them, ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
+                                    'sky over Waterloo, its constellations raised out of the foil, their stars set as rainbow beads, '
+                                    'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
                                     "rainbow band round its edge. Across it, the CXC logo in blue with a pixel goat, under the coordinates "
                                     "43°28'N 80°32'W. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
