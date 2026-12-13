@@ -1,19 +1,26 @@
-"""07 · Star Wheel: the foil, round, 80 mm across.
+"""07 · Night Shift: the foil, round, 80 mm across.
 
-After the round foil stickers that space agencies hand out: a disc of brushed silver with the stars embossed in it,
-a moon engraved in blue, gold craters, a cloud, a planet and waves, all in foils that turn as the sticker does.
+After the round foil stickers that space agencies hand out: a disc of silver with the stars raised in it, a moon
+engraved in blue, gold craters, a cloud, a planet and waves, in foils that turn as the sticker does.
 
 Here the disc is a star wheel set the way a planisphere is set: the pole at its rivet, the stars where they stand
 over Waterloo, 43°28'N, on a February night near midnight. The figures are the real ones, from d3-celestial
-(data/sky.json, cut down by data/sky_trim.py), and each carries its three-letter IAU name. The mark sits across the
-wheel in CXC blue with the goat on its first C, and over it, where the space agency's name stood, the coordinates.
-CXC × HACKATHON × WATERLOO runs round the wheel's edge in gold.
+(data/sky.json, cut down by data/sky_trim.py). The mark sits across the wheel in CXC blue with the goat on its first
+C, and over it, where the space agency's name stood, the coordinates. CXC × HACKATHON × WATERLOO runs round the
+wheel's edge in gold.
 
-Behind the wheel, a moon engraved in blue: contour lines over a cratered sphere, cut into runs and set heavier where
-the surface turns from the light. Five of its craters are rimmed in gold and one throws rays. A cloud with a gold
-edge, a pink planet rising, waves curling up from the edge, sparkles, and a thin blue rim.
+The wheel is silver turned on a lathe, catching the light in a bow tie through its rivet. Its figures are raised
+out of the foil, unnamed, their stars set in it as beads of rainbow foil, and the Pleiades drawn at four times
+their spread so the seven can be told apart. A band of rainbow foil runs round its limb.
 
-The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (wheel.html)
+The moon is cut in white out of deep blue, the way a woodcut is: contour lines that widen toward the light, broken
+into flicks and stipple in the half tones, gold craters with white lips, a young crater throwing long white rays,
+and a few beads of rainbow foil. In front of it stands a white body whose limb turns gold and then brown, and on its
+shoulder a cloud of rainbow film edged twice in gold, every lobe curled, with a paler cloud behind. The planet at
+the bottom is rainbow foil engraved in blue. The waves rise up the edge the way the woodblock printers drew them:
+lines that follow the back of each wave and stop at the hollow, a lip thrown forward and clawed with foam.
+
+The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
 lights each foil through, and the embossed lines it lifts.
 """
 import json
@@ -42,7 +49,7 @@ BLEED = 20                                 # 2 mm of the blue edge past the cut
 
 DC, DR = (238.0, 316.0), 330.0             # the star wheel
 MC, MR = (736.0, 742.0), 424.0             # the moon
-PC, PR = (196.0, 934.0), 306.0             # the pink planet
+PC, PR = (196.0, 934.0), 306.0             # the rainbow planet
 
 LAT = 43.47                                # Waterloo, 43°28'N 80°32'W
 LST = 9.2 * 15                             # sidereal time, in degrees: a February night, near midnight
@@ -134,6 +141,8 @@ LIMB2 = disc(CRES2_C, DR + 4, 160)
 CRES1 = LIMB1.difference(WHEEL).intersection(CUT)
 CRES2 = LIMB2.difference(LIMB1).difference(WHEEL).intersection(CUT)
 MOON = disc(MC, MR, 200)
+WB_C, WB_R = (745.0, 262.0), 128.0         # a white body, in front of the moon, that the cloud rests on
+WBODY = disc(WB_C, WB_R, 160)
 PLANET = disc(PC, PR, 160)
 
 LW = 326.0
@@ -159,13 +168,33 @@ def sky():
     return d['stars'], d['lines'], d['names'], d['milky_way']
 
 
-KNOWN = {'And', 'Aql', 'Aqr', 'Ari', 'Aur', 'Boo', 'Cnc', 'CMa', 'CMi', 'Cap', 'Cas', 'Cep', 'Cet', 'Com', 'CrB', 'Crv',
-         'Crt', 'Cyg', 'Del', 'Dra', 'Eri', 'Gem', 'Her', 'Hya', 'Leo', 'LMi', 'Lep', 'Lib', 'Lyn', 'Lyr', 'Mon', 'Oph', 'Ori',
-         'Peg', 'Per', 'Psc', 'Sge', 'Ser', 'Tau', 'Tri', 'UMa', 'UMi', 'Vir', 'Vul', 'Equ', 'Lac', 'CVn', 'Cam'}
-
-
 def star_r(mag):
-    return float(np.clip(0.95 + 0.82 * (4.6 - mag), 0.9, 4.9))
+    return float(np.clip(1.5 + 1.0 * (4.6 - mag), 1.75, 6.0))
+
+
+PLEIADES = ((56.871, 24.105, 2.87), (57.291, 24.054, 3.62), (56.219, 24.113, 3.70), (56.456, 24.368, 3.87),
+            (56.581, 23.948, 4.18), (56.302, 24.467, 4.30), (57.297, 24.137, 5.05))
+
+
+def wedge_d(c, r, a0, a1):
+    """A slice of a disc, from screen angle a0 to a1 in degrees."""
+    p0 = (c[0] + r * math.cos(math.radians(a0)), c[1] + r * math.sin(math.radians(a0)))
+    p1 = (c[0] + r * math.cos(math.radians(a1)), c[1] + r * math.sin(math.radians(a1)))
+    return f'M{f2(c[0])} {f2(c[1])}L{f2(p0[0])} {f2(p0[1])}A{f2(r)} {f2(r)} 0 0 1 {f2(p1[0])} {f2(p1[1])}Z'
+
+
+def emboss(d, w, body='#E3E6EB', ref=None):
+    """A raised line on silver: its shadow below and to the right, its body, and light along its upper left edge."""
+    return (f'<path d="{d}" stroke="#6E7584" stroke-opacity=".5" stroke-width="{f2(w + .3)}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(.65 .8)"/>'
+            f'<path d="{d}" stroke="#FFFFFF" stroke-width="{f2(w * .85)}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-.4 -.5)"/>'
+            f'<path d="{d}" stroke="{body}" stroke-width="{f2(w * .8)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def emboss_fill(d, body='#E9EBEF'):
+    """Raised lettering: the same, for shapes that are filled."""
+    return (f'<path d="{d}" fill="#6E7584" fill-opacity=".5" transform="translate(.6 .75)"/>'
+            f'<path d="{d}" fill="#FFFFFF" transform="translate(-.35 -.45)"/>'
+            f'<path d="{d}" fill="{body}"/>')
 
 
 # ── type along a curve ────────────────────────────────────────────────────────────────────
@@ -207,7 +236,7 @@ def text_shape(markup_paths):
 # ── engraving: lines that run over a surface and swell where it turns from the light ──────
 def engrave(region, centre, radius, field_fn, bins, step=1.2, simplify=0.25):
     """Contours of a field over a sphere, cut into runs by how much light falls there.
-    Returns {bin: path data} and the brightness sampler."""
+    Returns {bin: [runs]} and a function that reads the light anywhere."""
     x0, y0, x1, y1 = region.bounds
     xs = np.arange(x0 - 4, x1 + 4, step)
     ys = np.arange(y0 - 4, y1 + 4, step)
@@ -246,11 +275,29 @@ def engrave(region, centre, radius, field_fn, bins, step=1.2, simplify=0.25):
                     if len(run) >= 2:
                         out[int(ks[start])].append(LineString(run).simplify(simplify * 0.8))
                     start = i
+
+    def light_at(px, py):
+        return map_coordinates(b, [(np.asarray(py) - ys[0]) / step, (np.asarray(px) - xs[0]) / step], order=1, mode='nearest')
+    return out, light_at
+
+
+def dashes(line, rng, on=(5.0, 16.0), off=(0.8, 2.6)):
+    """A line broken the way a graver breaks it: runs of uneven length with small gaps between."""
+    pts = np.asarray(line.coords)
+    seg = np.hypot(*np.diff(pts, axis=0).T)
+    cum = np.concatenate([[0], np.cumsum(seg)])
+    tot, t, out = cum[-1], rng.uniform(0, off[1]), []
+    while t < tot:
+        t1 = min(tot, t + rng.uniform(*on))
+        if t1 - t > 1.2:
+            ss = np.concatenate([[t], cum[(cum > t) & (cum < t1)], [t1]])
+            out.append(np.column_stack([np.interp(ss, cum, pts[:, 0]), np.interp(ss, cum, pts[:, 1])]))
+        t = t1 + rng.uniform(*off)
     return out
 
 
 def moon_field(craters):
-    light = np.array([-0.56, -0.66, 0.5])
+    light = np.array([-0.42, -0.5, 0.76])
     light /= np.linalg.norm(light)
     axis = np.array([0.42, -0.62, 0.66])
     axis /= np.linalg.norm(axis)
@@ -272,8 +319,11 @@ def moon_field(craters):
         nn = np.sqrt(nx * nx + ny * ny + nz * nz)
         b = np.clip((nx * light[0] + ny * light[1] + nz * light[2]) / nn, 0, 1)
         b = np.clip(b * 1.02 - 0.06 + 0.05 * smooth_noise(u.shape, 2.0, rng), 0, 1)
+        seas = 1 / (1 + np.exp(-2.6 * (smooth_noise(u.shape, 46 / step, rng) - 0.35)))     # the dark seas
+        b = b * (1 - 0.42 * seas)
         q = u * axis[0] + v * axis[1] + w * axis[2]
-        f = (q * MR + H * 1.15 + swell) / 3.1
+        # the lines follow the ground: round every crater in rings, and wander with the swell between
+        f = (q * MR * 0.8 + h * MR * 3.0 + rough * 1.3 + swell * 2.3) / 3.1
         return f, b
     return fn
 
@@ -342,42 +392,80 @@ def taper(pts, w0, w1=0.0, p=1.0):
     return Polygon(np.vstack([left, right[::-1]])).buffer(0)
 
 
-def wave(ox, oy, sc, rot=0.0, th0=-75, k0=-0.004, a=0.00016, L=360, seed=0):
-    """One wave, built in its own frame: it rises from (0, 0), breaks to the right and curls into an eye."""
+def wave(ox, oy, sc, rot=0.0, th0=-5, th_min=-60, th_end=215, L=250, seed=0, n_lines=22, gap=3.3):
+    """One wave, built in its own frame: it rises from (0, 0), tops out and throws its lip forward and down.
+
+    The water is drawn the way the woodblock printers drew it: lines that run with the back of the wave, stacked
+    inward from the crest and stopping where they meet the hollow under the lip, never wound into an eye."""
     rng = np.random.default_rng(seed)
+    # the back steepens as it rises (curvature from negative), then the top rolls over (curvature growing):
+    # a clothoid through its inflection, set by where it starts, how steep it gets and how far the lip turns
     th0r = math.radians(th0)
-    crest = clothoid(0, 0, th0r, k0, a, L)
+    D, E = math.radians(th0 - th_min), math.radians(th_end - th0)
+    k0 = -2 * D * (1 + math.sqrt(1 + E / D)) / L
+    a = k0 * k0 / (2 * D)
     ds = 0.6
+    crest = clothoid(0, 0, th0r, k0, a, L, ds)
     s_ = np.arange(len(crest)) * ds
     heading = th0r + k0 * s_ + a * s_ ** 2 / 2
-    i_bot = int(np.searchsorted(heading, math.pi))
-    eye = crest[-1]
-    body = Polygon(np.vstack([[[-14, 90]], crest[:i_bot + 1], [[crest[i_bot][0] + 4, 200], [-30, 200]]])).buffer(0)
-    strands = [eye + (crest - eye) * f for f in (0.87, 0.75, 0.64, 0.54, 0.45, 0.37)]
+    i_top = int(np.searchsorted(heading, 0.0))
+    i_down = int(np.searchsorted(heading, math.pi / 2))
+    drop = crest[i_down]
+    # the face under the lip falls away concave and runs forward into the trough
+    tq = np.linspace(0, 1, 60)[:, None]
+    P0, P1, P2 = drop, drop + np.array([-6.0, 78.0]), drop + np.array([120.0, 150.0])
+    face = (1 - tq) ** 2 * P0 + 2 * (1 - tq) * tq * P1 + tq ** 2 * P2
+    body = Polygon(np.vstack([[[-46, 320], [-20, 70]], crest[:i_down + 1], face[1:], [[face[-1][0] + 60, face[-1][1] + 20], [face[-1][0] + 60, 320]]])).buffer(0)
+    # the hollow: what the lip closes over
+    hollow = Polygon(crest[i_down - 20:]).buffer(0)
+    lip_in = LineString(crest[i_top:]).offset_curve(4.0)
+    inside = []
+    if not lip_in.is_empty:
+        inside = [np.asarray(g.coords) for g in getattr(lip_in, 'geoms', [lip_in]) if len(g.coords) > 3]
+    # flow lines: the crest again, stepped inward, cut where they reach the hollow
+    flow = []
+    cl = LineString(crest[:i_down])
+    for k in range(1, n_lines + 1):
+        off = cl.offset_curve(gap * k)
+        for g in getattr(off, 'geoms', [off]):
+            g = g.intersection(body.buffer(-0.6)).difference(hollow.buffer(2.5 + 0.35 * k))
+            for ln in lines(g):
+                if ln.length > 6:
+                    flow.append((k, np.asarray(ln.coords)))
+    # the face: lines that run down it, inside the ones that came over the top
+    zone = unary_union([LineString(pts).buffer(gap * 0.8) for _, pts in flow])
+    fc = LineString(face)
+    for k in range(1, 16):
+        g = fc.offset_curve(gap * 1.15 * k)
+        g = g.intersection(body.buffer(-0.6)).difference(zone.buffer(1.6)).difference(hollow.buffer(3.0))
+        for ln in lines(g):
+            if ln.length > 8:
+                flow.append((n_lines - 3 + k // 3, np.asarray(ln.coords)))
     # foam along the lip: fingers that reach forward and hook down
     claws, spray = [], []
-    marks = np.linspace(150, 232, 9)
+    s0, s1 = s_[i_top] - 40, s_[-1] - 26
+    marks = np.linspace(s0, s1, 11)
     for j, sc_ in enumerate(marks):
-        i = int(sc_ / ds)
+        i = min(int(sc_ / ds), len(crest) - 2)
         p = crest[i]
         th = heading[i]
         mid = math.sin(math.pi * (j + 0.6) / (len(marks) + 0.2))
-        L_ = 7 + 19 * mid + rng.uniform(-2.5, 2.5)
-        c_ = clothoid(p[0], p[1], th - math.radians(40 + 10 * mid), -0.004, 0.0105 - 0.004 * mid + rng.uniform(-.0008, .0008), L_, 0.35)
+        L_ = 6 + 17 * mid + rng.uniform(-2.5, 2.5)
+        c_ = clothoid(p[0], p[1], th - math.radians(42 + 10 * mid), -0.004, 0.011 - 0.004 * mid + rng.uniform(-.0008, .0008), L_, 0.35)
         claws.append(c_)
-        if L_ > 15:
-            q = c_[int(len(c_) * 0.45)]
+        if L_ > 14:
             k_ = int(len(c_) * 0.45)
+            q = c_[k_]
             dq = c_[k_ + 1] - c_[k_ - 1]
             th2 = math.atan2(dq[1], dq[0])
             claws.append(clothoid(q[0], q[1], th2 - math.radians(48), 0.0, 0.03, L_ * 0.38, 0.3))
-        tip = c_[-1]
         if rng.random() < 0.7:
-            spray.append(tip + rng.normal(0, 2.2, 2) + np.array([math.cos(th), math.sin(th)]) * 5)
+            spray.append(c_[-1] + rng.normal(0, 2.2, 2) + np.array([math.cos(th - 0.6), math.sin(th - 0.6)]) * 6)
     T = lambda pts: _place(pts, ox, oy, sc, rot, False)  # noqa: E731
-    body = Polygon(T(np.asarray(body.exterior.coords))).buffer(0)
-    return {'body': body, 'crest': T(crest), 'strands': [T(x) for x in strands], 'claws': [T(c) for c in claws],
-            'spray': T(np.array(spray)) if spray else np.zeros((0, 2)), 'sc': sc}
+    TP = lambda pg: Polygon(T(np.asarray(pg.exterior.coords))).buffer(0)  # noqa: E731
+    return {'body': TP(body), 'hollow': TP(hollow) if not hollow.is_empty else hollow, 'crest': T(crest),
+            'lip': T(crest[i_top - 30:]), 'inside': [T(x) for x in inside], 'flow': [(k, T(x)) for k, x in flow],
+            'claws': [T(c) for c in claws], 'spray': T(np.array(spray)) if spray else np.zeros((0, 2)), 'sc': sc, 'n': n_lines}
 
 
 def _place(pts, ox, oy, sc, rot, flip):
@@ -391,29 +479,27 @@ def _place(pts, ox, oy, sc, rot, flip):
 
 
 # ── clouds ────────────────────────────────────────────────────────────────────────────────
-def cloud(ox, oy, sc, lobes, base, tails):
-    lob = [Point(ox + x * sc, oy + y * sc).buffer(r * sc, quad_segs=48) for x, y, r in lobes]
-    top = unary_union(lob).intersection(box(-1e4, -1e4, 1e4, oy + base * sc))
-    tl = []
-    for x0, x1, y, th in tails:
-        xs_ = np.linspace(x0, x1, 80)
-        pts = np.column_stack([ox + xs_ * sc, oy + (y - 0.00018 * (xs_ - x0) ** 2) * sc])
-        t_ = taper(pts, th * sc, th * sc * 0.35, 1.0)
-        tl.append(unary_union([t_, Point(*pts[0]).buffer(th * sc / 2, quad_segs=24)]))
-    shape = unary_union([top] + tl).buffer(2.2 * sc, quad_segs=24).buffer(-2.2 * sc, quad_segs=24)
-    spirals = []
-    for x, y, r in lobes:
-        cx_, cy_ = ox + x * sc, oy + y * sc
-        rr = r * sc
-        pts = []
-        turns = 1.35
-        a0 = math.radians(160)
-        for t in np.linspace(0, 1, 140):
-            ang = a0 + t * turns * 2 * math.pi
-            rad = rr * (0.86 - 0.7 * t)
-            pts.append((cx_ + rad * math.cos(ang), cy_ + rad * math.sin(ang)))
-        spirals.append(pts)
-    return shape, spirals, tl
+def cloud(ox, oy, sc, lobes):
+    """A cloud of round lobes, each with the curl that the old cloud patterns give it.
+
+    A lobe is (x, y, r, start, turns): its curl starts on its own edge at the bearing `start` (degrees, clockwise
+    from east on the page), winds inward for `turns`, and ends in a bead. turns 0 means no curl."""
+    lob = [Point(ox + x * sc, oy + y * sc).buffer(r * sc, quad_segs=48) for x, y, r, *_ in lobes]
+    shape = unary_union(lob).buffer(1.6 * sc, quad_segs=24).buffer(-1.6 * sc, quad_segs=24)
+    shape = unary_union([Polygon(pg.exterior) for pg in polys(shape)])        # no pinholes where three lobes meet
+    curls, beads = [], []
+    for x, y, r, start, turns in lobes:
+        if not turns:
+            continue
+        cx_, cy_, rr = ox + x * sc, oy + y * sc, r * sc
+        sgn = 1 if turns > 0 else -1
+        t = np.linspace(0, 1, 160)
+        ang = math.radians(start) + sgn * t * abs(turns) * 2 * math.pi
+        rad = rr * (0.9 - 0.68 * t ** 0.9)
+        pts = np.column_stack([cx_ + rad * np.cos(ang), cy_ + rad * np.sin(ang)])
+        curls.append(pts)
+        beads.append((pts[-1][0], pts[-1][1], max(1.3, rr * 0.075)))
+    return shape, curls, beads
 
 
 # ── sparkles ──────────────────────────────────────────────────────────────────────────────
@@ -437,8 +523,15 @@ def build():
                 '<stop offset="0" stop-color="#e9ebee"/><stop offset=".45" stop-color="#cdd1d7"/>'
                 '<stop offset=".7" stop-color="#bcc1c9"/><stop offset="1" stop-color="#d4d7dc"/></linearGradient>')
     DEFS.append(f'<radialGradient id="g-lathe" cx="{DC[0]}" cy="{DC[1]}" r="{DR}" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#e4e6ea"/><stop offset=".7" stop-color="#d3d6db"/>'
-                '<stop offset="1" stop-color="#c2c6cd"/></radialGradient>')
+                '<stop offset="0" stop-color="#EEF0F3"/><stop offset=".6" stop-color="#E2E5E9"/>'
+                '<stop offset="1" stop-color="#D0D4DA"/></radialGradient>')
+    DEFS.append(f'<radialGradient id="g-turn" cx="{DC[0]}" cy="{DC[1]}" r="{DR}" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".5"/>'
+                '<stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></radialGradient>')
+    DEFS.append('<linearGradient id="g-bead" x1="0" y1="0" x2="230" y2="140" gradientUnits="userSpaceOnUse" spreadMethod="reflect">'
+                '<stop offset="0" stop-color="#F2C65E"/><stop offset=".18" stop-color="#A8E6A6"/><stop offset=".36" stop-color="#62D3EA"/>'
+                '<stop offset=".54" stop-color="#9FA6F4"/><stop offset=".72" stop-color="#F29BC6"/><stop offset=".88" stop-color="#F7B97C"/>'
+                '<stop offset="1" stop-color="#F2C65E"/></linearGradient>')
     DEFS.append('<linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">'
                 '<stop offset="0" stop-color="#8a5a18"/><stop offset=".28" stop-color="#d6a447"/>'
                 '<stop offset=".5" stop-color="#f6dd92"/><stop offset=".66" stop-color="#c58d2f"/>'
@@ -479,8 +572,9 @@ def build():
     add(f'<rect width="800" height="800" fill="url(#g-sky)"/>{bl}'
         f'<rect width="800" height="800" filter="url(#grain)" opacity=".16"/>', sil_f(sky_d, 'sky'))
 
-    # ── 2 · the moon, engraved in blue, behind the wheel ──────────────────────────────────
-    front_of_moon = unary_union([WHEEL, LIMB2, PLANET])
+    # ── 2 · the moon, cut in white out of deep blue, the way a woodcut is ────────────────
+    # The ink is the dark: what the light falls on is left as white lines, wider where it is brighter.
+    front_of_moon = unary_union([WHEEL, LIMB2, PLANET, WBODY])
     moon_vis = MOON.intersection(CUT).difference(front_of_moon.buffer(-1.5))
 
     # craters, placed by hand where they matter and scattered where they don't
@@ -496,45 +590,45 @@ def build():
     }
     craters = list(named.values())
     tries = 0
-    while len(craters) < 58 and tries < 5000:
+    while len(craters) < 74 and tries < 8000:
         tries += 1
         x, y = rng.uniform(380, 800), rng.uniform(300, 800)
         if not MOON.buffer(-8).contains(Point(x, y)):
             continue
-        a = 0.008 + 0.042 * rng.random() ** 2.8
+        a = 0.01 + 0.046 * rng.random() ** 2.3
         craters.append(crater_at(x, y, a, rng.uniform(0.14, 0.26)))
-    bins = [(0.0, 3.1, NAVY), (0.25, 2.85, '#0a3492'), (0.4, 2.55, '#0b3fae'), (0.52, 2.2, BLUE_D),
-            (0.63, 1.85, INK), (0.74, 1.45, INK), (0.84, 1.05, '#1f5cf0')]
-    runs = engrave(moon_vis, MC, MR, moon_field(craters), bins)
+    WHT = '#F4F6FF'
+    bins = [(0.0, 0, None), (0.2, 0.38, WHT), (0.32, 0.6, WHT), (0.44, 0.85, WHT), (0.56, 1.1, WHT),
+            (0.68, 1.4, WHT), (0.8, 1.72, WHT), (0.9, 2.05, WHT)]
+    runs, moon_light = engrave(moon_vis, MC, MR, moon_field(craters), bins)
     moon_d = shape_d(moon_vis)
+    rd_ = np.random.default_rng(12)
     mlines = []
     for k, (_, wdt, col) in enumerate(bins):
-        g = MultiLineString(runs[k]) if runs[k] else None
-        if g is None:
+        if not col or not runs[k]:
             continue
-        mlines.append(f'<path d="{lines_d(g, 1)}" stroke="{col}" stroke-width="{wdt}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+        # the middle tones break up into flicks; the brightest stay whole
+        on = (4.0, 13.0) if k < 4 else (8.0, 26.0)
+        segs = [d_ for ln in runs[k] for d_ in dashes(ln, rd_, on)]
+        mlines.append(f'<path d="{"".join(pts_d(q, False, 1) for q in segs)}" stroke="{col}" stroke-width="{wdt}" '
+                      'fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    # stipple where the light is half way, as the graver's point leaves it
+    sx_, sy_ = rd_.uniform(380, 800, 9000), rd_.uniform(300, 800, 9000)
+    ok = contains_xy(moon_vis.buffer(-3), sx_, sy_)
+    sx_, sy_ = sx_[ok], sy_[ok]
+    lt = moon_light(sx_, sy_)
+    keep = rd_.random(len(lt)) < np.clip(1 - np.abs(lt - 0.42) / 0.2, 0, 1) * 0.7
+    stip = ''.join(circle_d(x, y, rd_.choice([0.55, 0.75, 1.0], p=[.5, .35, .15])) for x, y in zip(sx_[keep], sy_[keep]))
     DEFS.append(f'<clipPath id="moon-clip"><path d="{moon_d}"/></clipPath>')
-    DEFS.append(f'<radialGradient id="g-moon" cx="{MC[0] - MR * .45}" cy="{MC[1] - MR * .55}" r="{MR * 1.3}" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#c9d3ea"/><stop offset=".55" stop-color="#93a6d2"/><stop offset="1" stop-color="#4d66a8"/></radialGradient>')
-    add(f'<g clip-path="url(#moon-clip)"><path d="{moon_d}" fill="url(#g-moon)"/>{"".join(mlines)}</g>',
+    DEFS.append(f'<radialGradient id="g-moon" cx="{MC[0] - MR * .3}" cy="{MC[1] - MR * .38}" r="{MR * 1.15}" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#2D58D6"/><stop offset=".55" stop-color="#1C40B0"/><stop offset=".85" stop-color="#12308C"/>'
+                '<stop offset="1" stop-color="#0C2472"/></radialGradient>')
+    add(f'<g clip-path="url(#moon-clip)"><path d="{moon_d}" fill="url(#g-moon)"/>{"".join(mlines)}'
+        f'<path d="{stip}" fill="{WHT}"/></g>',
         sil_f(moon_d, 'sky', 'a30'))
 
-    # the limb: a band of gold where the moon turns its edge to us
-    limb_in = disc((MC[0] + 6, MC[1] + 10), MR - 1, 200)
-    limb = MOON.difference(limb_in).intersection(moon_vis)
-    limb_in2 = disc((MC[0] + 2.4, MC[1] + 4), MR - 0.5, 200)
-    limb_hi = MOON.difference(limb_in2).intersection(moon_vis)
-    hatch = []
-    for i in range(1, 6):
-        ring = disc((MC[0] + 6 * i / 6, MC[1] + 10 * i / 6), MR - i / 6, 200).exterior
-        hatch.append(LineString(ring.coords).intersection(limb.buffer(-0.6)))
-    hatch_d = ''.join(lines_d(h) for h in hatch)
-    add(f'<path d="{shape_d(limb)}" fill="#8a5a1c"/><path d="{shape_d(limb_hi)}" fill="url(#g-gold-u)"/>'
-        f'<path d="{hatch_d}" stroke="#5a3608" stroke-width="0.55" stroke-opacity=".7" fill="none"/>',
-        sil_f(shape_d(limb_hi), 'gold'))
-
-    # gold craters: a floor, a shadow inside the near wall, a rim, and a fainter ring of ejecta
-    gold_parts, gold_sil, shade_parts = [], [], []
+    # gold craters: a floor, a shadow inside the near wall, a rim, a white lip round it, and a fainter ring of ejecta
+    gold_parts, gold_sil, shade_parts, white_parts = [], [], [], []
     light2 = np.array([-0.56, -0.66])
     light2 /= np.linalg.norm(light2)
     for key in ('g1', 'g2', 'g3', 'g4', 'g5'):
@@ -545,6 +639,9 @@ def build():
         shadow = floor.difference(affinity.translate(floor, -light2[0] * rs * 0.55, -light2[1] * rs * 0.55))
         ring_d = pts_d(sphere_ring(c, a), True)
         ej_d = pts_d(sphere_ring(c, a * 1.32), True)
+        lip = Polygon(sphere_ring(c, a * 1.16)).buffer(0).difference(rim.buffer(0.4))
+        lip_lit = lip.difference(affinity.translate(lip, light2[0] * rs * 0.3, light2[1] * rs * 0.3))
+        white_parts.append(f'<path d="{shape_d(lip_lit)}" fill="{WHT}"/>')
         gold_parts.append(f'<path d="{shape_d(floor)}" fill="url(#g-gold)"/>')
         shade_parts.append(f'<path d="{shape_d(shadow)}" fill="#3b2306" fill-opacity=".62"/>')
         hx0, hy0, hx1, hy1 = floor.bounds
@@ -564,31 +661,37 @@ def build():
         gold_sil.append(sil_f(shape_d(shadow)))
         gold_sil.append(sil_s(ring_d, max(1.6, rs * .085), 'gold'))
         gold_sil.append(sil_s(ej_d, 0.9, 'gold'))
-    # the young crater, throwing rays
+    # the young crater: long white rays thrown across the surface, and a short gold star at its heart
     c, a, _ = named['rays']
-    rays = []
-    rr = np.random.default_rng(3)
-    for i in range(34):
-        bear = 2 * math.pi * i / 34 + rr.uniform(-0.07, 0.07)
-        length = a * rr.uniform(2.2, 7.5) * (1.5 if i % 5 == 0 else 1.0)
-        w0 = a * rr.uniform(0.12, 0.3)
-        P = great_path(c, bear, length, 18)
-        left, right = [], []
-        for j, (sx, sy, p, d) in enumerate(P):
-            t = j / (len(P) - 1)
-            side = np.cross(p, d)
-            ww = w0 * (1 - t) ** 1.3 * (0.6 + 0.4 * math.sin(math.pi * min(1, t * 3)))
-            lp, rp = p + side * ww, p - side * ww
-            left.append((MC[0] + MR * lp[0], MC[1] + MR * lp[1]))
-            right.append((MC[0] + MR * rp[0], MC[1] + MR * rp[1]))
-        rays.append(Polygon(left + right[::-1]).buffer(0))
-    ray_shape = unary_union(rays).difference(Polygon(sphere_ring(c, a * 0.95)).buffer(0))
+
+    def ray_fan(count, reach, width, seed, jitter=0.07, every=5):
+        rr = np.random.default_rng(seed)
+        out = []
+        for i in range(count):
+            bear = 2 * math.pi * i / count + rr.uniform(-jitter, jitter)
+            length = a * rr.uniform(*reach) * (1.5 if i % every == 0 else 1.0)
+            w0 = a * rr.uniform(*width)
+            P = great_path(c, bear, length, 18)
+            left, right = [], []
+            for j, (sx, sy, p, d) in enumerate(P):
+                t = j / (len(P) - 1)
+                side = np.cross(p, d)
+                ww = w0 * (1 - t) ** 1.3 * (0.6 + 0.4 * math.sin(math.pi * min(1, t * 3)))
+                lp, rp = p + side * ww, p - side * ww
+                left.append((MC[0] + MR * lp[0], MC[1] + MR * lp[1]))
+                right.append((MC[0] + MR * rp[0], MC[1] + MR * rp[1]))
+            out.append(Polygon(left + right[::-1]).buffer(0))
+        return unary_union(out)
+    core = Polygon(sphere_ring(c, a * 0.95)).buffer(0)
+    white_rays = ray_fan(64, (3.0, 11.0), (0.05, 0.12), 3, 0.05, 4).difference(core)
+    gold_star = ray_fan(14, (1.3, 2.6), (0.22, 0.34), 5, 0.12, 2).difference(core)
     crater_floor = Polygon(sphere_ring(c, a * 0.62)).buffer(0)
     ray_rim = pts_d(sphere_ring(c, a), True)
-    gold_parts.append(f'<path d="{shape_d(ray_shape)}" fill="url(#g-gold-u)"/>')
+    white_parts.append(f'<path d="{shape_d(white_rays)}" fill="{WHT}"/>')
+    gold_parts.append(f'<path d="{shape_d(gold_star)}" fill="url(#g-gold-u)"/>')
     gold_parts.append(f'<path d="{ray_rim}" stroke="url(#g-gold-u)" stroke-width="2.1" fill="none"/>')
-    gold_parts.append(f'<path d="{shape_d(crater_floor)}" fill="url(#g-gold)"/>')
-    gold_sil += [sil_f(shape_d(ray_shape), 'gold'), sil_s(ray_rim, 2.1, 'gold'), sil_f(shape_d(crater_floor), 'gold')]
+    gold_parts.append(f'<path d="{shape_d(crater_floor)}" fill="#2a1702"/>')
+    gold_sil += [sil_f(shape_d(gold_star), 'gold'), sil_s(ray_rim, 2.1, 'gold'), sil_f(shape_d(crater_floor))]
     # craterlets picked out in gold
     dots = []
     for _ in range(140):
@@ -603,7 +706,41 @@ def build():
     rd = ''.join(circle_d(x, y, r_) for kind, x, y, r_ in dots if kind == 'ring')
     gold_parts.append(f'<path d="{dd}" fill="url(#g-gold-u)"/><path d="{rd}" stroke="url(#g-gold-u)" stroke-width="0.9" fill="none"/>')
     gold_sil += [sil_f(dd, 'gold'), sil_s(rd, 0.9, 'gold')]
-    add(f'<g clip-path="url(#moon-clip)">{"".join(gold_parts)}{"".join(shade_parts)}</g>', ''.join(gold_sil))
+    # and a few beads of rainbow foil, the way they are scattered over the moon on the sticker this follows
+    hb, tries = [], 0
+    while len(hb) < 9 and tries < 400:
+        tries += 1
+        x, y = rng.uniform(430, 790), rng.uniform(380, 790)
+        r_ = rng.uniform(2.2, 3.6)
+        if moon_vis.buffer(-10).contains(Point(x, y)) and all(math.dist((x, y), (q[0], q[1])) > 46 for q in hb) \
+                and all(math.dist((x, y), (MC[0] + MR * c_[0], MC[1] + MR * c_[1])) > 40 for c_, _, _ in named.values()):
+            hb.append((x, y, r_))
+    hbd = ''.join(circle_d(x, y, r_) for x, y, r_ in hb)
+    gold_parts.append(f'<path d="{hbd}" fill="url(#g-bead)" stroke="#FFFFFF" stroke-width=".5"/>')
+    gold_sil.append(sil_f(hbd, 'holo'))
+    add(f'<g clip-path="url(#moon-clip)">{"".join(white_parts)}{"".join(gold_parts)}{"".join(shade_parts)}</g>', ''.join(gold_sil))
+
+    # ── 2b · a white body in front of the moon, its lower limb shaded in gold ────────────
+    wb_vis = WBODY.intersection(CUT).difference(unary_union([WHEEL, LIMB2]).buffer(-1.0))
+    wb_d = shape_d(wb_vis)
+    # lit from above and a little right, so its limb turns away into gold, then brown, at the lower left
+    sh_c = (WB_C[0] + 9, WB_C[1] - 30)
+    band = WBODY.difference(disc(sh_c, WB_R - 2, 200)).intersection(wb_vis)
+    term = LineString(disc(sh_c, WB_R - 2, 200).exterior.coords).intersection(WBODY.buffer(-0.8)).intersection(wb_vis)
+    hatch = []
+    for i in range(1, 12):
+        t_ = i / 12
+        ring = disc((WB_C[0] + 9 * t_, WB_C[1] - 30 * t_), WB_R - 2 * t_, 200).exterior
+        hatch.append(LineString(ring.coords).intersection(band.buffer(-0.6)))
+    DEFS.append(f'<radialGradient id="g-wb" cx="{WB_C[0] + 30}" cy="{WB_C[1] - 70}" r="{WB_R * 1.5}" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F5F4FA"/><stop offset="1" stop-color="#DCDDE8"/></radialGradient>')
+    DEFS.append(f'<radialGradient id="g-limb" cx="{sh_c[0]}" cy="{sh_c[1]}" r="{WB_R + 32}" gradientUnits="userSpaceOnUse">'
+                f'<stop offset="{(WB_R - 4) / (WB_R + 32):.3f}" stop-color="#F0D592"/><stop offset="{(WB_R + 6) / (WB_R + 32):.3f}" stop-color="#C08A38"/>'
+                f'<stop offset="{(WB_R + 18) / (WB_R + 32):.3f}" stop-color="#8A5A1C"/><stop offset="1" stop-color="#4E300A"/></radialGradient>')
+    add(f'<path d="{wb_d}" fill="url(#g-wb)"/><path d="{shape_d(band)}" fill="url(#g-limb)"/>'
+        f'<path d="{"".join(lines_d(h) for h in hatch)}" stroke="#3E2406" stroke-width=".55" stroke-opacity=".7" fill="none"/>'
+        f'<path d="{lines_d(term)}" stroke="url(#g-gold-u)" stroke-width="1.6" fill="none"/>',
+        sil_f(wb_d, 'pearl') + sil_f(shape_d(band), 'gold') + sil_s(lines_d(term), 1.6, 'gold'))
 
     # ── 3 · the star wheel: silver turned on a lathe ──────────────────────────────────────
     wheel_d = circle_d(DC[0], DC[1], DR)
@@ -614,10 +751,15 @@ def build():
         k = int(np.clip(round(v * 1.7), -4, 4))
         if k:
             lathe.setdefault(k, []).append(circle_d(DC[0], DC[1], r_ + rng.uniform(-.25, .25)))
-    ll = ''.join(f'<path d="{"".join(ds)}" stroke="{"#ffffff" if k > 0 else "#454c59"}" stroke-opacity="{abs(k) * (0.07 if k > 0 else 0.04):.3f}" stroke-width="0.8" fill="none"/>'
+    ll = ''.join(f'<path d="{"".join(ds)}" stroke="{"#ffffff" if k > 0 else "#454c59"}" stroke-opacity="{abs(k) * (0.03 if k > 0 else 0.016):.3f}" stroke-width="0.7" fill="none"/>'
                  for k, ds in sorted(lathe.items()))
-    add(f'<g clip-path="url(#disc-clip)"><path d="{wheel_d}" fill="url(#g-lathe)"/>{ll}'
-        f'<rect width="800" height="800" filter="url(#grain)" opacity=".14"/></g>'
+    # turned metal catches the light in a bow tie through its centre, and goes grey across it
+    axis_ = -38
+    bow = ''.join(wedge_d(DC, DR, axis_ + o - h, axis_ + o + h) for o in (0, 180) for h in (5, 11, 19))
+    dim = ''.join(wedge_d(DC, DR, axis_ + o - h, axis_ + o + h) for o in (90, 270) for h in (12, 26))
+    add(f'<g clip-path="url(#disc-clip)"><path d="{wheel_d}" fill="url(#g-lathe)"/>'
+        f'<path d="{dim}" fill="#5D6472" fill-opacity=".045"/><path d="{bow}" fill="url(#g-turn)" fill-opacity=".4"/>{ll}'
+        f'<rect width="800" height="800" filter="url(#grain)" opacity=".07"/></g>'
         f'<path d="{wheel_d}" stroke="#8d939d" stroke-opacity=".55" stroke-width=".8" fill="none"/>',
         sil_f(wheel_d, 'wheel'))
 
@@ -638,13 +780,20 @@ def build():
 
     # waves and clouds are built now, drawn later, so the stars know where they will be
     waves = []
-    for i, (ph, sc_, br) in enumerate(((112, 0.86, R + 16), (133, 1.12, R + 22), (156, 0.98, R + 22), (177, 0.78, R + 18))):
-        bx, by = CX + br * math.cos(math.radians(ph)), CY + br * math.sin(math.radians(ph))
-        waves.append(wave(bx, by, sc_, ph - 90, seed=i + 1))
+    # a staircase of them up the lower left edge, each one standing up and breaking to the right, the nearer
+    # ones lower and in front
+    for i, (bx, by, sc_, rot_) in enumerate(((-52, 566, 1.1, -6), (-10, 676, 1.4, -4), (92, 782, 1.0, -8))):
+        waves.append(wave(bx, by, sc_, rot_, seed=i + 1))
+    N_BACK = 2                             # the first two stand behind the planet, the last in front of it
     wave_shape = unary_union([w['body'] for w in waves]).buffer(3)
-    cl_main = cloud(628, 338, 1.18, [(0, 0, 22), (30, -16, 27), (64, -10, 25), (92, 2, 19), (-24, 8, 15), (116, 10, 13)],
-                    20, [(-10, 200, 28, 8.5), (30, 220, 39.5, 6.5), (70, 230, 49, 4.5)])
-    cloud_shape = cl_main[0].buffer(3)
+    # the cloud sits on the white body's left shoulder, over the wheel's limb; a paler one stands behind it
+    cl_back = cloud(664, 262, 1.0, [(0, 0, 17, 200, 1.1), (26, -12, 21, 210, 1.2), (54, -4, 17, 230, 1.1), (74, 8, 12, 0, 0),
+                                    (12, 12, 13, 0, 0), (40, 12, 14, 0, 0)])
+    cl_main = cloud(606, 318, 1.08, [(-30, 6, 16, 150, -1.15), (-2, -10, 24, 190, 1.25), (36, -25, 28, 200, 1.3),
+                                     (75, -13, 24, 215, 1.25), (104, 2, 17, 230, 1.15), (-14, 22, 14, 120, -1.1),
+                                     (14, 25, 15, 0, 0), (43, 22, 15, 160, -1.05), (72, 23, 14, 0, 0), (100, 21, 13, 150, -1.0),
+                                     (124, 13, 10, 200, 1.0)])
+    cloud_shape = unary_union([cl_main[0], cl_back[0]]).buffer(3)
     planet_vis = PLANET.intersection(CUT)
 
     front = unary_union([
@@ -652,10 +801,10 @@ def build():
         CRES1.buffer(2), CRES2.buffer(2), planet_vis.buffer(3), wave_shape, cloud_shape,
         CUT.difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128)),
     ])
-    silver = unary_union([CUT.difference(MOON), WHEEL]).difference(front)
+    silver = unary_union([CUT.difference(MOON).difference(WBODY), WHEEL]).difference(front)
 
     # ── 4 · the stars, embossed through the foil ──────────────────────────────────────────
-    stars, cons, names, mw = sky()
+    stars, cons, _, mw = sky()
     # the Milky Way, as a powder of tiny stars
     bands = []
     for f in mw:
@@ -710,63 +859,28 @@ def build():
     # the stars themselves: the figures' stars and every other star brighter than 4.3
     dots_ = dict(fig_stars)
     for (ra, dec), m in zip(star_xy, star_mag):
-        if m <= 4.3:
+        if m <= 3.6:
             p = project(ra, dec)
             if math.dist(p, (CX, CY)) < R:
                 dots_.setdefault((round(p[0], 2), round(p[1], 2)), m)
+    pl = [(project(ra, dec), m) for ra, dec, m in PLEIADES]
+    pc_ = np.mean([p for p, _ in pl], axis=0)
+    dots_ = {k: v for k, v in dots_.items() if math.dist(k, pc_) > 9}
+    for (px_, py_), m in pl:                  # drawn four times their true spread, so the seven can be seen
+        dots_[(round(pc_[0] + (px_ - pc_[0]) * 4.2, 2), round(pc_[1] + (py_ - pc_[1]) * 4.2, 2))] = min(4.4, m + 0.6)
     star_d, ring_d, bright = [], [], []
     for (x, y), m in dots_.items():
         r_ = star_r(m)
         if not silver.contains(Point(x, y).buffer(r_ + 0.8)):
             continue
-        star_d.append(circle_d(x, y, r_))
+        star_d.append((x, y, r_))
         if m < 1.6:
-            ring_d.append(circle_d(x, y, r_ + 2.1))
+            ring_d.append(circle_d(x, y, r_ + 2.4))
         if m < 0.6:
             bright.append((x, y, r_, m))
-    star_d, ring_d = ''.join(star_d), ''.join(ring_d)
-
-    # names: the three-letter IAU abbreviations, set small, in capitals
-    glints = []
-    for (ra, dec), m in zip(star_xy, star_mag):
-        if m < 0.6:
-            glints.append(project(ra, dec))
-    lab_parts = []
-    taken = front.buffer(2)
-    seen = set()
-    for desig, ra, dec in ((k, ra, dec) for k, spots in names.items() for ra, dec in spots):
-        if desig not in KNOWN:
-            continue
-        x, y = project(ra % 360, dec)
-        if math.dist((x, y), (CX, CY)) > R - 20:
-            continue
-        if any(math.dist((x, y + 4), (bx, by)) < 22 for bx, by in glints):
-            continue
-        lab = desig.upper()
-        if lab in seen:
-            continue
-        seen.add(lab)
-        t = text(lab, x, y + 4, 10.5, 'mono', 700, 0.12, 'middle', fill='#fff')
-        sh = text_shape(t)
-        if sh.is_empty or not silver.buffer(-1).contains(sh.envelope.buffer(1.5)):
-            continue
-        if sh.envelope.buffer(4).intersects(taken):
-            continue
-        hit = fig_lines.intersection(sh.envelope.buffer(2.5))
-        if not hit.is_empty and hit.length > 4:
-            # nudge it off the figure, down then up
-            for dy in (12, -12, 18, -18):
-                t2 = text(lab, x, y + 4 + dy, 10.5, 'mono', 700, 0.12, 'middle', fill='#fff')
-                sh2 = text_shape(t2)
-                if (silver.buffer(-1).contains(sh2.envelope.buffer(1.5)) and not sh2.envelope.buffer(4).intersects(taken)
-                        and fig_lines.intersection(sh2.envelope.buffer(2.5)).length < 2):
-                    t, sh = t2, sh2
-                    break
-            else:
-                continue
-        lab_parts.append(t)
-        taken = taken.union(sh.envelope.buffer(3))
-    lab_d = ''.join(lab_parts).replace(' fill="#fff"', '')
+    bead_sh = ''.join(circle_d(x + .55, y + .75, r_) for x, y, r_ in star_d)
+    bead_hi = ''.join(circle_d(x - r_ * .32, y - r_ * .36, r_ * .3) for x, y, r_ in star_d if r_ > 2.2)
+    star_d, ring_d = ''.join(circle_d(x, y, r_) for x, y, r_ in star_d), ''.join(ring_d)
 
     # the wheel's hour ring and its rivet: Polaris
     ticks = []
@@ -783,24 +897,22 @@ def build():
     rivet = (circle_d(DC[0], DC[1], 7.5), circle_d(DC[0], DC[1], 4.2))
 
     con_art = (f'<path d="{dust_d}" fill="url(#g-holo-u)"/>'
-               f'<path d="{lines_d(fig_lines)}" stroke="#eef0f4" stroke-width="1.25" fill="none" stroke-linecap="round"/>'
-               f'<path d="{lines_d(hour_ring)}{lines_d(tick_g)}" stroke="#eef0f4" stroke-width=".8" fill="none"/>'
-               f'<path d="{ring_d}" stroke="#eef0f4" stroke-width=".7" fill="none"/>'
-               f'<path d="{star_d}" fill="url(#g-holo-u)"/>'
-               f'<g fill="#eef0f4">{lab_d}</g>'
-               f'<path d="{rivet[0]}" stroke="#eef0f4" stroke-width="1.2" fill="none"/>')
-    con_sil = (sil_f(dust_d, 'holo') + sil_s(lines_d(fig_lines), 1.25, 'holo')
-               + sil_s(lines_d(hour_ring) + lines_d(tick_g), 0.8, 'holo') + sil_s(ring_d, 0.7, 'holo')
-               + sil_f(star_d, 'holo') + ''.join(p.replace('<path ', '<path class="f f-holo" ') for p in lab_parts).replace(' fill="#fff"', '')
+               + emboss(lines_d(fig_lines), 1.6) + emboss(lines_d(hour_ring) + lines_d(tick_g), 0.9)
+               + emboss(ring_d, 0.8) + emboss(rivet[0], 1.3)
+               + f'<path d="{bead_sh}" fill="#4F5767" fill-opacity=".42"/><path d="{star_d}" fill="url(#g-bead)"/>'
+               f'<path d="{star_d}" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".5"/>'
+               f'<path d="{bead_hi}" fill="#FFFFFF" fill-opacity=".85"/>')
+    con_sil = (sil_f(dust_d, 'holo') + sil_s(lines_d(fig_lines), 1.6, 'holo')
+               + sil_s(lines_d(hour_ring) + lines_d(tick_g), 0.9, 'holo') + sil_s(ring_d, 0.8, 'holo')
+               + sil_f(star_d, 'holo')
                + sil_s(rivet[0], 1.2, 'holo'))
     add(con_art, con_sil)
     # the emboss: every raised line again, as light and as shadow, for the page to slide apart
-    EMB.append(f'<path d="{lines_d(fig_lines)}" stroke-width="1.25" fill="none" stroke-linecap="round"/>'
-               f'<path d="{lines_d(hour_ring)}{lines_d(tick_g)}" stroke-width=".8" fill="none"/>'
-               f'<path d="{ring_d}" stroke-width=".7" fill="none"/>'
-               f'<path d="{star_d}" stroke-width=".75" fill="none"/>'
-               f'<g stroke="none">{lab_d}</g>'
-               f'<path d="{rivet[0]}" stroke-width="1.2" fill="none"/>')
+    EMB.append(f'<path d="{lines_d(fig_lines)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+               f'<path d="{lines_d(hour_ring)}{lines_d(tick_g)}" stroke-width=".9" fill="none"/>'
+               f'<path d="{ring_d}" stroke-width=".8" fill="none"/>'
+               f'<path d="{star_d}" stroke-width=".8" fill="none"/>'
+               f'<path d="{rivet[0]}" stroke-width="1.3" fill="none"/>')
 
     # ── 5 · the limb of the wheel: a pearl crescent, and a fainter one past it ────────────
     c2 = shape_d(CRES2)
@@ -814,12 +926,55 @@ def build():
     DEFS.append(f'<clipPath id="cres2-clip"><path d="{c2}"/></clipPath>')
     add(f'<path d="{c2}" fill="url(#g-cres2)"/><g clip-path="url(#cres2-clip)">{bl}'
         f'<rect width="800" height="800" filter="url(#grain)" opacity=".2"/></g>', sil_f(c2, 'sky'))
-    add(f'<path d="{c1}" fill="url(#g-pearl)"/>'
-        f'<path d="{"".join(cres_lines)}" stroke="#c9cfe0" stroke-width=".5" stroke-opacity=".8" fill="none"/>',
-        sil_f(c1, 'pearl'))
+    # the near one in rainbow foil, running teal to violet round the curve the way the light comes off it
+    DEFS.append(f'<linearGradient id="g-cres1" x1="{DC[0] + 120}" y1="{DC[1] - 330}" x2="{DC[0] + 250}" y2="{DC[1] + 260}" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#E9F4FF"/><stop offset=".22" stop-color="#BFEFF0"/><stop offset=".42" stop-color="#9FD8F7"/>'
+                '<stop offset=".6" stop-color="#C2C3F6"/><stop offset=".78" stop-color="#EBC8EA"/><stop offset="1" stop-color="#F6E6F0"/></linearGradient>')
+    add(f'<path d="{c1}" fill="url(#g-cres1)"/>'
+        f'<path d="{"".join(cres_lines)}" stroke="#FFFFFF" stroke-width=".5" stroke-opacity=".55" fill="none"/>',
+        sil_f(c1, 'holo'))
 
-    # ── 6 · the pink planet, rising at the bottom ─────────────────────────────────────────
-    pl_vis = planet_vis.difference(wave_shape.buffer(-3))
+    # ── 6 · waves, curling up from the edge ───────────────────────────────────────────────
+    DEFS.append(f'<clipPath id="wave-cut"><circle cx="400" cy="400" r="{R - RIM}"/></clipPath>')
+    rdw = np.random.default_rng(31)
+
+    def draw_waves(group):
+        wv_art, wv_sil = [], []
+        for wv in group:
+            body = wv['body'].intersection(CUT.buffer(20))
+            k = wv['sc']
+            bd = shape_d(body)
+            hol = wv['hollow'].intersection(body) if not wv['hollow'].is_empty else None
+            hd = shape_d(hol) if hol is not None and not hol.is_empty else ''
+            # flow lines, heavier near the crest, broken the way a graver breaks them
+            by_w = {}
+            for j, pts in wv['flow']:
+                w = round(1.05 - 0.65 * (j - 1) / max(1, wv['n'] - 1), 2)
+                for q in dashes(LineString(pts), rdw, (9.0, 40.0), (1.4, 3.6)):
+                    by_w.setdefault(w, []).append(pts_d(q, False, 1))
+            fl = ''.join(f'<path d="{"".join(v)}" stroke="{BLUE_D}" stroke-width="{f2(w)}" fill="none" stroke-linecap="round"/>'
+                         for w, v in sorted(by_w.items()))
+            fl_sil = ''.join(sil_s("".join(v), w) for w, v in by_w.items())
+            ins = ''.join(pts_d(x) for x in wv['inside'])
+            cd = pts_d(wv['crest'])
+            foam = unary_union([taper(c_, 3.0 * k, 0.25, 0.8) for c_ in wv['claws']] + [taper(wv['lip'], 0.8, 5.2 * k, 1.3)])
+            fd = shape_d(foam)
+            spd = ''.join(circle_d(x, y, 1.1 * k + 0.4) for x, y in wv['spray'])
+            wv_art.append(f'<path d="{bd}" fill="url(#g-sea)"/>'
+                          + (f'<path d="{hd}" fill="#F6F9FF" fill-opacity=".88"/>' if hd else '')
+                          + fl
+                          + f'<path d="{ins}" stroke="{BLUE_D}" stroke-width="{f2(0.7 * k)}" fill="none" stroke-linecap="round"/>'
+                          f'<path d="{cd}" stroke="{BLUE_D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+                          f'<path d="{fd}" fill="#ffffff" stroke="{BLUE_D}" stroke-width="{f2(0.7 * k + .2)}" stroke-linejoin="round"/>'
+                          f'<path d="{spd}" fill="#ffffff" stroke="{BLUE_D}" stroke-width=".5"/>')
+            wv_sil.append(sil_f(bd, 'film') + (sil_f(hd, 'pearl') if hd else '') + fl_sil + sil_s(ins, 0.7 * k) + sil_s(cd, 2.4)
+                          + sil_f(fd, 'pearl') + sil_s(fd, 0.7 * k + .2) + sil_f(spd, 'pearl'))
+        add(f'<g clip-path="url(#wave-cut)">{"".join(wv_art)}</g>', ''.join(wv_sil))
+
+    draw_waves(waves[:N_BACK])
+
+    # ── 7 · the planet rising at the bottom: rainbow foil, engraved in blue ────────────────
+    pl_vis = planet_vis.difference(unary_union([w['body'] for w in waves[N_BACK:]]).buffer(-3)) if waves[N_BACK:] else planet_vis
     pl_d = shape_d(planet_vis)
     pc = [(to_sphere(x, y, PC, PR), a, a * 0.2) for x, y, a in
           ((250, 700, 0.07), (330, 760, 0.05), (180, 742, 0.045), (300, 668, 0.03), (390, 700, 0.035), (220, 660, 0.025))]
@@ -840,51 +995,59 @@ def build():
         ax = np.array([-0.5, -0.35, 0.79])
         f = ((u * ax[0] + v * ax[1] + w * ax[2]) * PR + H * 1.4) / 3.6
         return f, b
-    pbins = [(0.0, 1.7, '#c76a8f'), (0.3, 1.25, '#d8839f'), (0.5, 0.9, '#e29cae'), (0.7, 0.55, '#eab3bd')]
-    pr_runs = engrave(pl_vis, PC, PR, planet_fn, pbins)
-    pl_lines = ''.join(f'<path d="{lines_d(MultiLineString(pr_runs[k]), 1)}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linecap="round"/>'
-                       for k, (_, w, col) in enumerate(pbins) if pr_runs[k])
+    # the ink is where the light is not: heavy lines in the shadow, fine ones toward the light, none in it
+    pbins = [(0.0, 1.05, '#1F44B8'), (0.26, 0.78, '#2B50C2'), (0.42, 0.55, '#3B5FCB'), (0.58, 0.34, '#5675D6'), (0.74, 0.2, '#6A88DE')]
+    pr_runs, pl_light = engrave(pl_vis, PC, PR, planet_fn, pbins)
+    rdp = np.random.default_rng(14)
+    pl_lines = []
+    for k_, (_, wdt, col) in enumerate(pbins):
+        if not col or not pr_runs[k_]:
+            continue
+        segs = [d_ for ln in pr_runs[k_] for d_ in dashes(ln, rdp, (3.0, 11.0) if k_ > 1 else (7.0, 24.0), (0.9, 2.4))]
+        pl_lines.append((wdt, col, ''.join(pts_d(q, False, 1) for q in segs)))
+    # and a stipple of blue where the light turns, as on the moon but the other way round
+    sx_, sy_ = rdp.uniform(-110, 510, 7000), rdp.uniform(620, 800, 7000)
+    ok = contains_xy(pl_vis.buffer(-2), sx_, sy_)
+    sx_, sy_ = sx_[ok], sy_[ok]
+    lt = pl_light(sx_, sy_)
+    keep = rdp.random(len(lt)) < np.clip(1 - np.abs(lt - 0.66) / 0.14, 0, 1) * 0.75
+    pst = ''.join(circle_d(x, y, rdp.choice([0.45, 0.6, 0.8], p=[.5, .35, .15])) for x, y in zip(sx_[keep], sy_[keep]))
     pl_rim_in = disc((PC[0] + 5, PC[1] + 9), PR - 0.5, 160)
     pl_rim = PLANET.difference(pl_rim_in).intersection(CUT)
+    DEFS.append('<linearGradient id="g-planet" x1="20" y1="640" x2="470" y2="820" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#FFB98E"/><stop offset=".18" stop-color="#FFE27C"/><stop offset=".36" stop-color="#BDF0A6"/>'
+                '<stop offset=".54" stop-color="#8ED9F6"/><stop offset=".72" stop-color="#B7A9FB"/><stop offset=".88" stop-color="#F7B0D6"/>'
+                '<stop offset="1" stop-color="#FFC59E"/></linearGradient>')
     DEFS.append(f'<clipPath id="planet-clip"><path d="{pl_d}"/></clipPath>')
-    add(f'<g clip-path="url(#planet-clip)"><path d="{pl_d}" fill="url(#g-holo-u)"/>{pl_lines}'
+    add(f'<g clip-path="url(#planet-clip)"><path d="{pl_d}" fill="url(#g-planet)"/>'
+        + ''.join(f'<path d="{d_}" stroke="{col}" stroke-width="{wdt}" fill="none" stroke-linecap="round"/>' for wdt, col, d_ in pl_lines)
+        + f'<path d="{pst}" fill="#2B50C2"/>'
         f'<path d="{shape_d(pl_rim)}" fill="#ffffff" fill-opacity=".9"/></g>',
-        sil_f(pl_d, 'film'))
+        sil_f(pl_d, 'holo') + ''.join(sil_s(d_, wdt) for wdt, col, d_ in pl_lines) + sil_f(pst) + sil_f(shape_d(pl_rim), 'pearl'))
 
-    # ── 7 · waves, curling up from the edge ───────────────────────────────────────────────
-    wv_art, wv_sil = [], []
-    DEFS.append(f'<clipPath id="wave-cut"><circle cx="400" cy="400" r="{R - RIM}"/></clipPath>')
-    for wv in waves:
-        body = wv['body'].intersection(CUT.buffer(20))
-        k = wv['sc']
-        bd = shape_d(body)
-        sd = ''.join(pts_d(x) for x in wv['strands'])
-        cd = pts_d(wv['crest'])
-        foam = unary_union([taper(c_, 3.0 * k, 0.25, 0.8) for c_ in wv['claws']]
-                           + [taper(wv['crest'][int(len(wv['crest']) * 0.3):int(len(wv['crest']) * 0.74)], 1.0, 5.5 * k, 1.4)])
-        fd = shape_d(foam)
-        spd = ''.join(circle_d(x, y, 1.1 * k + 0.4) for x, y in wv['spray'])
-        wv_art.append(f'<path d="{bd}" fill="url(#g-sea)"/>'
-                      f'<path d="{sd}" stroke="{BLUE_D}" stroke-width="{f2(1.15 * k)}" fill="none" stroke-linecap="round"/>'
-                      f'<path d="{cd}" stroke="{BLUE_D}" stroke-width="{f2(2.2 * k)}" fill="none" stroke-linecap="round"/>'
-                      f'<path d="{fd}" fill="#ffffff" stroke="{BLUE_D}" stroke-width="{f2(0.7 * k + .2)}" stroke-linejoin="round"/>'
-                      f'<path d="{spd}" fill="#ffffff" stroke="{BLUE_D}" stroke-width=".5"/>')
-        wv_sil.append(sil_f(bd, 'film') + sil_s(sd, 1.15 * k) + sil_s(cd, 2.2 * k) + sil_f(fd, 'pearl') + sil_s(fd, 0.7 * k + .2) + sil_f(spd, 'pearl'))
-    add(f'<g clip-path="url(#wave-cut)">{"".join(wv_art)}</g>', ''.join(wv_sil))
+    draw_waves(waves[N_BACK:])
 
-    # ── 8 · clouds ────────────────────────────────────────────────────────────────────────
+    # ── 8 · clouds: rainbow film, edged twice in gold, every lobe curled ───────────────────
+    DEFS.append('<linearGradient id="g-cloud" x1="560" y1="250" x2="760" y2="370" gradientUnits="userSpaceOnUse">'
+                '<stop offset="0" stop-color="#EAF0FF"/><stop offset=".25" stop-color="#DCD5FA"/><stop offset=".5" stop-color="#D3EEF8"/>'
+                '<stop offset=".72" stop-color="#F4E1F1"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient>')
     cl_art, cl_sil = [], []
-    for shape, spirals, _ in [cl_main]:
+    for (shape, curls, beads), back in ((cl_back, True), (cl_main, False)):
         sd = shape_d(shape)
-        inner = shape.buffer(-3.2)
-        sp = MultiLineString([LineString(s_) for s_ in spirals]).intersection(inner.buffer(-1.0))
-        spd = lines_d(sp)
+        inner = shape.buffer(-3.4)
+        sp = MultiLineString([LineString(c_) for c_ in curls]).intersection(inner.buffer(-0.6)) if curls else None
+        spd = lines_d(sp) if sp is not None else ''
+        bd_ = ''.join(circle_d(x, y, r_) for x, y, r_ in beads if inner.contains(Point(x, y)))
         ind = lines_d(MultiLineString([LineString(r.coords) for pg in polys(inner) for r in [pg.exterior]]))
-        cl_art.append(f'<path d="{sd}" fill="url(#g-pearl)"/>'
-                      f'<path d="{ind}" stroke="url(#g-gold-u)" stroke-width=".8" fill="none"/>'
-                      f'<path d="{spd}" stroke="url(#g-gold-u)" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
-                      f'<path d="{sd}" stroke="url(#g-gold-u)" stroke-width="2.3" fill="none" stroke-linejoin="round"/>')
-        cl_sil.append(sil_f(sd, 'pearl') + sil_s(ind, .8, 'gold') + sil_s(spd, 1.5, 'gold') + sil_s(sd, 2.3, 'gold'))
+        w_out, w_in, w_sp, op = (1.5, 0.6, 1.1, '.75') if back else (2.4, 0.8, 1.6, '1')
+        fill = 'url(#g-pearl)' if back else 'url(#g-cloud)'
+        cl_art.append(f'<g opacity="{op}"><path d="{sd}" fill="{fill}"/>'
+                      f'<path d="{ind}" stroke="url(#g-gold-u)" stroke-width="{w_in}" fill="none"/>'
+                      f'<path d="{spd}" stroke="url(#g-gold-u)" stroke-width="{w_sp}" fill="none" stroke-linecap="round"/>'
+                      f'<path d="{bd_}" fill="url(#g-gold-u)"/>'
+                      f'<path d="{sd}" stroke="url(#g-gold-u)" stroke-width="{w_out}" fill="none" stroke-linejoin="round"/></g>')
+        cl_sil.append(sil_f(sd, 'pearl' if back else 'film') + sil_s(ind, w_in, 'gold') + sil_s(spd, w_sp, 'gold')
+                      + sil_f(bd_, 'gold') + sil_s(sd, w_out, 'gold'))
     add(f'<g clip-path="url(#wave-cut)">{"".join(cl_art)}</g>', ''.join(cl_sil))
 
     # ── 9 · gold foil type round the limb ─────────────────────────────────────────────────
@@ -917,20 +1080,23 @@ def build():
 
     # ── the sticker ───────────────────────────────────────────────────────────────────────
     # every id gets the sticker's name in front, so nothing clashes with the other stickers on the page
-    own = lambda m: re.sub(r'(id="|url\(#)', r'\1wheel-', m)  # noqa: E731
+    own = lambda m: re.sub(r'(id="|url\(#)', r'\1night-', m)  # noqa: E731
     sil = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">'
            '<style>/*S*/</style><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">'
            f'<rect width="800" height="800" fill="#000"/>{"".join(SIL)}</mask></defs>'
            '<rect width="800" height="800" fill="#fff" mask="url(#m)"/></svg>')
     assert '</script' not in sil
     return dict(
-        id='wheel', anchor='wheel', no='07', name='Star Wheel', w=int(S), h=int(S), bleed=BLEED,
+        id='night', anchor='night', no='07', name='Night Shift', w=int(S), h=int(S), bleed=BLEED,
         art=own(f'<g clip-path="url(#bleed)">{"".join(ART)}</g>'), defs=own(''.join(DEFS)),
         cut=circle_d(CX, CY, R), cut_shape=CUT,
-        kind='The foil', alt="Sticker 07: a round sticker of brushed silver foil. A star wheel shows the sky over Waterloo, its "
-                             'constellations embossed with their three-letter names and ringed in gold by the words CXC × HACKATHON × '
-                             "WATERLOO. Across it, the CXC logo in blue with a pixel goat, under the coordinates 43°28'N 80°32'W. Behind "
-                             'the wheel, a moon engraved in blue with gold craters, a cloud with a gold edge, a pink planet rising and '
-                             'waves curling up from the edge, inside a thin blue rim.',
+        kind='The foil', alt="Sticker 07: a round foil sticker. A star wheel of turned silver shows the "
+                                    'sky over Waterloo, its constellations raised out of the foil, their stars set as rainbow beads, '
+                                    'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
+                                    "rainbow band round its edge. Across it, the CXC logo in blue with a pixel goat, under the coordinates "
+                                    "43°28'N 80°32'W. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
+                                    'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
+                                    'resting on it; a rainbow planet engraved in blue; and breaking waves drawn in blue lines rising up '
+                                    'the edge, all inside a thin blue rim.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )
