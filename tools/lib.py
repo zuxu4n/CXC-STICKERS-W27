@@ -275,6 +275,52 @@ def smooth_open(pts, p=1):
     return ''.join(out)
 
 
+def _tight(vals):
+    """Whole numbers one after another, as tightly as path data allows: a minus sign is its own separator."""
+    out = []
+    for v in vals:
+        t = str(int(v))
+        out.append(t if not out or t[0] == '-' else ' ' + t)
+    return ''.join(out)
+
+
+def soft_ring(pts, gap=4.0, sigma=1.0, tol=0.15, res=2):
+    """A closed run of points → a soft closed curve, written small: for shapes with a great many points.
+
+    The points are evened out and used as the corners of a control polygon, and the curve runs through the middle of
+    every side (a quadratic B-spline). It is written as relative steps in whole numbers of 1/res of a unit, so the
+    path must be drawn at scale(1/res). Each step costs a handful of characters, where smooth_ring's costs thirty.
+    Rounding is carried forward from step to step, so it never builds up along the curve."""
+    q = _gauss_closed(_resample(pts, gap), sigma)
+    cs = [(x * res, y * res) for x, y in list(Polygon(q).exterior.simplify(tol).coords)[:-1]]
+    k = len(cs)
+    if k < 4:
+        cs = [(x * res, y * res) for x, y in q]
+        k = len(cs)
+    sx, sy = round((cs[0][0] + cs[1][0]) / 2), round((cs[0][1] + cs[1][1]) / 2)
+    cx, cy = round(cs[1][0]), round(cs[1][1])                       # the first corner is written out
+    ex, ey = round((cx + cs[2 % k][0]) / 2), round((cy + cs[2 % k][1]) / 2)
+    out = [f'M{sx} {sy}q', _tight((cx - sx, cy - sy, ex - sx, ey - sy)), 't']
+    steps = []
+    for j in range(1, k):
+        cx, cy = 2 * ex - cx, 2 * ey - cy                           # every later corner is the last one, mirrored
+        nx, ny = cs[(j + 2) % k]
+        px, py = (sx, sy) if j == k - 1 else (round((cx + nx) / 2), round((cy + ny) / 2))
+        steps += [px - ex, py - ey]
+        ex, ey = px, py
+    out.append(_tight(steps))
+    return ''.join(out) + 'Z'
+
+
+def soft_path(g, gap=4.0, sigma=1.0, tol=0.15, res=2):
+    """A shapely shape → soft path data in whole numbers of 1/res of a unit: draw it at scale(1/res). See soft_ring."""
+    out = []
+    for pg in _polys(g):
+        for r in [pg.exterior, *pg.interiors]:
+            out.append(soft_ring(list(r.coords)[:-1], gap, sigma, tol, res))
+    return ''.join(out)
+
+
 def sweep(g, dx, dy):
     """The area a shape covers as it slides by (dx, dy): its side walls, seen from the front."""
     parts = []
@@ -354,7 +400,7 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'serif': 'Cinzel-latin.woff2'}
 _faces = {}
 
 
@@ -405,6 +451,6 @@ def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#10
     return f'<path transform="translate({n(x0, 2)} {n(y, 2)}) scale({k:.5f} {-k:.5f})" d="{d}"{fl}{extra}/>'
 
 
-CAP = {'grot': 1490 / 2048, 'mono': 0.668}   # cap height, in em
+CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'serif': 0.7}   # cap height, in em
 XH = {'grot': 1118 / 2048, 'mono': 0.496}    # x-height, in em
 MONO_ADV = 0.632                             # the mono's advance, in em

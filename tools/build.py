@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -88,8 +88,8 @@ def symbol(st):
 
 
 def under(st):
-    """What lies on the desk beneath a clear sticker: something for the detector to find."""
-    if st.get('backing') != 'clear':
+    """What lies on the desk beneath a sticker that is looking for something: a bug, where the detector aims."""
+    if 'aim' not in st:
         return ''
     ax, ay = st['aim']
     return f'<path d="{bug_d(ax, ay, 9)}" fill="#333130" transform="rotate(-14 {n(ax)} {n(ay)})"/>'
@@ -126,12 +126,13 @@ def section(st, merch=False):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 1760, 1420
+PILE_W, PILE_H = 1960, 1560
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1318, 930, 4, 1),
-    'goat': (452, 456, -6, 2),
-    'summit': (1190, 272, 9, 3),
-    'detect': (638, 1095, -3, 4),
+    'strata': (1480, 800, 4, 1),
+    'goat': (440, 390, -6, 2),
+    'summit': (1030, 330, 9, 3),
+    'detect': (470, 1040, -3, 4),
+    'ticket': (1360, 1296, -5, 5),
 }
 
 
@@ -213,12 +214,13 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. The third card lies on top and the outer two at the bottom, so the goat goes third,
-# where nothing covers its face, and the two widest go outside, where their ends show. The first number is where a
-# sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the
-# goat. The second is empty room at the right of its picture, which moves the sticker half as far to the left in the
-# fan: the hexagon leans out from behind the goat, so that a little more of it shows and answers the pointer.
-FAN = [('strata', 1, 0), ('summit', 0, 100), ('goat', 1, 0), ('detect', 1, 0)]
+# Left to right as the fan lies. The third card lies on top, the second and fourth under it and the outer two at the
+# bottom, so the goat goes third, where nothing covers its face, and the two widest go outside, where their ends show:
+# the ticket on the left, so that the end of it that shows is the one with the place on it. The first number is where
+# a sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind
+# the goat. The second is empty room at the right of its picture, which moves the sticker half as far to the left in
+# the fan: the hexagon leans out from behind the goat, so that more of it shows and answers the pointer.
+FAN = [('ticket', 1, 0), ('summit', 0, 180), ('goat', 1, 0), ('detect', 1, 0), ('strata', 1, 0)]
 FAN_ROOM = 1.34          # a picture's height, in tallest stickers: the room the summit needs to rise clear of the goat
 
 
@@ -276,8 +278,9 @@ def main():
     with open(out, 'w', encoding='utf-8') as f:
         f.write(page)
     print(f'wrote {out}  {len(page.encode()) / 1024:.0f} KB')
+    wide = max(len(s['name']) for s in sts)
     for s in sts:
-        print(f'  {s["no"]} {s["name"]:8} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm')
+        print(f'  {s["no"]} {s["name"]:{wide}} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm')
     if folder:
         cards(sts, folder)
 
