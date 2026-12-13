@@ -1,6 +1,6 @@
 # CXC W27 stickers
 
-Five sticker drafts for CXC W27, on one page. Open `index.html`.
+Six sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
@@ -9,6 +9,7 @@ Five sticker drafts for CXC W27, on one page. Open `index.html`.
 | 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
 | 05 | Admit One | The ticket | Kiss cut | Clear vinyl | 92 × 35 mm |
+| 06 | On Brand | The lockup | Die cut | Matte white vinyl | 70 × 66 mm |
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
 
@@ -23,9 +24,10 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. The hex carries no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. The hex and 06 carry no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex and the ticket include 2 mm of bleed past their cuts.
-- On 01, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
+- On 01 and 06, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
+- 06 is the goat from 01 at four fifths of its size, with no ear tag, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
 - On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
 - On 04, white ink goes under everything printed except the tint inside the box.
 - On 05, white ink goes under the houses, the water, the boat and the whole stub, and the word WATERLOO is white ink alone. The sky is blue ink with no white under it, so whatever the ticket is stuck on shows through it, and the margin round the sky stays clear. No line is thinner than 0.12 mm.
@@ -40,8 +42,8 @@ pip install numpy scipy scikit-image shapely fonttools brotli uharfbuzz
 python tools/build.py
 ```
 
-- `tools/s01_goat.py` to `tools/s05_ticket.py`: one module per sticker
-- `tools/goat_lines.py`: the goat on 01 as path data, traced from the reference drawing
+- `tools/s01_goat.py` to `tools/s06_brand.py`: one module per sticker
+- `tools/goat_lines.py`: the goat on 01 and 06 as path data, traced from the reference drawing
 - `tools/lib.py`: the shared kit (palette, the exact logo paths, the pixel goat, outlined text, die lines)
 - `tools/build.py` and `tools/page.html`: the page, on its own and as a merch page
 - `tools/preview.py`: one sticker on its own, for working on it

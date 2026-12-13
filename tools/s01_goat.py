@@ -38,24 +38,30 @@ def tag(x, y):
     return g.buffer(TAG_LINE / 2), ''.join(o)
 
 
-def build():
+def drawing(blush='goat-blush'):
+    """The goat in its own box, with nothing on it, and the gradient its cheeks need: (shape, svg, defs).
+    Any sticker that carries the goat draws it with this, under a gradient name of its own."""
     solid = poly(G.SOLID, 1.0)
-
-    # the goat, in its own box, from the back: the wool, the brown of the horns and hooves, the cheeks and the belly,
-    # then the lines over all of it. The white of the wool ends under the outline, so none of it shows past the line.
+    # from the back: the wool, the brown of the horns and hooves, the cheeks and the belly, then the lines over all
+    # of it. The white of the wool ends under the outline, so none of it shows past the line.
     goat = [f'<path d="{smooth_path(solid.buffer(-3), gap=5, sigma=1.2, tol=0.4)}" fill="#FFFFFF"/>',
             f'<path d="{G.HORNS}" fill="{HORN}"/>',
             f'<path d="{G.HOOVES}" fill="{HOOF}"/>']
-    goat += [f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#goat-blush)"/>' for cx, cy, rx, ry in G.BLUSH]
+    goat += [f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#{blush})"/>' for cx, cy, rx, ry in G.BLUSH]
     goat.append(f'<path d="{G.BELLY}" fill="{BELLY}"/>')
     goat.append(f'<path d="{G.INK}" fill="{INK}" fill-rule="evenodd"/>')
     # the cheeks fade out into the white of the wool
-    defs = (f'<radialGradient id="goat-blush"><stop offset=".68" stop-color="{BLUSH}"/>'
+    defs = (f'<radialGradient id="{blush}"><stop offset=".68" stop-color="{BLUSH}"/>'
             '<stop offset="1" stop-color="#FFFFFF"/></radialGradient>')
+    return solid, ''.join(goat), defs
+
+
+def build():
+    solid, goat, defs = drawing()
 
     # the tag goes on last: it is pinned through the end of the ear and hangs clear of the body, so the drawing stays whole
     tg, tsvg = tag(EDGE + TAG_AT[0], EDGE + TAG_AT[1])
-    art = f'<g transform="translate({EDGE} {EDGE})">{"".join(goat)}</g>' + tsvg
+    art = f'<g transform="translate({EDGE} {EDGE})">{goat}</g>' + tsvg
 
     cut = unary_union([affinity.translate(solid, EDGE, EDGE), tg]).buffer(EDGE, quad_segs=24).buffer(34, quad_segs=24).buffer(-34, quad_segs=24)
     return dict(
