@@ -1,7 +1,7 @@
 """03 · SUMMIT: the badge, a standard hex.
 
-Set out like MLH's I DEMOED badge: a dark cap over the head of the hex, its lower edge an arch,
-with MLH in it, and I DEMOED arched under that edge. Below them, a trail map with no names on it:
+Set out like MLH's I DEMOED badge: a dark band round the whole hex that drops at its head into a
+bowl, with MLH in it, and I DEMOED arched large below. Inside the band, a trail map with no names on it:
 one mountain, tinted by height the way survey sheets are, in the CXC blues, with snow at the top.
 A dotted trail climbs past two waypoints to the summit, where the goat already stands, and the
 mark sits at the foot. The words are the only other lettering, because the sticker is only 44 mm
@@ -13,11 +13,11 @@ import math
 import numpy as np
 from fontTools.pens.svgPathPen import SVGPathPen
 from scipy.ndimage import gaussian_filter
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from skimage import measure
 
 import lib
-from lib import C, CAP, logo, n, pixel_goat, smooth_open, smooth_path, text
+from lib import C, CAP, logo, n, path, pixel_goat, smooth_open, smooth_path, text
 
 R = 254.0                              # 2 in point to point
 W, H = 2 * R * math.cos(math.radians(30)), 2 * R
@@ -26,9 +26,14 @@ STEP = 2.0
 SEED = 27
 BLEED = 20                             # 2 mm of terrain past the cut
 FRAME = 22                             # the neatline sits 2.2 mm inside the cut
-ARCH_Y, ARCH_R = 124.0, 430.0          # the top of the cap's arch, and how wide it is drawn
-MLH_BASE = 106.0
-CAP_INK = '#061B4C'                    # the cap: a blue deeper than the lowest ground
+# The cap and the words, measured off MLH's I DEMOED badge and scaled to this hex. A dark band runs round the whole
+# hex, as wide as the frame; at the head it drops into a bowl, a circle that leaves the band on each side where the
+# band's inner edge is 0.39 of the way down to its corner and sags to 0.28 of the hex's height, and MLH sits in it.
+# I DEMOED runs on a wider arch below, its middle at 0.395 of the height, nearly the width of the inner hex.
+BOWL_C, BOWL_R = (W / 2, -60.0), 200.8
+MLH_SIZE, MLH_BASE = 57, 108.0
+WORDS_C, WORDS_R, WORDS_SIZE, WORDS_LS = (W / 2, 497.0), 296.6, 61, 0.12   # WORDS_R: to the middle of the capitals
+CAP_INK = '#061B4C'                    # the band and the cap: a blue deeper than the lowest ground
 TINTS = ['#082B71', '#0A3791', '#0C42AD', '#0E4DC8', '#145AE4', '#1B66FF', '#4A85FF', '#7EA7FF', '#B6CCFF', '#F7F7F7']
 
 
@@ -38,7 +43,7 @@ def hexagon(r=R, cx=CX, cy=CY):
 
 def _at(x, y):
     """Where a point of the first survey now lies: the mountain moved down and drawn in, under the cap and the words."""
-    return CX + (x - 236) * 0.95 - 4, 266 + (y - 196) * 0.72
+    return CX + (x - 236) * 0.95 - 4, 292 + (y - 196) * 0.62
 
 
 def hex_d(r=R):
@@ -81,10 +86,10 @@ def _field():
         v = -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
         return np.exp(-0.5 * ((u / sx) ** 2 + (v / sy) ** 2))
 
-    h = (1.00 * hill(*_at(236, 196), 58, 45, -24)     # the summit
-         + 0.50 * hill(*_at(150, 296), 74, 37, 38)    # the south-west ridge, where the trail climbs
-         + 0.34 * hill(*_at(338, 300), 41, 58, -8)    # an east shoulder
-         + 0.20 * hill(*_at(110, 150), 44, 34, 20)    # a north-west spur
+    h = (1.00 * hill(*_at(236, 196), 56, 40, -24)     # the summit
+         + 0.50 * hill(*_at(150, 296), 72, 32, 38)    # the south-west ridge, where the trail climbs
+         + 0.34 * hill(*_at(338, 300), 40, 50, -8)    # an east shoulder
+         + 0.20 * hill(*_at(110, 150), 42, 30, 20)    # a north-west spur
          + 0.15 * noise(46) + 0.055 * noise(15))
     return xs, ys, h
 
@@ -147,21 +152,17 @@ def build():
     cell = 3.0
     art.append(pixel_goat(sx - 7.5 * cell - 2, sy + 10, cell, C['navy']))
 
-    # ── the cap: MLH's, dark, over the head of the hex, its lower edge an arch ────────────
-    inner_r = R - FRAME / math.cos(math.radians(30))
-    arch_c, arch_r = (CX, ARCH_Y + ARCH_R), ARCH_R
-    cap_d = (f'M-60 -60H{n(W + 60)}V{n(arch_c[1] - math.sqrt(arch_r ** 2 - (W / 2 + 60) ** 2), 2)}'
-             f'A{n(arch_r)} {n(arch_r)} 0 0 0 -60 {n(arch_c[1] - math.sqrt(arch_r ** 2 - (W / 2 + 60) ** 2), 2)}Z')
-    art.append(f'<g clip-path="url(#summit-hex)"><path d="{cap_d}" fill="{CAP_INK}"/></g>')
-    art.append(f'<g clip-path="url(#summit-in)"><circle cx="{n(arch_c[0])}" cy="{n(arch_c[1])}" r="{n(arch_r)}" '
-               f'fill="none" stroke="url(#holo)" stroke-width="2"/></g>')
+    # ── the band and the bowl, as MLH's badge has them: one dark shape round the map ──────
+    inner = Polygon(hexagon(R - FRAME / math.cos(math.radians(30))))
+    field = inner.difference(Point(*BOWL_C).buffer(BOWL_R, quad_segs=96))
+    field = max(getattr(field, 'geoms', [field]), key=lambda g: g.area)
+    outer = Polygon(hexagon(R + BLEED / math.cos(math.radians(30))))
+    art.append(f'<path d="{path(outer.difference(field), 2)}" fill="{CAP_INK}" fill-rule="evenodd"/>')
+    art.append(f'<path d="{path(field, 2)}" fill="none" stroke="url(#holo)" stroke-width="2" stroke-linejoin="miter"/>')
+    art.append(text('MLH', CX, MLH_BASE, MLH_SIZE, 'grot', 900, 0.06, 'middle', fill=WHT))
 
-    # ── the frame ─────────────────────────────────────────────────────────────────────────
-    art.append(f'<path d="{hex_d(inner_r)}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
-    art.append(text('MLH', CX, MLH_BASE, 50, 'grot', 900, 0.06, 'middle', fill=WHT))
-
-    # ── I DEMOED, arched under the cap's edge, white with a keyline of the low ground round it ──
-    words = arch_text('I DEMOED', arch_c, arch_r - 13 - 52 * CAP['grot'], 52, 900, 0.07)
+    # ── I DEMOED, on its arch, white with a keyline of the low ground round it ────────────
+    words = arch_text('I DEMOED', WORDS_C, WORDS_R - WORDS_SIZE * CAP['grot'] / 2, WORDS_SIZE, 900, WORDS_LS)
     art.append(f'<g fill="{WHT}" stroke="{TINTS[0]}" stroke-width="7" stroke-linejoin="round" paint-order="stroke">{words}</g>')
 
     # ── the mark, at the foot ─────────────────────────────────────────────────────────────
@@ -175,8 +176,7 @@ def build():
             '<stop offset="1" stop-color="#8FE3FF"/></linearGradient>')
     return dict(
         id='summit', anchor='summit', no='03', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
-        art=''.join(art), defs=(f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>'
-                                f'<clipPath id="summit-in"><path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}"/></clipPath>' + holo),
+        art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
         cut=hex_d(), cut_shape=cut,
-        kind='The badge', alt='Sticker 03: a blue hexagon badge. A dark cap across its top reads MLH, and under its arched edge the words I DEMOED arch over a contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. At the foot, the CXC logo.',
+        kind='The badge', alt='Sticker 03: a blue hexagon badge. A dark band runs round its edge and drops at the top into a bowl that holds the letters MLH; below it the words I DEMOED arch over a contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. At the foot, the CXC logo.',
     )
