@@ -4,7 +4,7 @@ Six sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
-| 01 | LGTM | The mascot | Die cut | Matte white vinyl | 70 × 58 mm |
+| 01 | Tagged | The mascot | Die cut | Matte white vinyl | 70 × 58 mm |
 | 02 | Strata | The mark | Die cut | Gloss white vinyl | 82 × 49 mm |
 | 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
@@ -24,7 +24,7 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. The hex and 06 carry no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. The other three carry no lettering, only the logo: on 01 it is on the ear tag.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex and the ticket include 2 mm of bleed past their cuts.
 - On 01 and 06, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 06 is the goat from 01 at four fifths of its size, with no ear tag, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
