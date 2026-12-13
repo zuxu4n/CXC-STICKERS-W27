@@ -6,7 +6,7 @@ Seven sticker drafts for CXC W27, on one page. Open `index.html`.
 |---|---|---|---|---|---|
 | 01 | Tagged | The mascot | Die cut | Matte white vinyl | 70 × 58 mm |
 | 02 | Strata | The mark | Die cut | Gloss white vinyl | 82 × 49 mm |
-| 03 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
+| 03 | I Demoed | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 04 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
 | 05 | Admit One | The ticket | Kiss cut | Clear vinyl | 92 × 35 mm |
 | 06 | On Brand | The lockup | Die cut | Matte white vinyl | 70 × 66 mm |
@@ -26,11 +26,11 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. 01, 03 and 06 carry no lettering, only the logo: on 01 it is on the ear tag.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 02, 04 and 05. 01 and 06 carry no lettering, only the logo: on 01 it is on the ear tag. The words on 03 are not set in a font at all: they are drawn, cut from the same block as the logo, with its corners and its slots.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex, the ticket and the foil sticker include 2 mm of bleed past their cuts.
 - On 01 and 06, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 06 is the goat from 01 at four fifths of its size, with no ear tag, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
-- On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
+- On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. They are the spotlight's lens, its beam and the pool it makes on the stage, the tops of the letters where the beam falls on them, and the screens of the two phones. The beam and the pool are a halftone at 0.65 mm, set at 45°: the dots are bare film in the ink of the back wall, and they run together into open film where the light is strong. No dot is under 0.2 mm across. A keyline of the wall's ink, 0.26 mm, keeps the dots off the letters, the goat and the microphone. White ink goes under the letters, the goat and the microphone, the logo, the stage's lip and the record buttons on the phones.
 - On 04, white ink goes under everything printed except the tint inside the box.
 - On 05, white ink goes under the houses, the water, the boat and the whole stub, and the word WATERLOO is white ink alone. The sky is blue ink with no white under it, so whatever the ticket is stuck on shows through it, and the margin round the sky stays clear. No line is thinner than 0.12 mm.
 - On 07, the gradients stand in for the foils. The silver ground, the wheel and the second crescent are silver foil; the first crescent, the planet, the stars and their figures, the Milky Way's lines, the hour ring, the chain of craters on the moon, the pale blue of the waves' foam and the holographic sparkles are holographic foil, and the stars, figures and ring are embossed; the front cloud is a softer holographic film, which also shows faintly through the waves' bright blue; the crater rims and the central peak, the eight-pointed star at the young crater, the glints on the brightest stars, the gold sparkles, the edges and curls of the clouds, the limb of the white body and the words round the wheel are gold foil; the white body, the back cloud, and the waves' white backs, foam and spray are pearl. The moon is blue ink with its lines, rays and crater lips in white ink and its crater shadows in a deeper blue; the engraving on the planet and on the white body's limb, the waves' blues and every line of their drawing, the logo, the goat and the coordinates are ink over the foil. The fine brushing and turning lines on the silver stand in for the grain of a brushed foil stock: take them out of the print file and order the stock brushed. The engraved lines on the moon, the planet, the white body and the Milky Way come to a point at their ends, so their tips, and the finest lines on the waves, are well under 0.12 mm: they need a proof, or bolder setting, before a run.
