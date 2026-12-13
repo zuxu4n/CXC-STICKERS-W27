@@ -20,7 +20,7 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 4.4 pt, on 03.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01, 02 and 04. The hex carries no lettering but the logo and W27.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the hex include 2 mm of bleed past its cut.
 - On 03, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
 - On 04, white ink goes under everything printed except the tint inside the box.

@@ -1,8 +1,10 @@
 """03 · SUMMIT: the badge, a standard hex.
 
-A trail map of the weekend: trailhead IDEA, camp MVP, summit DEMO. Tinted by height the way
-survey sheets are, in the CXC blues, with snow at the top. It is cut to the hex that data
-people already collect (1.73 × 2 in, point up), so it tiles with the rest of a laptop lid.
+A trail map with no names on it: one mountain, tinted by height the way survey sheets are, in
+the CXC blues, with snow at the top. A dotted trail climbs past two waypoints to the summit,
+where the goat already stands. The mark is the only lettering, because the sticker is only
+44 mm across. It is cut to the hex that data people already collect (1.73 × 2 in, point up),
+so it tiles with the rest of a laptop lid.
 """
 import math
 
@@ -11,7 +13,7 @@ from scipy.ndimage import gaussian_filter
 from shapely.geometry import Polygon
 from skimage import measure
 
-from lib import C, logo, n, pixel_goat, smooth_open, smooth_path, text, text_w
+from lib import C, logo, n, pixel_goat, smooth_open, smooth_path, text
 
 R = 254.0                              # 2 in point to point
 W, H = 2 * R * math.cos(math.radians(30)), 2 * R
@@ -71,22 +73,6 @@ def _above(xs, ys, h, level):
     return out
 
 
-def _edge_text(s, a, b, inset, size, align, font='grot', wght=800, ls=0.0, fill='#FFFFFF', gap=0.0, top_out=True):
-    """Set a line parallel to the hex edge a→b (a is to the left as you read it), `inset` in from the edge.
-    align: 'start' hugs a, 'end' hugs b, 'middle' centres. top_out: letter tops face the edge (upper edges)."""
-    (ax, ay), (bx, by) = a, b
-    ln = math.hypot(bx - ax, by - ay)
-    ux, uy = (bx - ax) / ln, (by - ay) / ln
-    nx, ny = (-uy, ux) if top_out else (uy, -ux)        # from the edge toward the centre
-    ang = math.degrees(math.atan2(uy, ux))
-    w = text_w(s, size, font, wght, ls)
-    t = gap if align == 'start' else ln - gap - w if align == 'end' else (ln - w) / 2
-    from lib import CAP
-    off = inset + (CAP[font] * size if top_out else 0)
-    x, y = ax + ux * t + nx * off, ay + uy * t + ny * off
-    return f'<g transform="translate({n(x, 2)} {n(y, 2)}) rotate({n(ang, 3)})">' + text(s, 0, 0, size, font, wght, ls, fill=fill) + '</g>'
-
-
 def build():
     xs, ys, h = _field()
     lo, hi = float(np.quantile(h, 0.30)), float(h.max())
@@ -117,7 +103,7 @@ def build():
     sx, sy = float(xs[ix]), float(ys[iy])
     WHT = '#FFFFFF'
 
-    # ── the trail: IDEA → MVP → DEMO ──────────────────────────────────────────────────────
+    # ── the trail: from the trailhead, past camp, to the summit ───────────────────────────
     trail = [(90, 350), (116, 327), (152, 316), (136, 289), (170, 271), (199, 254), (184, 231), (208, 219)]
     art.append(f'<path d="{smooth_open(trail)}" fill="none" stroke="{WHT}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 7.4"/>')
 
@@ -126,35 +112,18 @@ def build():
 
     art.append(waypoint(*trail[0]))
     art.append(waypoint(*trail[4]))
-    art.append(text('IDEA', trail[0][0] - 8, trail[0][1] + 27, 17, 'mono', 700, 0.08, fill=WHT))
-    art.append(text('MVP', trail[4][0] + 15, trail[4][1] + 19, 17, 'mono', 700, 0.08, fill=WHT))
 
     # the summit: the goat got there first
-    cell = 2.7
-    art.append(pixel_goat(sx - 7.5 * cell - 2, sy + 9, cell, C['navy']))
-    lx, ly = sx + 58, sy - 46
-    art.append(f'<path d="M{n(sx + 22)} {n(sy - 12)}L{n(lx - 4)} {n(ly + 7)}" stroke="{WHT}" stroke-width="1.6" fill="none"/>')
-    art.append(text('DEMO', lx, ly + 6, 17, 'mono', 700, 0.08, fill=WHT))
-    art.append(text('2027 M', lx, ly + 27, 15.5, 'mono', 600, 0.06, fill=WHT, extra=' fill-opacity=".85"'))
-
-    # north, on the quiet side of the sheet
-    ax, ay = 356, 300
-    art.append(f'<path d="M{ax} {ay - 30}L{ax + 9} {ay - 6}L{ax} {ay - 11}L{ax - 9} {ay - 6}Z" fill="{WHT}"/>')
-    art.append(f'<path d="M{ax} {ay - 10}V{ay + 6}" stroke="{WHT}" stroke-width="1.8"/>')
-    art.append(text('N', ax, ay + 25, 16, 'mono', 700, 0, 'middle', fill=WHT))
+    cell = 3.0
+    art.append(pixel_goat(sx - 7.5 * cell - 2, sy + 10, cell, C['navy']))
 
     # ── the frame ─────────────────────────────────────────────────────────────────────────
-    P = hexagon()
     art.append(f'<path d="{hex_d(R - FRAME / math.cos(math.radians(30)))}" fill="none" stroke="url(#holo)" stroke-width="2"/>')
-    art.append(_edge_text('Curious minds.', P[5], P[0], FRAME + 13, 20.5, 'end', gap=36))
-    art.append(_edge_text('Uncharted territory.', P[0], P[1], FRAME + 13, 20.5, 'start', gap=36))
-    art.append(_edge_text("43°28'N", P[4], P[3], FRAME + 12, 15.5, 'end', 'mono', 600, 0.08, gap=54, top_out=False))
-    art.append(_edge_text("80°32'W", P[3], P[2], FRAME + 12, 15.5, 'start', 'mono', 600, 0.08, gap=54, top_out=False))
 
-    # ── the mark ──────────────────────────────────────────────────────────────────────────
-    lw = 132
-    art.append(logo(CX - lw / 2, 366, lw, WHT))
-    art.append(text('W27', CX, 366 + lw * 163 / 559 + 26, 19, 'mono', 700, 0.14, 'middle', fill=WHT))
+    # ── the mark, the only lettering on the sheet ─────────────────────────────────────────
+    lw, ly = 146, 362
+    art.append(logo(CX - lw / 2, ly, lw, WHT))
+    art.append(text('W27', CX, ly + lw * 163 / 559 + 28, 21, 'mono', 700, 0.14, 'middle', fill=WHT))
 
     cut = Polygon(hexagon())
     holo = ('<linearGradient id="holo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150" spreadMethod="repeat">'
@@ -165,5 +134,5 @@ def build():
         id='summit', anchor='summit', no='03', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
         art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
         cut=hex_d(), cut_shape=cut,
-        kind='The badge', alt='Sticker 03: a blue hexagon trail map with a dotted route from IDEA through MVP to DEMO at the snowy summit, where a pixel goat stands. Curious minds. Uncharted territory.',
+        kind='The badge', alt='Sticker 03: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo and W27.',
     )
