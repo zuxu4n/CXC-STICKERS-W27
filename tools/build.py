@@ -147,7 +147,7 @@ PILE = {            # centre x, centre y, turn, stacking order
     'detect': (1784, 382, -3, 4),
     'ticket': (811, 277, -3, 5),
     'brand': (458, 1394, 5, 6),
-    'night': (1043, 897, 0, 7),        # square to the page, so the waves stand upright
+    'night': (1043, 897, 0, 7),        # square to the page, so the sky stands upright
 }
 
 
