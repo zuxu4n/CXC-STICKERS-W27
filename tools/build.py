@@ -214,17 +214,20 @@ def render(sts, folder=None):
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
 # Left to right as the fan lies. The third card lies on top and the outer two at the bottom, so the goat goes third,
-# where nothing covers its face, and the two widest go outside, where their ends show. The number is where a sticker
-# sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the goat.
-FAN = [('strata', 1), ('summit', 0), ('goat', 1), ('detect', 1)]
+# where nothing covers its face, and the two widest go outside, where their ends show. The first number is where a
+# sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the
+# goat. The second is empty room at the right of its picture, which moves the sticker half as far to the left in the
+# fan: the hexagon leans out from behind the goat, so that a little more of it shows and answers the pointer.
+FAN = [('strata', 1, 0), ('summit', 0, 100), ('goat', 1, 0), ('detect', 1, 0)]
 FAN_ROOM = 1.34          # a picture's height, in tallest stickers: the room the summit needs to rise clear of the goat
 
 
-def card(st, height, seat):
-    """One sticker alone on a transparent ground, trimmed to its cut at the sides: the picture of it that the main
-    merch page deals in a fan. Every picture is `height` tall, so the stickers stay to scale with each other."""
+def card(st, height, seat, room=0):
+    """One sticker alone on a transparent ground, trimmed to its cut at the sides (with `room` left empty at the right):
+    the picture of it that the main merch page deals in a fan. Every picture is `height` tall, so the stickers stay to
+    scale with each other."""
     x0, y0, x1, y1 = st['cut_shape'].bounds
-    w = x1 - x0 + 2 * CARD_PAD
+    w = x1 - x0 + 2 * CARD_PAD + room
     top = y0 - CARD_PAD - (height - 2 * CARD_PAD - (y1 - y0)) * seat
     px = (round(w * CARD_PPU), round(height * CARD_PPU))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(x0 - CARD_PAD, 2)} {n(top, 2)} {n(w, 2)} {n(height, 2)}" '
@@ -240,13 +243,13 @@ def cards(sts, folder):
     except ImportError as e:
         raise SystemExit(f'the pictures for the main page need two more packages ({e.name} is missing):  pip install resvg-py pillow')
     by = {s['id']: s for s in sts}
-    assert sorted(i for i, _ in FAN) == sorted(by), 'FAN deals exactly the stickers in MODS'
+    assert sorted(f[0] for f in FAN) == sorted(by), 'FAN deals exactly the stickers in MODS'
     height = max(s['cut_shape'].bounds[3] - s['cut_shape'].bounds[1] for s in sts) * FAN_ROOM + 2 * CARD_PAD
     os.makedirs(os.path.join(folder, CARD_DIR), exist_ok=True)
     rows = []
     wn, wa = max(len(s['name']) for s in sts) + 3, max(len(s['anchor']) for s in sts) + 4      # so the columns line up
-    for st, seat in ((by[i], seat) for i, seat in FAN):
-        svg, px = card(st, height, seat)
+    for st, seat, room in ((by[i], seat, room) for i, seat, room in FAN):
+        svg, px = card(st, height, seat, room)
         png = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=px[0], height=px[1]))
         img = f'{CARD_DIR}/sticker-{st["anchor"]}.webp'
         Image.open(io.BytesIO(png)).convert('RGBA').save(os.path.join(folder, img), 'WEBP', quality=88, method=6)
