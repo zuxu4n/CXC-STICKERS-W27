@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_demoed', 's04_detect', 's05_ticket', 's06_brand', 's07_night']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_night']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -139,7 +139,7 @@ PILE_W, PILE_H = 2270, 1830
 PILE = {            # centre x, centre y, turn, stacking order
     'strata': (1537, 1519, 4, 1),
     'goat': (1843, 1004, -6, 2),
-    'demoed': (341, 782, 9, 3),
+    'summit': (341, 782, 9, 3),
     'detect': (1784, 382, -3, 4),
     'ticket': (811, 277, -3, 5),
     'brand': (458, 1394, 5, 6),
@@ -235,7 +235,7 @@ def render(sts, folder=None):
 # the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
 # tagged goat and the black one to the right, so that more of each shows and answers the pointer. The foil sticker
 # stays out of the hand: at 80 mm across it is taller than FAN_TALL, and would set the height of every picture.
-FAN = [('ticket', 1, 0), ('detect', 1, 0), ('demoed', 0, 240), ('brand', 1, 0), ('goat', 1, -160), ('strata', 1, -80)]
+FAN = [('ticket', 1, 0), ('detect', 1, 0), ('summit', 0, 240), ('brand', 1, 0), ('goat', 1, -160), ('strata', 1, -80)]
 # How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
 # goats. It is 1.34 times the goat on 01, which the pictures were first sized by, kept to the hundredth so that a
 # picture of a sticker that has not changed comes out as the same file.
