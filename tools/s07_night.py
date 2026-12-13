@@ -6,8 +6,7 @@ engraved in blue, gold craters, a cloud, a planet and waves, in foils that turn 
 Here the disc is a star wheel set the way a planisphere is set: the pole at its rivet, the stars where they stand
 over Waterloo, 43°28'N, on a February night near midnight. The figures are the real ones, from d3-celestial
 (data/sky.json, cut down by data/sky_trim.py). The mark sits across the wheel in CXC blue with the goat on its first
-C, and over it, where the space agency's name stood, the coordinates. CXC × HACKATHON × WATERLOO runs round the
-wheel's edge in gold.
+C. CXC × HACKATHON × WATERLOO runs round the wheel's edge in gold.
 
 The wheel is silver turned on a lathe, catching the light in a bow tie through its rivet that falls away without an
 edge. Everything on it stays inside its hour ring. Its figures are raised hairlines that stop the same distance
@@ -52,7 +51,7 @@ from shapely.ops import unary_union
 from skimage import measure
 
 import lib
-from lib import C, logo_d, logo_shape, n, pixel_goat, text
+from lib import C, logo_d, logo_shape, n, pixel_goat
 
 SKY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sky.json')
 
@@ -753,12 +752,6 @@ def build():
     goat_gx = LX + 22
     goat = box(goat_gx + GOAT_CELL, LY - 13 * GOAT_CELL, goat_gx + 14 * GOAT_CELL, LY)
     logo_sh = logo_shape(LX, LY, LW).buffer(0)
-    coord_size, coord_lead = 19.0, 23.5
-    coord_x = LX + LW - 1
-    coord_y1 = LY - 30
-    coords = (text("43°28'N", coord_x, coord_y1 - coord_lead, coord_size, 'mono', 600, 0.06, 'end', fill=BLUE)
-              + text("80°32'W", coord_x, coord_y1, coord_size, 'mono', 600, 0.06, 'end', fill=BLUE))
-    coord_shape = text_shape(coords)
     arc_r = DR - 17.5
     arc_paths = arc_text('CXC × HACKATHON × WATERLOO', DC, arc_r, 7.0, 18.5, 'grot', 620, 0.34)
     arc_markup = ''.join(arc_paths)
@@ -782,7 +775,7 @@ def build():
     cloud_shape = unary_union([cl_main[0], cl_back[0]]).buffer(3)
 
     front = unary_union([
-        logo_sh.buffer(4.5), goat.buffer(4), coord_shape.buffer(3.5), arc_shape.buffer(3.5),
+        logo_sh.buffer(4.5), goat.buffer(4), arc_shape.buffer(3.5),
         CRES1.buffer(2), CRES2.buffer(2), planet_vis.buffer(3), wave_shape, cloud_shape,
         CUT.difference(Point(CX, CY).buffer(R - RIM - 3, quad_segs=128)),
     ])
@@ -1096,12 +1089,11 @@ def build():
     # ── 9 · gold foil type round the limb ─────────────────────────────────────────────────
     add(f'<g fill="url(#g-gold-u)">{arc_markup}</g>', arc_markup.replace('<path ', '<path class="f f-gold" '))
 
-    # ── 10 · the mark, the goat and where it is, in CXC blue ──────────────────────────────
+    # ── 10 · the mark and the goat, in CXC blue ──────────────────────────────────────────
     ld = logo_d(LX, LY, LW)
     goat_svg = pixel_goat(goat_gx, LY + 0.01, GOAT_CELL, BLUE)
-    add(f'<path d="{ld}" fill="{BLUE}"/>{goat_svg}{coords}',
-        sil_f(ld, 'wheel', 'a30') + goat_svg.replace('<path ', '<path class="f f-wheel a30" ').replace(f' fill="{BLUE}"', '')
-        + coords.replace('<path ', '<path class="f f-wheel a30" ').replace(f' fill="{BLUE}"', ''))
+    add(f'<path d="{ld}" fill="{BLUE}"/>{goat_svg}',
+        sil_f(ld, 'wheel', 'a30') + goat_svg.replace('<path ', '<path class="f f-wheel a30" ').replace(f' fill="{BLUE}"', ''))
 
     # ── 11 · sparkles ─────────────────────────────────────────────────────────────────────
     # only in the open sky past the wheel, and one on the moon; none among the stars, where they would pass for stars
@@ -1135,8 +1127,7 @@ def build():
                                     'sky over Waterloo, its constellations raised out of the foil in fine lines, their stars pressed in as rainbow '
                                     'discs, the brightest with gold glints, the Milky Way engraved across it in rainbow lines, '
                                     'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
-                                    "rainbow band round its edge. Across it, the CXC logo in blue with a pixel goat, under the coordinates "
-                                    "43°28'N 80°32'W. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
+                                    "rainbow band round its edge. Across it, the CXC logo in blue with a pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
                                     'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and three of Hokusai\'s great waves climbing the '
                                     'lower left edge, two behind the planet and one in front of it, in deep blue and bright blue, '
