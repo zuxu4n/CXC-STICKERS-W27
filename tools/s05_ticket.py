@@ -1,16 +1,20 @@
 """05 · ADMIT ONE: the ticket, on clear vinyl.
 
-A souvenir boat ticket, after the clear acrylic ones sold in canal towns: a body you can see through, with
-light rippling in it, the name of the place in white capitals, a quay of white houses under dark roofs in fine
-line, and a boat. Then a stub with a scalloped end, a title, the word TICKET and a postmark.
+A souvenir boat ticket, after the clear acrylic ones sold in canal towns. A body you can see through, its surface
+rippled like water, so that it flashes white where a ripple faces the light and goes dark where one turns away; the
+name of the place in tall outlined capitals; a quay of white houses under dark roofs in fine line, standing in
+turquoise water that pales to white as it comes towards us; and a gold boat. Then a stub in pool blue, netted with
+the light on a pool floor, with a scalloped end, the mark, the word TICKET and a postmark.
 
-Here the place is Waterloo. The boat is a cedar canoe, its passenger is the goat from 01, and two Canada geese
-swim ahead of it. The stub carries the mark, a postmark with no date in it, and a barcode whose bars are a
-histogram. The ripples are worked out, not drawn: light is sent through a random water surface and the places
-where it piles up are kept.
+Here the place is Waterloo. The boat is a cedar canoe, its passenger is the goat from 01, and two Canada geese swim
+ahead of it. The houses stand upside down in the water, broken into bands by the ripples. The postmark has no date
+in it, and the barcode's bars are a histogram. The light on the stub is worked out, not drawn: light is sent through
+a random water surface and the places where it piles up are kept. The ripples on the body come from the slopes of
+another such surface, lit from above.
 
-The vinyl is clear. The sky is a wash of blue ink alone, so whatever the ticket is stuck on shows through it;
-the scene and the stub are printed on white ink, so they stay as they are on any laptop.
+The vinyl is clear. The body is a pale tint of pool blue with no white under it, so whatever the ticket is stuck on
+shows through it; its flecks of light are white ink and their shadows ink alone. The scene and the stub are printed
+on white ink, so they stay as they are on any laptop. The canoe's hull is gold foil.
 """
 import math
 
@@ -27,15 +31,16 @@ from lib import C, logo, n, path, pixel_goat, poly, rrect, smooth_open, soft_pat
 W, H = 920, 350                  # 92 × 35 mm
 TEAR = 606.0                     # where the stub tears off
 BLEED = 20                       # 2 mm of the stub's tint past the cut
-INSET = 13.0                     # the sky stops this far inside the cut
+INSET = 13.0                     # the name is centred between this and the tear
 SEED = 11
 
 INK, WHITE, BLUE = C['black'], '#FFFFFF', C['blue']
 SHADE = '#E9F0FB'                # a wall turned away from the light
 STONE = '#93A7C6'                # the joints of the quay
-POOL = '#56B0F2'                 # the water by the quay, fading to white as it comes towards us
-DEEP = '#0E49C0'
-WOOD, WOOD_L = '#D49B45', '#EBC078'
+POOL = '#22BCC8'                 # the water by the quay, turquoise, fading to white as it comes towards us
+DEEP = '#0A6476'                 # deep water: under the quay, in the ripples, in the shadow of a ridge
+GLASS = '#5FCFD8'                # the tint of the clear body, as a pool's water tints what lies under it
+WOOD, WOOD_L = 'url(#tk-gold)', '#F1D58E'
 
 # ── the cut: a ticket with a scalloped end and a notch at each end of the tear ─────────────
 SCALLOPS, BITE_R, BITE_OUT, NOTCH_R = 9, 12.5, 3.0, 13.0
@@ -360,7 +365,7 @@ def _post(x, y=-0.3, top=1.5):
 
 
 # ── washes ────────────────────────────────────────────────────────────────────────────────
-LEAF, LEAF_D, TRUNK = '#8DB9FF', '#3F84F4', '#1C4FB8'
+LEAF, LEAF_D, TRUNK = '#93E2DD', '#2DB2BC', '#167C88'
 
 
 def _spruce(x, base, h, rng, soft=True):
@@ -385,15 +390,6 @@ def _spruce(x, base, h, rng, soft=True):
     else:
         o += [f'<path d="{path(g, 1)}" fill="{LEAF}"/>', f'<path d="{path(dark, 1)}" fill="{LEAF_D}"/>']
     return ''.join(o)
-
-
-def _cloud(cx, cy, w, rng):
-    """A small fair-weather cloud: flat underneath, with a shadow along its base."""
-    g = unary_union([Point(cx + dx * w, cy + dy * w).buffer(rr * w) for dx, dy, rr in ((-0.27, -0.08, 0.17), (-0.02, -0.19, 0.25), (0.25, -0.1, 0.19), (0.42, -0.02, 0.1))]
-                    + [box(cx - 0.42 * w, cy - 0.1 * w, cx + 0.5 * w, cy + 0.04 * w)])
-    g = _wobble(g.intersection(box(cx - w, cy - w, cx + w, cy + 0.04 * w)).buffer(-1).buffer(1), 0.5, 5, rng, gap=1.2)
-    under = g.difference(affinity.translate(g, -0.6, -w * 0.11))
-    return _soft(g, WHITE, gap=1.4, sigma=0.6) + _soft(under, '#BCD2F7', gap=1.4, sigma=0.6)
 
 
 # ── the canoe, its passenger and the geese ────────────────────────────────────────────────
@@ -438,7 +434,7 @@ def _canoe(cx, cy, length, turn):
     # its reflection: the hull again, upside down and squeezed by the water
     o.append(f'<path d="{path(place(affinity.scale(hull, 0.97, -0.5, origin=(0, 10.5))), 1)}" fill="{DEEP}" fill-opacity=".2"/>')
     # inside: the far side of the hull, its ribs, two thwarts and the decks at the ends
-    o.append(f'<path d="{path(place(well), 1)}" fill="#8F5A24" stroke="{LINE}" stroke-width="1.3" stroke-linejoin="round"/>')
+    o.append(f'<path d="{path(place(well), 1)}" fill="#9C6B22" stroke="{LINE}" stroke-width="1.3" stroke-linejoin="round"/>')
     ribs = [LineString([(u, sheer(u) - 0.6), (u + 0.8, far(u) + 0.7)]) for u in np.arange(-hl * 0.74, hl * 0.75, 7.6)]
     o.append(f'<path d="{"".join(_ring(place(r).coords) for r in ribs)}" fill="none" stroke="#5C3716" stroke-width="1.2"/>')
     for sgn in (-1, 1):
@@ -528,7 +524,7 @@ def _stub(cut, bright, basin):
     x0 = TEAR + 6
     area = box(x0, -BLEED, W + BLEED, H + BLEED).intersection(cut.buffer(BLEED, quad_segs=8))
     o = [f'<path d="{path(area, 1)}" fill="{WHITE}"/><path d="{path(area, 1)}" fill="url(#tk-stub)"/>']
-    o.append(_soft(basin.intersection(area), BLUE, ' fill-opacity=".1"', gap=4.5, sigma=1.3))
+    o.append(_soft(basin.intersection(area), DEEP, ' fill-opacity=".1"', gap=4.5, sigma=1.3))
     net = bright.intersection(area)
     o.append(_soft(affinity.translate(net, 1.5, 1.9), DEEP, ' fill-opacity=".17"'))
     o.append(_soft(net, WHITE))
@@ -541,10 +537,10 @@ def _stub(cut, bright, basin):
     for j in range(5):
         yy = py - 18 + j * 9
         waves.append(smooth_open([(px + pr * 0.72 + t, yy + 2.8 * math.sin(t / 3.4 + j * 0.6)) for t in np.linspace(0, run, 28)]))
-    o.append(f'<g fill="none" stroke="{BLUE}" stroke-opacity=".7"><circle cx="{px}" cy="{py}" r="{pr}" stroke-width="2.2"/>'
+    o.append(f'<g fill="none" stroke="{DEEP}" stroke-opacity=".75"><circle cx="{px}" cy="{py}" r="{pr}" stroke-width="2.2"/>'
              f'<circle cx="{px}" cy="{py}" r="{pr - 5.5}" stroke-width="1.2"/><circle cx="{px}" cy="{py}" r="{pr - 16}" stroke-width="1.3" stroke-dasharray="1.4 3.4" stroke-linecap="round"/>'
              f'<path d="{"".join(waves)}" stroke-width="1.5" stroke-linecap="round"/></g>')
-    o.append(pixel_goat(px - 7.5 * 2, py + 6.5 * 2, 2.0, BLUE, extra=' fill-opacity=".8"'))
+    o.append(pixel_goat(px - 7.5 * 2, py + 6.5 * 2, 2.0, DEEP, extra=' fill-opacity=".85"'))
     # the rule, the small print and the word
     o.append(f'<path d="M{x0 + 30.6} 132V250" stroke="{INK}" stroke-width="1.2"/>')
     o.append(text('ADMIT ONE', x0 + 30, 276, 17.5, 'mono', 600, 0.12, fill=INK))
@@ -576,6 +572,93 @@ def _ripples(pool, rng):
     return f'<path d="{"".join(smooth_open(list(g.coords)) for g in seg)}" fill="none" stroke="{DEEP}" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>', seg
 
 
+def _masses(mirror=False):
+    """The quay and its houses as flat shapes, walls and roofs, each only where nothing nearer covers it. With
+    mirror, they stand upside down in the water: what their reflection is made of."""
+    s_ = -1.0 if mirror else 1.0
+
+    def P(pts):
+        return Polygon([_pt(x, y, s_ * z) for x, y, z in pts]).buffer(0)
+
+    faces = [(False, P([(QX0, 0, 0), (QX1, 0, 0), (QX1, 0, QUAY), (QX0, 0, QUAY)]))]
+    for x, w, y0, dep, eave, rise, kind, ex in HOUSES:                  # the nearest first
+        z0, ze = QUAY, QUAY + eave
+        zr = ze + rise
+        if kind == '-':
+            ym, ov, od = y0 + dep / 2, 0.3, 0.45
+            ovr = ov if ex.get('last') else 0.0
+            zo = ze - od * rise / (dep / 2)
+            faces += [(True, P([(x - ov, y0 - od, zo), (x + w + ovr, y0 - od, zo), (x + w + ovr, ym, zr), (x - ov, ym, zr)])),
+                      (False, P([(x, y0, z0), (x + w, y0, z0), (x + w, y0, ze), (x, y0, ze)])),
+                      (False, P([(x, y0, z0), (x, y0 + dep, z0), (x, y0 + dep, ze), (x, ym, zr), (x, y0, ze)]))]
+        else:
+            xm, ov, od = x + w / 2, 0.4, 0.4
+            zo = ze - od * rise / (w / 2)
+            faces += [(False, P([(x, y0, z0), (x + w, y0, z0), (x + w, y0, ze), (xm, y0, zr), (x, y0, ze)])),
+                      (True, P([(x - od, y0 - ov, zo), (x - od, y0 + dep, zo), (xm, y0 + dep, zr), (xm, y0 - ov, zr)])),
+                      (False, P([(x, y0, z0), (x, y0 + dep, z0), (x, y0 + dep, ze), (x, y0, ze)]))]
+    out, covered = [], Polygon()
+    for roof, g in faces:
+        v = g.difference(covered)
+        covered = covered.union(g)
+        if not v.is_empty:
+            out.append((roof, v))
+    return out
+
+
+def _reflection(water, rng):
+    """The quay and its houses upside down in the water, broken by the ripples into bands that slide a little to
+    either side, taller and further apart as they come towards us. They fade as they go down: see tk-fade."""
+    ms = _masses(mirror=True)
+    walls = unary_union([g for r, g in ms if not r])
+    roofs = unary_union([g for r, g in ms if r])
+    x0, y0, x1, y1 = unary_union([walls, roofs]).bounds
+    bw, br = [], []
+    y = y0
+    while y < y1:
+        near = min(1.0, max(0.0, (y - 200) / 120))
+        h = 2.2 + 3.6 * near
+        dx = rng.uniform(-1, 1) * (0.7 + 2.6 * near)
+        band = box(x0 - 12, y, x1 + 12, y + h * rng.uniform(0.66, 0.84))
+        bw.append(affinity.translate(walls.intersection(band), dx, 0))
+        br.append(affinity.translate(roofs.intersection(band), dx, 0))
+        y += h
+    return unary_union(bw).intersection(water), unary_union(br).intersection(water)
+
+
+def _surface():
+    """The raised clear varnish over the body, as a field of slopes: a rippled surface drawn out a little along
+    the ticket and lit from above, a little to the left. One sample a unit, on the same grid as the light."""
+    nx, ny = W + 2 * LM, H + 2 * LM
+    rng = np.random.default_rng(SEED + 1)
+    h = gaussian_filter(rng.standard_normal((ny, nx)), (6.0, 10.0), mode='wrap')
+    h += 0.3 * gaussian_filter(rng.standard_normal((ny, nx)), (2.6, 4.2), mode='wrap')
+    gy, gx = np.gradient(h)
+    s = -(0.5 * gx + 0.87 * gy)
+    s /= s.std()
+    drift = gaussian_filter(rng.standard_normal((ny, nx)), 38.0, mode='wrap')        # it gathers in drifts
+    return s * (1 + 0.55 * drift / drift.std())
+
+
+def _relief(region, slope):
+    """The varnish where it lies on clear: white where a slope faces the light, deep water where one turns away
+    and bends the light off."""
+    if region.is_empty:
+        return ''
+    hi = _above(slope, 2.05, 3.0).buffer(-0.7).buffer(0.7).intersection(region)      # nothing under 0.14 mm across
+    lo = _above(-slope, 2.2, 3.0).buffer(-0.7).buffer(0.7).intersection(region)
+    return (_soft(lo, DEEP, ' fill-opacity=".42"', gap=2.0, sigma=0.6)
+            + _soft(hi, WHITE, ' fill-opacity=".9"', gap=2.0, sigma=0.6))
+
+
+def _shape_of(t_):
+    """An outlined line of type, from text(), as a shape on the artboard."""
+    tf = t_.split('transform="translate(')[1].split(')')[0].split()
+    k = float(t_.split('scale(')[1].split(' ')[0])
+    g = poly(t_.split(' d="')[1].split('"')[0], 8.0)
+    return affinity.translate(affinity.scale(g, k, -k, origin=(0, 0)), float(tf[0]), float(tf[1]))
+
+
 def build():
     rng = np.random.default_rng(SEED)
     cut = _cut()
@@ -584,17 +667,22 @@ def build():
     basin = _above(-gaussian_filter(lit, 2.2), -0.6, 40.0)
     art = []
 
-    # ── the sky: blue ink alone, deepest at the top, with a brushed edge ──────────────────
-    sky = _wobble(rrect(INSET, INSET, TEAR - 7 - INSET, 240 - INSET, 9), 2.0, 13, rng)
-    art.append(_soft(sky, 'url(#tk-sky)', gap=3.5, res=1))
-    art.append(_soft(basin.intersection(sky.buffer(-3)).intersection(box(0, 0, TEAR, 150)), BLUE, ' fill-opacity=".1"', gap=4.5, sigma=1.3))
+    # ── the body: clear, tinted the way a pool tints what lies under it, deeper in its hollows ──
+    body = cut.intersection(box(-BLEED, -BLEED, TEAR + 3, H + BLEED))
+    art.append(f'<path d="{path(body, 1)}" fill="url(#tk-glass)"/>')
+    art.append(_soft(basin.intersection(body.buffer(-2)), DEEP, ' fill-opacity=".045"', gap=4.5, sigma=1.3))
 
-    # the name of the place, in white ink, with a little shadow to lift it off the wash
-    name = dict(s='WATERLOO', x=(INSET + TEAR - 7) / 2, y=84, size=80, font='serif', wght=440, ls=0.085, anchor='middle')
-    sh = text(fill=DEEP, extra=' fill-opacity=".34"', **name).replace('<path transform="', '<path transform="translate(1.5 2) ', 1)
-    art.append(sh + text(fill=WHITE, **name))
-    for cx, cy, w in ((544, 136, 30), (586, 124, 17)):
-        art.append(_cloud(cx, cy, w, rng))
+    # the name of the place, as the clear ones carry it: tall capitals in a white line, pressed into the clear and
+    # holding a little white, each with the dark edge a ridge throws
+    name = dict(s='WATERLOO', x=(INSET + TEAR - 7) / 2, y=88, size=84, font='serif', wght=430, ls=0.09, anchor='middle')
+    t_ = text(fill=WHITE, **name)
+    kk = float(t_.split('scale(')[1].split(' ')[0])
+    sh = text(fill=DEEP, extra=' fill-opacity=".3"', **name).replace('<path transform="', '<path transform="translate(1.4 1.9) ', 1)
+    art.append(sh + text(fill=WHITE, extra=f' fill-opacity=".5" stroke="{WHITE}" stroke-width="{n(1.5 / kk, 1)}" stroke-linejoin="round"', **name))
+
+    # the varnish, raised over all of the body: it catches the light wherever it lies on clear, and keeps off the
+    # name so the name stays clean. What is printed on white ink below covers it.
+    art.append(_relief(body.buffer(-3).difference(_shape_of(t_).buffer(6.0)), _surface()))
 
     # ── the water: white ink, pool blue by the quay, paler as it comes towards us ─────────
     pool = Polygon([(22, 236), (120, 226), (300, 205), (470, 190), (598, 180), (599, 262), (584, 288), (540, 304), (470, 314), (400, 318),
@@ -604,7 +692,11 @@ def build():
     # what the quay covers of it: its front, and the end that turns away upstream
     wall = Polygon([_pt(QX0, QBACK, QUAY), _pt(QX0, QBACK, 0), _pt(QX0, 0, 0), _pt(QX1, 0, 0), _pt(QX1, 0, QUAY + 4)]).buffer(1.5)
     water = pool.buffer(-2).difference(wall)
-    art.append(_soft(basin.intersection(water), BLUE, ' fill-opacity=".11"', gap=4.5, sigma=1.3))
+    art.append(_soft(basin.intersection(water), DEEP, ' fill-opacity=".11"', gap=4.5, sigma=1.3))
+    # the quay and its houses in the water
+    rw, rr = _reflection(water, rng)
+    art.append(f'<g mask="url(#tk-refl)"><path d="{path(rr, 1)}" fill="{DEEP}" fill-opacity=".55"/>'
+               f'<path d="{path(rw, 1)}" fill="{WHITE}" fill-opacity=".8"/></g>')
     art.append(_soft(bright.intersection(water), WHITE))
 
     # spruces behind the roofs, and beside the first house
@@ -637,20 +729,32 @@ def build():
     # ── the stub ──────────────────────────────────────────────────────────────────────────
     art.append(_stub(cut, bright, basin))
     # the tear: a row of dots between the notches
-    art.append(f'<path d="M{n(TEAR)} 21V{H - 20}" fill="none" stroke="{BLUE}" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7"/>')
+    art.append(f'<path d="M{n(TEAR)} 21V{H - 20}" fill="none" stroke="{DEEP}" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7"/>')
 
-    defs = (f'<linearGradient id="tk-sky" gradientUnits="userSpaceOnUse" x1="0" y1="{INSET}" x2="0" y2="240">'
-            f'<stop offset="0" stop-color="{BLUE}" stop-opacity=".8"/><stop offset=".4" stop-color="#2F7BFF" stop-opacity=".6"/>'
-            '<stop offset=".74" stop-color="#5FA6FF" stop-opacity=".34"/><stop offset="1" stop-color="#8CC4FF" stop-opacity="0"/></linearGradient>'
+    (ax, ay), (bx, by) = _pt(QX0, 0, 0), _pt(QX1, 0, 0)
+    ux, uy = bx - ax, by - ay
+    ul = math.hypot(ux, uy)
+    nx_, ny_ = -uy / ul, ux / ul                                   # down from the waterline, square to it
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    defs = (f'<linearGradient id="tk-glass" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{TEAR}" y2="{H}">'
+            f'<stop offset="0" stop-color="{GLASS}" stop-opacity=".42"/><stop offset=".5" stop-color="{GLASS}" stop-opacity=".22"/>'
+            f'<stop offset="1" stop-color="{GLASS}" stop-opacity=".3"/></linearGradient>'
             f'<linearGradient id="tk-pool" gradientUnits="userSpaceOnUse" x1="0" y1="196" x2="0" y2="316">'
-            f'<stop offset="0" stop-color="{POOL}"/><stop offset=".5" stop-color="#A8D6FA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>'
+            f'<stop offset="0" stop-color="{POOL}"/><stop offset=".3" stop-color="{POOL}"/><stop offset=".68" stop-color="#A6E6E6"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>'
             f'<linearGradient id="tk-stub" gradientUnits="userSpaceOnUse" x1="{TEAR + 6}" y1="0" x2="{W}" y2="0">'
-            '<stop offset="0" stop-color="#63B0F6"/><stop offset=".5" stop-color="#B4D9FB"/><stop offset="1" stop-color="#F5FAFF"/></linearGradient>')
+            '<stop offset="0" stop-color="#46C6CE"/><stop offset=".5" stop-color="#AEE8E6"/><stop offset="1" stop-color="#F2FCFB"/></linearGradient>'
+            f'<linearGradient id="tk-fade" gradientUnits="userSpaceOnUse" x1="{n(mx)}" y1="{n(my)}" x2="{n(mx + nx_ * 120)}" y2="{n(my + ny_ * 150)}">'
+            '<stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#999"/><stop offset="1" stop-color="#000"/></linearGradient>'
+            f'<mask id="tk-refl" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#tk-fade)"/></mask>'
+            '<linearGradient id="tk-gold" gradientUnits="userSpaceOnUse" x1="346" y1="232" x2="518" y2="282">'
+            '<stop offset="0" stop-color="#A8752A"/><stop offset=".22" stop-color="#E2B95E"/><stop offset=".42" stop-color="#F8E3A4"/>'
+            '<stop offset=".6" stop-color="#C8963B"/><stop offset=".8" stop-color="#EBC46C"/><stop offset="1" stop-color="#A2702A"/></linearGradient>')
     return dict(
         id='ticket', anchor='ticket', no='05', name='Admit One', w=W, h=H, backing='clear', bleed=BLEED,
         art=''.join(art), defs=defs, cut=path(cut, 2), cut_shape=cut,
-        kind='The ticket', alt='Sticker 05: a clear souvenir ticket with a scalloped stub. Under the word WATERLOO, a quay of white houses '
-                               'with dark roofs runs into the distance; on the water, a goat paddles a cedar canoe past two Canada geese. '
-                               'The stub carries the CXC logo, a postmark with a pixel goat, the words ADMIT ONE and TICKET, and a barcode '
-                               'whose bars form a histogram.',
+        kind='The ticket', alt='Sticker 05: a clear souvenir ticket with a scalloped stub, its clear body rippled with flecks of light and '
+                               'shade. Under the word WATERLOO in outlined capitals, a quay of white houses with dark roofs runs into '
+                               'the distance, mirrored in turquoise water; on the water, a goat paddles a gold canoe past two Canada '
+                               'geese. The aqua stub, netted with the light on a pool floor, carries the CXC logo, a postmark with a '
+                               'pixel goat, the words ADMIT ONE and TICKET, and a barcode whose bars form a histogram.',
     )
