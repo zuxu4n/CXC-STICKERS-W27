@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_wheel']
+MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_wheel', 's08_night']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -135,15 +135,16 @@ def section(st, merch=False):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 2270, 1830
+PILE_W, PILE_H = 2440, 1980
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1537, 1519, 4, 1),
-    'goat': (1843, 1004, -6, 2),
-    'summit': (341, 782, 9, 3),
-    'detect': (1784, 382, -3, 4),
-    'ticket': (811, 277, -3, 5),
-    'brand': (458, 1394, 5, 6),
-    'wheel': (1043, 897, 7, 7),
+    'strata': (975, 1669, 4, 1),
+    'goat': (435, 1224, -6, 2),
+    'summit': (2103, 344, 9, 3),
+    'detect': (1351, 385, -3, 4),
+    'ticket': (1888, 1674, -3, 5),
+    'brand': (1211, 1060, 5, 6),
+    'wheel': (1964, 1027, 7, 7),
+    'night': (485, 480, -5, 8),
 }
 
 
