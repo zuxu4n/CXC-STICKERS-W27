@@ -27,16 +27,17 @@ with arcs that grow heavier toward its edge, and on its shoulder a cloud of rain
 paler cloud behind. Each lobe's curl leaves the cusp along the inner gold edge, peels away from it, winds in and
 ends in a round terminal. The planet at the bottom is a banded giant: rainbow foil engraved in blue along its
 latitudes, the lines crowded and heavier in its belts and in its shade, parted round one storm that turns in on
-itself as a single spiral. Across the lower left the sea rises the way the old wave screens paint it: a tall wave
-stands at the rim and curls to the right, the sea dips between rolling crests that lean the way they run, and a
-second tall wave rises out of the dip and curls back to the left, so that between them they hold the stars in a
-bowl; in front of the planet a breaker rolls across it. Each mass of water is its own blue, deeper toward the sea,
-and carries lines of rainbow foil that run with it, each a set depth under the crest it follows, measured through
-the water, so they climb a face into its curl and run down the slopes of a crest; they are heaviest near the top,
-where the light catches it, and the edge of each is a fine line of gold. Where a crest breaks it wears foam: a froth
-of small round pearl lobes, thickest in the middle of its run and thinning to nothing at both ends, with fingers that
-drip from its underside, longer ones that reach on over the water at its leading edge and curl under, small blue
-curls through the froth, and a gold edge round it all. Spray flies off the breaker in pearl drops.
+itself as a single spiral. Across the lower left the sea rises the way the old wave screens paint it, in layers
+laid one over the next: a tall wave stands at the rim and curls to the right under a heap of foam, the sea dips into
+peaks that crowd in front of one another, and a second tall wave rises beside the moon and curls back to the left,
+so that between them they hold the stars in a bowl; in front of the planet a breaker rolls in from the rim and curls
+over. Each layer is a wash of blue ink, lit along its crest and deepening toward its foot, and again just above
+whatever stands in front of it, and is drawn in fine strands of rainbow foil that run from its top edge down to its
+base: up a tall wave from its foot into the lip, along a peak as nested chevrons that flatten as they go down. Where a
+layer narrows its strands drop out one by one, so those that stay keep their spacing and run on into the crest. The
+foam is pearl: heaps of round lobes of every size, laced at the rim and thickest where the wave breaks, with fingers
+that drip from it and others that reach on over the water and curl under, splashes and drops flung ahead, a pale
+shade low in each heap, and long blue lines that sweep along the crowns and wind into curls.
 
 The flat artwork stands the foils in with gradients. build() also returns the silhouettes the live page (night.html)
 lights each foil through, and the embossed lines it lifts.
@@ -54,7 +55,6 @@ from shapely import affinity, contains_xy
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 from skimage import measure
-from skimage.graph import MCP_Geometric
 
 import lib
 from lib import C, logo_d, logo_shape, n, pixel_goat
@@ -385,47 +385,61 @@ def great_path(c, bearing, length, k=16, centre=MC, radius=MR):
 
 
 # ── the sea ───────────────────────────────────────────────────────────────────────────────
-# The sea fills the lower left the way a wave screen does: a tall wave stands at the left edge and curls toward the
-# middle, crowned in foam; a second stands where the planet meets the moon and curls back toward the first; between
-# them the sea drops into rolling peaks, the low point of the bowl where the stars show through; and in front of the
-# planet the near sea breaks in foam along the rim. Each mass of water is cut with lines that run with it: in the
-# tall waves they follow the face up into the curl, in the rolling ones they follow the peaks, the way a brush
-# follows the water.
-# For each mass, back to front: its top edge, as runs of points the line passes through (a new run is a corner); the
-# stretch of that edge its lines run with (from, to: points on it), all of it if none; the gap between its lines;
-# its ink; and its foam: caps on its crests (from, to, depth, lobe size), and spray (where, how far, how many).
+# The sea fills the lower left the way the old wave screens paint it, in layers laid one over the next: a tall wave
+# stands at the rim and curls toward the middle under a heap of foam; a second rises beside the moon and curls back
+# toward it; between them the sea drops into peaks that crowd in front of one another, the low point of the bowl where
+# the stars show through; and in front of the planet a breaker rolls in from the rim and curls over.
+# Each layer is a sheet of water between its top edge and its base, and is drawn in strands that run from the one to
+# the other: up a tall wave from its foot into the lip, along a peak as nested chevrons that flatten as they go down.
+# Where a layer narrows its strands drop out one by one, so those that stay keep their spacing and run on into the
+# crest.
+# For each layer, back to front: its top edge and its base, as runs of points the curves pass through, run for run
+# (a new run is a corner, and each run of the edge is matched to the same run of the base); the spacing of its
+# strands; its wash (crest, upper, deep) and how far down it deepens; whether it stands in front of the planet; and
+# its foam: where on the top edge it lies (from, to), how big its heaps are and how deep they pile, which way it
+# breaks (1 to the right, -1 to the left), how many fingers reach out at the leading end and how far, how many
+# splashes and drops it throws, and where along it the foam is thickest.
 SEA = (
-    dict(edge=(((372, 720), (356, 650), (340, 588), (326, 536), (310, 502), (292, 484), (274, 478), (258, 482),
-                (246, 492), (241, 506), (244, 518)),
-               ((244, 518), (250, 510), (258, 506), (265, 512), (264, 530), (254, 552), (238, 572), (214, 588),
-                (188, 598), (160, 606))),
-         surf=((310, 502), (160, 606)), gap=6.2, tone='right',
-         caps=(dict(at=((312, 504), (245, 495)), depth=13, lobe=3.6, claws=(4, 115, 9)),)),
-    dict(edge=(((-30, 660), (-18, 520), (-6, 452), (12, 414), (34, 398), (58, 394), (78, 400), (92, 412), (98, 428),
-                (95, 442), (89, 450)),
-               ((89, 450), (84, 440), (76, 434), (68, 438), (63, 456), (61, 482), (64, 512), (74, 542), (92, 566),
-                (118, 582), (150, 592), (184, 600), (214, 620))),
-         surf=((12, 414), (214, 620)), gap=6.8, tone='left',
-         caps=(dict(at=((-6, 452), (97, 434)), depth=24, lobe=4.2, claws=(5, 70, 12)),)),
-    dict(edge=(((50, 650), (84, 606), (108, 580), (126, 566), (138, 559), (145, 564), (150, 577), (166, 585),
-                (188, 575), (206, 563), (218, 556), (225, 561), (230, 575), (246, 596), (268, 622), (300, 660)),),
-         gap=6.0, tone='mid',
-         caps=(dict(at=((114, 576), (149, 572)), depth=7, lobe=3.0, claws=(3, 60, 6)),
-               dict(at=((196, 570), (229, 569)), depth=7, lobe=3.0, claws=(3, 60, 6)))),
-    dict(edge=(((40, 690), (70, 650), (96, 624), (116, 612), (130, 605), (137, 611), (142, 623), (164, 628),
-                (186, 618), (204, 606), (216, 599), (223, 605), (228, 619), (252, 634), (296, 666), (340, 720)),),
-         gap=5.8, tone='low',
-         caps=(dict(at=((200, 609), (227, 612)), depth=6, lobe=2.8, claws=(2, 60, 5)),)),
-    dict(edge=(((50, 712), (80, 680), (106, 660), (128, 648), (150, 644), (168, 650), (180, 662), (184, 676)),
-               ((184, 676), (177, 671), (171, 676), (172, 690), (184, 704), (204, 712), (226, 712), (244, 704),
-                (256, 697), (266, 699), (272, 710)),
-               ((272, 710), (284, 728), (302, 750), (330, 776), (360, 800))),
-         gap=6.4, tone='near',
-         caps=(dict(at=((98, 666), (184, 672)), depth=17, lobe=3.8, claws=(5, 80, 11)),
-               dict(at=((240, 706), (272, 708)), depth=8, lobe=3.0, claws=(3, 70, 7))),
-         spray=(((200, 664), 26, 12), ((280, 694), 20, 8))),
+    # the tall wave on the right, rising beside the moon and curling back to the left
+    dict(top=(((350, 800), (336, 720), (340, 650), (352, 590), (362, 545), (360, 508), (348, 486), (332, 475), (315, 472)),
+              ((315, 472), (298, 474), (282, 482), (268, 494), (260, 507), (257, 520))),
+         base=(((225, 720), (240, 660), (262, 610), (278, 570), (285, 540), (284, 522)),
+               ((284, 522), (279, 512), (271, 509), (263, 512), (257, 520))),
+         gap=6.0, wash=('#5F92E4', '#2C5CC0', '#13358A'), deep=230,
+         foam=(dict(at=((356, 498), (257, 520)), size=7.0, lead=-1, claws=5, heap=2.4, spikes=4, drops=10),)),
+    # the tall wave on the left, standing at the rim and curling to the right
+    dict(top=(((-40, 760), (-28, 640), (-14, 540), (0, 470), (14, 428), (30, 405), (46, 396)),
+              ((46, 396), (66, 396), (82, 403), (92, 416), (95, 430))),
+         base=(((170, 700), (120, 640), (88, 585), (72, 530), (68, 490), (71, 464)),
+               ((71, 464), (76, 450), (83, 441), (90, 436), (95, 430))),
+         gap=6.0, wash=('#5487E2', '#2755BC', '#102E80'), deep=260,
+         foam=(dict(at=((4, 452), (95, 430)), size=8.5, lead=1, claws=5, reach=0.7, heap=2.8, spikes=4, drops=12),)),
+    # the dip between them: three swells, each running up into crests that lean the way they go
+    dict(top=(((150, 600), (180, 572), (200, 556), (214, 548), (222, 546), (228, 552), (236, 566), (250, 580), (270, 600)),),
+         base=(((150, 640), (210, 610), (270, 640)),),
+         gap=5.0, wash=('#6A9BE8', '#3A6ED0', '#2149A6'), deep=45,
+         foam=(dict(at=((208, 552), (232, 556)), size=2.6, claws=3, reach=0.8, heap=1.0, spikes=1, drops=3),)),
+    dict(top=(((40, 640), (75, 600), (105, 572), (130, 552), (146, 540), (156, 536), (163, 541), (170, 556), (188, 563),
+               (208, 562), (222, 566), (236, 570), (243, 576), (250, 586), (270, 604), (300, 636), (330, 680)),),
+         base=(((40, 690), (100, 650), (170, 630), (240, 640), (300, 670), (330, 700)),),
+         gap=5.0, wash=('#6496E6', '#3468CC', '#1D46A4'), deep=62,
+         foam=(dict(at=((128, 553), (168, 551)), size=4.2, claws=4, reach=0.9, heap=1.6, spikes=3, drops=6),)),
+    dict(top=(((30, 700), (70, 650), (100, 620), (122, 604), (134, 598), (142, 602), (150, 616), (172, 622), (196, 610),
+               (214, 598), (224, 594), (232, 600), (238, 614), (260, 630), (300, 660), (330, 700)),),
+         base=(((30, 740), (120, 700), (220, 690), (330, 740)),),
+         gap=5.0, wash=('#5A8DE2', '#2D60C4', '#183F9C'), deep=52,
+         foam=(dict(at=((204, 604), (236, 606)), size=3.4, claws=3, reach=0.8, heap=1.3, spikes=2, drops=4),)),
+    # in front of the planet, a breaker rolling in from the rim and curling over
+    dict(top=(((100, 740), (124, 702), (150, 676), (180, 660), (208, 652)),
+              ((208, 652), (236, 655), (258, 666), (272, 684), (274, 702), (266, 714))),
+         base=(((262, 800), (240, 772), (226, 748), (222, 728), (228, 714)),
+               ((228, 714), (240, 706), (254, 704), (264, 708), (266, 714))),
+         gap=5.5, wash=('#5A90E8', '#2755BE', '#0E2C78'), deep=120, front=True,
+         foam=(dict(at=((176, 662), (266, 714)), size=7.0, claws=5, heap=2.4, spikes=4, drops=12, peak=0.75),)),
 )
-N_BACK = 4                                 # the first four stand behind the planet, the last in front of it
+LOGO_SH = logo_shape(LX, LY, LW).buffer(0)
+CREST = '#78A8F0'                          # the light along every crest, above its wash
+DEEP = '#0B2470'                           # the shade a layer takes just above whatever stands in front of it
 
 
 def spline(pts, k=12):
@@ -438,29 +452,84 @@ def spline(pts, k=12):
     return np.vstack(out + [P[-2][None]])
 
 
-def _near(e, p):
-    return int(np.argmin(np.hypot(e[:, 0] - p[0], e[:, 1] - p[1])))
+def _cum(P):
+    return np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
 
 
-def make_mass(spec, i):
-    """A mass of water: its edge, its body, the stretch of edge its lines run with, and its foam."""
-    runs = [spline(r) for r in spec['edge']]
-    e = np.vstack([runs[0]] + [r[1:] for r in runs[1:]])
-    body = Polygon(np.vstack([e, [(e[-1][0], 900), (e[0][0], 900)]])).buffer(0)
-    a, b = (_near(e, p) for p in spec['surf']) if 'surf' in spec else (0, len(e) - 1)
-    m = dict(spec, i=i, e=e, body=body, surf=e[min(a, b):max(a, b) + 1])
-    m['foam'] = [foam_cap(m, **c, seed=7 * i + k) for k, c in enumerate(spec.get('caps', ()))]
-    m['spray'] = [d for k, s_ in enumerate(spec.get('spray', ())) for d in spray(m, *s_, seed=11 * i + k)]
-    m['shape'] = unary_union([body] + [f[0] for f in m['foam']])
-    return m
+def _even(P, n):
+    """n points evenly along a polyline."""
+    P = np.asarray(P, float)
+    c = _cum(P)
+    t = np.linspace(0, c[-1], n)
+    return np.column_stack([np.interp(t, c, P[:, 0]), np.interp(t, c, P[:, 1])])
 
 
-def _out(m, j):
-    """The way out of the water at point j of a mass's edge."""
-    e = m['e']
-    t = e[min(j + 2, len(e) - 1)] - e[max(j - 2, 0)]
-    o = np.array([t[1], -t[0]]) / (np.hypot(*t) + 1e-9)
-    return o if not m['body'].contains(Point(*(e[j] + o * 1.5))) else -o
+def make_layer(spec, i):
+    """A layer of the sea: its top edge and base, matched point for point run by run, its body between them, and
+    its foam."""
+    T, B = [], []
+    for tr, br in zip(spec['top'], spec['base']):
+        t, b = spline(tr, 16), spline(br, 16)
+        k = int(max(_cum(t)[-1], _cum(b)[-1]) / 0.6) + 2
+        t, b = _even(t, k), _even(b, k)
+        T.append(t if not T else t[1:])
+        B.append(b if not B else b[1:])
+    T, B = np.vstack(T), np.vstack(B)
+    body = Polygon(np.vstack([T, B[::-1]])).buffer(0)
+    foam = [white_water(T, body, seed=31 * i + k, **f) for k, f in enumerate(spec.get('foam', ()))]
+    for f in foam:                                   # no drop flies nearer the logo than the sea itself comes
+        f['drops'] = [d for d in f['drops'] if Point(d[0], d[1]).distance(LOGO_SH) > 24 + d[2]]
+    return dict(spec, i=i, T=T, B=B, body=body, foam=foam, shape=unary_union([body] + [f['shape'] for f in foam]),
+                drops=[d for f in foam for d in f['drops']])
+
+
+def _spread(n):
+    """Strands 1 to n-1 in the order they are kept as a layer narrows: each next the one farthest from those
+    already kept, so that whatever number stay, they stay evenly spread."""
+    kept, rank = [0, n], {}
+    left = list(range(1, n))
+    while left:
+        k = max(left, key=lambda k: (min(abs(k - c) for c in kept), -abs(k - n / 2)))
+        rank[k] = len(rank)
+        kept.append(k)
+        left.remove(k)
+    return rank
+
+
+def _ribbon(p, w, entry=4.0):
+    """A line of width w along p as a closed outline, coming to a point at both ends."""
+    s_ = _cum(p)
+    w = w * np.clip(np.minimum(s_, s_[-1] - s_) / entry, 0, 1) ** 0.6
+    tg = np.gradient(p, axis=0)
+    tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-9
+    nrm = np.column_stack([-tg[:, 1], tg[:, 0]]) * (w / 2)[:, None]
+    return np.vstack([p + nrm, (p - nrm)[::-1]])
+
+
+def sea_strands(m, show, w0=1.0, w1=0.7, keep=0.85):
+    """The strands of a layer, as filled outlines cut to where it shows: as many as fit at its widest, blended from
+    the top edge to the base, each a little finer the deeper it lies; where the layer narrows they drop out in the
+    order _spread gives, so the spacing holds."""
+    T, B, gap = m['T'], m['B'], m['gap']
+    d = np.hypot(*(B - T).T)
+    n = max(2, int(math.ceil(d.max() / gap)))
+    rank = _spread(n)
+    clip = show.buffer(0.3)
+    out = []
+    for k in range(1, n):
+        t = k / n
+        P = T + (B - T) * t
+        on = rank[k] < d / (gap * keep) - 1.0
+        idx = np.flatnonzero(np.diff(np.concatenate([[0], on.astype(int), [0]])))
+        for i0, i1 in zip(idx[::2], idx[1::2]):
+            if i1 - i0 < 6:
+                continue
+            q = P[i0:i1]
+            g = Polygon(_ribbon(q, np.full(len(q), w0 + (w1 - w0) * t))).buffer(0)
+            if not g.intersects(clip):
+                continue
+            out.append(g if clip.contains(g) else g.intersection(clip))
+    return unary_union(out).simplify(0.05)
 
 
 def _claw(p0, heading, length, width, turn, bead):
@@ -477,127 +546,100 @@ def _claw(p0, heading, length, width, turn, bead):
     return unary_union([Polygon(np.vstack([pts + nrm, (pts - nrm)[::-1]])).buffer(0), Point(*pts[-1]).buffer(bead, quad_segs=12)])
 
 
-def foam_cap(m, at, depth, lobe, claws=None, seed=0):
-    """Foam on a crest, between two points of its edge: a froth of small round lobes, a row riding the edge and more
-    heaped under it, thickest in the middle of its run and thinning to nothing at both ends; fingers that drip from
-    its underside and lean the way the wave is going; and at its leading end longer fingers that reach on over the
-    water and curl under. Inside it the froth is drawn in small blue curls, the way the old wave screens draw it.
-    Returns its shape, its curls and their terminals."""
+def white_water(T, body, at, size, seed, lead=1, claws=4, reach=1.0, drips=0.35, spikes=3, drops=10, heap=1.6,
+                peak=0.7):
+    """Foam on a stretch of a layer's top edge: heaps of round lobes of every size, thickest toward the leading end
+    and rising a little above the water, laced at their rim with small ones; fingers that drip from its underside;
+    at its leading end longer fingers that reach on over the water and curl under; splashes flung up off its top and
+    drops beyond. Inside, a pale shade lies low in each big heap, the light being above, and a few long lines sweep
+    in along the crowns and wind into curls. Returns its shape, shade, swirls and drops."""
     rng = np.random.default_rng(seed)
-    e = m['e']
-    lead = _near(e, at[1])
-    a, b = sorted((_near(e, at[0]), lead))
-    cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(e, axis=0).T))])
-    L = cum[b] - cum[a]
-    lobes, fingers = [], []
-    s_, k_f = 0.0, 0
+    i0, i1 = sorted(int(np.argmin(np.hypot(T[:, 0] - p[0], T[:, 1] - p[1]))) for p in at)
+    seg = T[i0:i1 + 1]
+    sc = _cum(seg)
+    L = sc[-1]
+    ahead = lead * (seg[-1][0] - seg[0][0]) >= 0               # the leading end is the far end of the stretch
+
+    def where(s_):
+        j = int(np.clip(np.searchsorted(sc, s_), 0, len(seg) - 1))
+        tg = seg[min(j + 3, len(seg) - 1)] - seg[max(j - 3, 0)]
+        tg = tg / (np.hypot(*tg) + 1e-9)
+        o = np.array([tg[1], -tg[0]])
+        return seg[j], tg, (-o if body.contains(Point(*(seg[j] + o * 1.2))) else o)
+
+    pw = math.log(0.5) / math.log(peak)
+
+    def thick(u):
+        u = u if ahead else 1 - u
+        return math.sin(math.pi * min(1.0, u ** pw)) ** 0.6 if u < 1 else 0.25
+
+    lobes, parts, bigs = [], [], []
+    s_ = 0.0
     while s_ <= L:
-        j = min(b, a + int(np.searchsorted(cum[a:b + 1] - cum[a], s_)))
-        f = s_ / max(L, 1e-9)
-        th = math.sin(math.pi * min(1.0, max(0.0, f))) ** 0.7
-        o = _out(m, j)
-        fw = e[min(j + 2, len(e) - 1)] - e[max(j - 2, 0)]
-        fw = fw / (np.hypot(*fw) + 1e-9) * (1 if lead == b else -1)            # along the edge, toward the lead
-        r_top = lobe * (0.7 + 0.55 * rng.uniform()) * (0.3 + 0.7 * th)
-        lobes.append((*(e[j] - o * r_top * 0.3), r_top))
-        d_ = depth * th
-        k_ = 1
-        while d_ > lobe * 0.8 * k_:
-            r_ = lobe * (0.5 + 0.5 * rng.uniform())
-            c_ = e[j] - o * (lobe * 0.8 * k_ + rng.uniform(-0.3, 0.3) * lobe) + fw * rng.uniform(-0.5, 0.5) * lobe
-            lobes.append((*c_, r_))
-            k_ += 1
-        # a finger drips from the underside every so often, leaning toward the lead
-        if depth >= 12 and th > 0.35 and rng.uniform() < 0.5:
-            k_f += 1
-            hd = -o * 0.75 + fw * 0.65
-            ln = lobe * (1.3 + 1.2 * rng.uniform()) * (0.6 + 0.4 * th)
-            fingers.append(_claw(e[j] - o * max(d_, lobe) * 0.95, math.atan2(hd[1], hd[0]), ln, ln * 0.34,
-                                 1.7 * (1 if lead == b else -1) * (1 if fw[0] * o[1] - fw[1] * o[0] < 0 else -1), ln * 0.1))
-        s_ += max(1.0, r_top * (1.1 + 0.4 * rng.uniform()))         # close enough that each lobe meets the next
-    if claws:
-        n_, hd, ln = claws
-        o = _out(m, lead)
-        for c in range(n_):
-            f = c / max(1, n_ - 1)
-            h_ = math.radians(hd) + (f - 0.5) * 1.2
-            ln_ = ln * (0.7 + 0.5 * rng.uniform()) * (1 - 0.35 * f)
-            fingers.append(_claw(e[lead] - o * (1.5 + depth * 0.4 * f), h_, ln_, ln_ * 0.3, 1.9, ln_ * 0.09))
-    shape = unary_union([Point(x, y).buffer(r, quad_segs=12) for x, y, r in lobes] + fingers)
-    shape = unary_union([Polygon(pg.exterior) for pg in polys(shape.buffer(0.5, quad_segs=8).buffer(-0.5, quad_segs=8))])
-    # the curls: in lobes spread through the froth, none too near another, each winding in from its rim
-    curls, beads, taken = [], [], []
-    for x, y, r in sorted(lobes, key=lambda q: -q[2]):
-        if r < lobe * 0.6 or any(math.dist((x, y), q) < r * 1.5 for q in taken):
+        p, tg, o = where(s_)
+        th = thick(s_ / L)
+        r = size * (0.28 + 0.72 * th) * float(np.clip(rng.lognormal(0, 0.28), 0.6, 1.6))
+        c0 = p + o * r * 0.15
+        lobes.append((*c0, r))
+        bigs.append((*c0, r))
+        k = 1
+        while k * size * 0.75 < size * heap * th:
+            c = p - o * (k * size * 0.75 + rng.uniform(-0.25, 0.25) * size) + tg * rng.uniform(-0.6, 0.6) * size
+            rr = size * float(np.clip(rng.lognormal(-0.35, 0.3), 0.35, 1.1)) * (0.6 + 0.4 * th)
+            lobes.append((*c, rr))
+            bigs.append((*c, rr))
+            k += 1
+        for _ in range(3):
+            ang = rng.uniform(-1.4, 1.4)
+            v = o * math.cos(ang) + tg * math.sin(ang)
+            lobes.append((*(c0 + v * r * 0.9), r * rng.uniform(0.18, 0.36)))
+        if drips and th > 0.35 and rng.uniform() < drips:
+            hd = -o * 0.8 + tg * (1 if ahead else -1) * 0.6
+            ln = size * rng.uniform(1.0, 1.8) * (0.6 + 0.4 * th)
+            parts.append(_claw(p - o * size * heap * th * 0.85, math.atan2(hd[1], hd[0]), ln, ln * 0.36, lead * 1.7, ln * 0.1))
+        s_ += r * rng.uniform(0.7, 1.0)
+    p, tg, o = where(L if ahead else 0.0)
+    fwd = tg if ahead else -tg
+    for c in range(claws):
+        f = c / max(1, claws - 1)
+        h = math.atan2(fwd[1], fwd[0]) - lead * (0.7 - 1.25 * f)
+        ln = size * reach * rng.uniform(1.7, 2.5) * (1 - 0.35 * f)
+        parts.append(_claw(p - o * size * (0.2 + 0.9 * f), h, ln, ln * 0.34, lead * 2.3, ln * 0.09))
+    for c in range(spikes):
+        u = rng.uniform(0.4, 0.95)
+        p, tg, o = where(L * (u if ahead else 1 - u))
+        h = math.atan2(o[1], o[0]) + lead * rng.uniform(0.35, 0.9)
+        ln = size * rng.uniform(1.1, 2.0)
+        parts.append(_claw(p + o * size * 0.4, h, ln, ln * 0.26, lead * 1.1, ln * 0.08))
+    dl = []
+    for c in range(drops):
+        u = rng.uniform(0.5, 1.0)
+        p, tg, o = where(L * (u if ahead else 1 - u))
+        v = o * rng.uniform(0.5, 1.1) + fwd * rng.uniform(0.2, 1.3)
+        dl.append((*(p + v * size * rng.uniform(1.4, 2.8)), rng.uniform(0.45, 1.15)))
+    shape = unary_union([Point(x, y).buffer(r, quad_segs=10) for x, y, r in lobes] + parts).buffer(0.4).buffer(-0.4)
+    shape = unary_union([Polygon(pg.exterior) for pg in polys(shape)]).simplify(0.06)
+    shade = []
+    for x, y, r in bigs:
+        if r >= size * 0.75:
+            shade.append(Point(x, y).buffer(r * 0.95, quad_segs=10).difference(
+                Point(x - lead * 0.2 * r, y - 0.45 * r).buffer(r * 0.98, quad_segs=10)))
+    shade = unary_union(shade).intersection(shape.buffer(-0.8)).simplify(0.06)
+    swirls, taken = [], []
+    for x, y, r in sorted(bigs, key=lambda q: -q[2]):
+        if r < size * 0.7 or any(math.dist((x, y), q) < r * 2.2 for q in taken) or rng.uniform() > 0.75:
             continue
         taken.append((x, y))
-        a0 = rng.uniform(0, 2 * math.pi)
-        sg = 1 if rng.uniform() < 0.5 else -1
-        t = np.linspace(0, 1, 60)
-        rad = r * (0.72 - 0.55 * t)
-        ang = a0 + sg * t * 2 * math.pi * 1.05
-        curls.append(np.column_stack([x + rad * np.cos(ang), y + rad * np.sin(ang)]))
-        beads.append((x, y, max(0.45, r * 0.12)))
-    return shape, curls, beads
-
-
-def spray(m, at, reach, n_, seed=0):
-    """Spray thrown from a breaking crest: drops of a few sizes, thicker near the crest."""
-    rng = np.random.default_rng(seed)
-    drops = []
-    for _ in range(n_ * 40):
-        if len(drops) >= n_:
-            break
-        t = rng.uniform() ** 1.3
-        ang = rng.uniform(-math.pi, 0)
-        p_ = np.array(at, float) + reach * t * np.array([math.cos(ang), math.sin(ang) * 0.8])
-        r = 1.0 + 1.6 * rng.uniform() * (1 - 0.6 * t)
-        if m['body'].buffer(1.5).contains(Point(*p_)) or any(math.dist(p_, q[:2]) < r + q[2] + 1.6 for q in drops):
-            continue
-        drops.append((p_[0], p_[1], r))
-    return drops
-
-
-def sea_lines(m, show, res=3.0):
-    """The lines that run with a mass of water: each a set depth under the stretch of edge it follows, measured
-    through the water, so they follow a face up into its curl and a peak down its slopes. Heaviest just under the
-    edge, thinning as they go down into the sea; cut where the mass is hidden, a little past, so they run under what
-    stands in front."""
-    gap = m['gap']
-    x0, y0, x1, y1 = m['body'].intersection(CUT).bounds
-    x0, y0, x1, y1 = x0 - 4, y0 - 4, x1 + 4, y1 + 4
-    nx, ny = int((x1 - x0) * res) + 1, int((y1 - y0) * res) + 1
-    gx, gy = x0 + np.arange(nx) / res, y0 + np.arange(ny) / res
-    GX, GY = np.meshgrid(gx, gy)
-    water = contains_xy(m['body'], GX, GY)
-    surf = _along(m['surf'], int(LineString(m['surf']).length * res * 3))
-    ci, ri = np.round((surf[:, 0] - x0) * res).astype(int), np.round((surf[:, 1] - y0) * res).astype(int)
-    ok = (ci >= 0) & (ci < nx) & (ri >= 0) & (ri < ny)
-    cost = np.where(water, 1.0, np.inf)
-    cost[ri[ok], ci[ok]] = 1.0
-    depth, _ = MCP_Geometric(cost).find_costs(list(zip(ri[ok], ci[ok])))
-    # smoothed within the water alone, so that the dry ground round it does not pull the depth up at its edges
-    wet = np.isfinite(depth)
-    depth = (gaussian_filter(np.where(wet, depth, 0.0), 2.2 * res)
-             / np.maximum(gaussian_filter(wet.astype(float), 2.2 * res), 1e-6) / res)
-    light = 0.55 + 0.9 * np.exp(-depth / 22.0)
-    f = np.where(water & contains_xy(show.buffer(3), GX, GY), depth / gap, np.nan)
-    runs = []
-    for lev in np.arange(0.7, np.nanmax(f), 1.0):
-        for cnt in measure.find_contours(f, lev):
-            if len(cnt) > 6:
-                runs.append(np.column_stack([x0 + cnt[:, 1] / res, y0 + cnt[:, 0] / res]))
-
-    def width_at(q):
-        return map_coordinates(light, [(q[:, 1] - y0) * res, (q[:, 0] - x0) * res], order=1, mode='nearest')
-    return ribbon_d(runs, width_at, ds=1.0, w_min=0.16, entry=5, simplify=0.12)
-
-
-def _along(p, k):
-    """k points evenly along a polyline."""
-    s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
-    t = np.linspace(0, s_[-1], k)
-    return np.column_stack([np.interp(t, s_, p[:, 0]), np.interp(t, s_, p[:, 1])])
+        a0 = math.atan2(-1, -lead * 0.4) + rng.uniform(-0.4, 0.4)       # it comes in along the crown, from behind
+        t = np.linspace(0, 1, 70)
+        rad = r * (0.78 - 0.6 * t ** 0.8)
+        ang = a0 + lead * t * 2 * math.pi * 1.15
+        sp = np.column_stack([x + rad * np.cos(ang), y + rad * np.sin(ang)])
+        back = np.array([-math.sin(a0) * lead, math.cos(a0) * lead])
+        v = np.linspace(1, 0, 12)
+        tail = sp[0] - np.outer(v ** 1.2, back) * r * 0.9 + np.outer(v ** 2, [0, 1]) * r * 0.25
+        swirls.append(np.vstack([tail[:-1], sp]))
+    return dict(shape=shape, shade=shade, swirls=swirls, drops=dl)
 
 
 # ── clouds ────────────────────────────────────────────────────────────────────────────────
@@ -926,9 +968,11 @@ def build():
     # the waves and the clouds are built now, drawn later, so the stars know where they will be
     planet_vis = PLANET.intersection(CUT)
 
-    sea = [make_mass(m, i) for i, m in enumerate(SEA)]
+    sea = [make_layer(m, i) for i, m in enumerate(SEA)]
+    sea_back = [m for m in sea if not m.get('front')]
+    sea_front = [m for m in sea if m.get('front')]
     # the stars keep out of the sea, and of a little sky round it
-    wave_shape = unary_union([m['shape'] for m in sea] + [Point(x, y).buffer(r + 2) for m in sea for x, y, r in m['spray']]).buffer(3)
+    wave_shape = unary_union([m['shape'] for m in sea] + [Point(x, y).buffer(r + 2) for m in sea for x, y, r in m['drops']]).buffer(3)
     # the cloud sits on the white body's left shoulder, over the wheel's limb; a paler one stands behind it
     cl_back = cloud(664, 262, 1.0, [(0, 0, 17, 200, 1.1), (26, -12, 21, 210, 1.2), (54, -4, 17, 230, 1.1), (74, 8, 12, 0, 0),
                                     (12, 12, 13, 0, 0), (40, 12, 14, 0, 0)])
@@ -1128,63 +1172,68 @@ def build():
 
     # ── 6 · the sea: it fills the lower left and breaks over the planet ──────────────────
     DEFS.append(f'<clipPath id="wave-cut"><circle cx="400" cy="400" r="{R - RIM}"/></clipPath>')
-    # Cut from the sticker's own foils: the water deep blue, lighter toward its edge and darker in the trough, as a
-    # wash of ink settles; its lines rainbow foil; its edges a fine line of gold; its foam and spray pearl, edged and
-    # curled in gold as the clouds are.
+    # Cut from the sticker's own foils: each layer's water an ink wash, lit along its crest and deepening toward its
+    # foot, and deeper again just above whatever stands in front of it, as a wash settles where two strokes meet; its
+    # strands and its edge rainbow foil, cut fine enough that they read as white lines; its foam and drops pearl,
+    # shaded and swirled in pale and mid blue.
     DEFS.append('<linearGradient id="g-wave-holo" x1="0" y1="400" x2="360" y2="800" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#8FD6F4"/><stop offset=".22" stop-color="#93B4F8"/><stop offset=".42" stop-color="#ABA6F4"/>'
-                '<stop offset=".56" stop-color="#E4B3E3"/><stop offset=".7" stop-color="#9EE0EC"/><stop offset="1" stop-color="#8DB9F7"/></linearGradient>')
+                '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#EAF2FF"/><stop offset=".45" stop-color="#F3EEFF"/>'
+                '<stop offset=".65" stop-color="#E8FAF8"/><stop offset=".85" stop-color="#F0F5FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>')
     DEFS.append('<linearGradient id="g-wave" x1="0" y1="0" x2="1" y2="1">'
-                '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F6F4FD"/>'
-                '<stop offset=".75" stop-color="#F0F8FA"/><stop offset="1" stop-color="#FBF3F6"/></linearGradient>')
-    DEFS.append('<linearGradient id="g-gold-w" x1="0" y1="400" x2="360" y2="800" gradientUnits="userSpaceOnUse">'
-                '<stop offset="0" stop-color="#a87526"/><stop offset=".25" stop-color="#dcaa4c"/><stop offset=".45" stop-color="#f3d991"/>'
-                '<stop offset=".65" stop-color="#c99434"/><stop offset=".85" stop-color="#e6bd66"/><stop offset="1" stop-color="#9a6a22"/></linearGradient>')
-    TONES = dict(right=('#4170E2', '#1B3EA6'), left=('#3363DC', '#0F2E90'), mid=('#2550C6', '#0D2A80'),
-                 low=('#3D6CE0', '#183BA0'), near=('#2C58D4', '#09216A'))
-    for tone, (c0, c1) in TONES.items():
-        DEFS.append(f'<linearGradient id="g-sea-{tone}" x1="0" y1="0" x2=".15" y2="1">'
-                    f'<stop offset="0" stop-color="{c0}"/><stop offset=".7" stop-color="{c1}"/></linearGradient>')
+                '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F8F7FD"/>'
+                '<stop offset=".75" stop-color="#F3F9FB"/><stop offset="1" stop-color="#FCF6F8"/></linearGradient>')
     inside = Point(CX, CY).buffer(R - RIM, quad_segs=128)
+    W_EDGE = 1.1                           # the line along each layer's top edge
+    W_SWIRL = 0.6
 
     def foam_d(fm):
-        shape, curls, beads = fm
-        sd = shape_d(shape)
-        cut = unary_union([curl_d(c_, 0.22, 0.55, b_[2]) for c_, b_ in zip(curls, beads)]).intersection(shape.buffer(-0.4))
-        cud = shape_d(cut)
-        w_out = 0.7
-        return (f'<path d="{sd}" fill="url(#g-wave)"/><path d="{cud}" fill="#3A6BDE"/>'
-                f'<path d="{sd}" stroke="url(#g-gold-w)" stroke-width="{w_out}" fill="none" stroke-linejoin="round"/>',
-                sil_f(sd, 'pearl') + sil_f(cud) + sil_s(sd, w_out, 'gold'))
+        sd, hd = shape_d(fm['shape']), shape_d(fm['shade'])
+        wd = ''.join(pts_d(c_) for c_ in fm['swirls'])
+        dd = ''.join(circle_d(x, y, r) for x, y, r in fm['drops'])
+        return (f'<path d="{sd}" fill="url(#g-wave)" stroke="#C9D9F1" stroke-width=".45" stroke-linejoin="round"/>'
+                f'<path d="{hd}" fill="#DCE7F7"/>'
+                f'<path d="{wd}" fill="none" stroke="#6C93DA" stroke-width="{W_SWIRL}" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<path d="{dd}" fill="url(#g-wave)" stroke="#C9D9F1" stroke-width=".35"/>',
+                sil_f(sd, 'pearl') + sil_s(sd, 0.45) + sil_f(hd) + sil_s(wd, W_SWIRL) + sil_f(dd, 'pearl') + sil_s(dd, 0.35))
 
-    def draw_sea(group):
+    def draw_sea(group, behind=()):
         art, sil = [], []
         for m in group:
-            front = unary_union([n_['shape'] for n_ in sea[m['i'] + 1:]] + ([planet_vis] if m['i'] < N_BACK else []))
+            later = [n_ for n_ in group if n_['i'] > m['i']]
+            front = unary_union([n_['shape'] for n_ in later] + list(behind))
             show = m['body'].difference(front).intersection(inside)
             if show.is_empty:
                 continue
+            x0, y0, x1, y1 = show.bounds
+            c0, c1, c2 = m['wash']
+            DEFS.append(f'<linearGradient id="g-sea-{m["i"]}" x1="0" y1="{f2(y0)}" x2="0" y2="{f2(y0 + m["deep"])}" gradientUnits="userSpaceOnUse">'
+                        f'<stop offset="0" stop-color="{CREST}"/><stop offset=".12" stop-color="{c0}"/>'
+                        f'<stop offset=".5" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient>')
             bd = shape_d(show)
-            ld = sea_lines(m, show)
-            ed = lines_d(LineString(m['e']).difference(front.buffer(0.2)).intersection(inside))
-            w_ed = 0.7
-            art.append(f'<path d="{bd}" fill="url(#g-sea-{m["tone"]})"/><path d="{ld}" fill="url(#g-wave-holo)"/>'
-                       f'<path d="{ed}" stroke="url(#g-gold-w)" stroke-width="{w_ed}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
-            sil.append(sil_f(bd) + sil_f(ld, 'holo') + sil_s(ed, w_ed, 'gold'))
+            art.append(f'<path d="{bd}" fill="url(#g-sea-{m["i"]})"/>')
+            sil.append(sil_f(bd))
+            # the wash deepens in steps toward the edge of whatever stands in front
+            fb = unary_union([n_['body'] for n_ in later] + list(behind))
+            if not fb.is_empty:
+                for dist, op in ((16, .10), (10, .12), (5, .14), (2, .16)):
+                    band = fb.buffer(dist).difference(fb).intersection(show)
+                    if not band.is_empty:
+                        art.append(f'<path d="{shape_d(band)}" fill="{DEEP}" fill-opacity="{op}"/>')
+            sd = shape_d(sea_strands(m, show), 1)
+            edge = Polygon(_ribbon(m['T'], np.full(len(m['T']), W_EDGE), entry=6)).buffer(0)
+            ed = shape_d(edge.intersection(inside.difference(front)).simplify(0.05), 1)
+            art.append(f'<path d="{sd}{ed}" fill="url(#g-wave-holo)"/>')
+            sil.append(sil_f(sd + ed, 'holo'))
             for fm in m['foam']:
                 a_, s_ = foam_d(fm)
                 art.append(a_)
                 sil.append(s_)
-            if m['spray']:
-                spd = ''.join(circle_d(x, y, r) for x, y, r in m['spray'])
-                art.append(f'<path d="{spd}" fill="url(#g-wave)" stroke="url(#g-gold-w)" stroke-width=".4"/>')
-                sil.append(sil_f(spd, 'pearl') + sil_s(spd, 0.4, 'gold'))
         add(f'<g clip-path="url(#wave-cut)">{"".join(art)}</g>', ''.join(sil))
 
-    draw_sea(sea[:N_BACK])
+    draw_sea(sea_back, behind=[planet_vis])
 
     # ── 7 · the planet rising at the bottom: rainbow foil, engraved in blue ────────────────
-    pl_vis = planet_vis.difference(unary_union([m['shape'] for m in sea[N_BACK:]]).buffer(-3))
+    pl_vis = planet_vis.difference(unary_union([m['shape'] for m in sea_front]).buffer(-3))
     pl_d = shape_d(planet_vis)
     # a banded giant: lines of latitude round a tilted axis, crowded closer and cut heavier in its belts, heavier again
     # where the globe turns from the light, and parted round one storm, which turns in on itself as a single spiral
@@ -1247,7 +1296,7 @@ def build():
         f'<path d="{shape_d(pl_rim)}" fill="#ffffff" fill-opacity=".9"/></g>',
         sil_f(pl_d, 'holo') + sil_f(pl_lines) + sil_f(shape_d(pl_rim), 'pearl'))
 
-    draw_sea(sea[N_BACK:])
+    draw_sea(sea_front)
 
     # ── 8 · clouds: rainbow film, edged twice in gold, every lobe curled ───────────────────
     DEFS.append('<linearGradient id="g-cloud" x1="560" y1="250" x2="760" y2="370" gradientUnits="userSpaceOnUse">'
@@ -1336,9 +1385,9 @@ def build():
                                     'ringed in gold by the words CXC × HACKATHON × WATERLOO, with a '
                                     "rainbow band round its edge. Across it, the CXC logo in blue engraved with rippling rainbow lines and edged in gold, with a gold pixel goat. Behind it, a moon cut in white lines out of deep blue, with gold craters and one "
                                     'throwing white rays; a white body shading to gold at its edge, with a rainbow cloud edged in gold '
-                                    'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and a sea rising across the lower left: a tall wave curling right at the rim, rolling crests in a dip, a tall '
-                                    'wave curling back to the left, and a breaker in front of the planet, the water in deep blues with flowing '
-                                    'rainbow lines and gold edges, the crests capped with white foam full of small blue curls, with pearl spray, '
-                                    'all inside a thin blue rim.',
+                                    'and curled in gold resting on it; a banded rainbow planet engraved in blue, with one spiral storm; and a sea rising across the lower left in overlapping layers, like a Japanese wave screen: a tall wave curling '
+                                    'right at the rim, peaks crowding in a dip, a tall wave curling back to the left, and a breaker curling '
+                                    'over in front of the planet, the water in washes of blue drawn in fine white strands that sweep up into '
+                                    'each crest, the crests heaped with white foam swirled in blue and throwing drops, all inside a thin blue rim.',
         live=dict(sil=sil, emb=''.join(EMB)),
     )
