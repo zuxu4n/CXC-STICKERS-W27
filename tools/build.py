@@ -6,7 +6,7 @@
 
 Each sticker is a module, named in MODS, whose build() returns its artwork and its cut line.
 This file lays them into the page template (page.html): once together as a pile on the desk,
-then each one large, with its download buttons. A sticker printed in foils also returns what its
+then each one with its name, size and download buttons beside it. A sticker printed in foils also returns what its
 live view needs, and gets a page of its own from live.html, where the foils move with the light.
 
 Units everywhere are tenths of a millimetre: 10 units = 1 mm.
@@ -112,7 +112,7 @@ def live_file(st):
 
 
 def section(st, merch=False):
-    """One sticker, large, and its download buttons."""
+    """One sticker, with its name, size and download buttons beside it."""
     sid, name = st['id'], esc(st['name'])
     vx, vy, vw, vh = st['vb']
     shadow = '' if st.get('backing') == 'clear' else ' filter="url(#lift)"'
@@ -125,6 +125,7 @@ def section(st, merch=False):
   <div class="big"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg></div>
   <div class="tag">
     <h2><i>{st["no"]}</i>{name}</h2>
+    <p>{esc(st.get("kind", ""))} · {st["mm"][0]:.0f} × {st["mm"][1]:.0f} mm</p>
     <div class="dls">
       <button class="exp" type="button" data-dl="svg" data-id="{sid}" aria-label="Download {name} as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span>{DL_ICON}</button>
       <button class="exp" type="button" data-dl="png" data-id="{sid}" aria-label="Download {name} as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span>{DL_ICON}</button>

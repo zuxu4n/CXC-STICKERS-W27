@@ -19,7 +19,7 @@ No sticker carries a date or the name of a term, such as W27, so none of them go
 Only the stickers and their files.
 
 - The stickers lie in a pile at the top. Drag them around, or press one to jump to it. The clear ones are clear.
-- Below the pile, each sticker is shown large.
+- Below the pile, each sticker is shown with its name, its size and its download buttons beside it (under it on a phone).
 - Each one downloads as SVG (vector, in millimetres) or PNG (600 dpi, transparent), and Copy puts the SVG on the clipboard, which pastes into Figma as vectors.
 - 07 also opens in `night.html`, a live view of its foils: they catch the light as the pointer moves, the embossed stars rise and fall, and a close-up follows. Left alone, the light drifts by itself.
 

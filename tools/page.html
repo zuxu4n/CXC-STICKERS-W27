@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{#ALONE}}
 <title>CXC Stickers</title>
-<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box, a clear souvenir ticket to Waterloo with a canal quay on it, the goat again, standing on the logo, and a round silver foil star wheel of the sky over Waterloo, with an engraved moon, rainbow foil, woodblock waves and a gold-edged cloud. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. The foil one also opens on a page of its own where its foils catch the light as the pointer moves. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box, a clear souvenir ticket to Waterloo with a canal quay on it, the goat again, standing on the logo, and a round silver foil star wheel of the sky over Waterloo, with an engraved moon, rainbow foil, woodblock waves and a gold-edged cloud. The stickers lie in a pile you can drag, and below it each one is shown with its name, size and buttons beside it, to download it as SVG or PNG or to copy it as SVG. The foil one also opens on a page of its own where its foils catch the light as the pointer moves. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -24,7 +24,7 @@
 <!--
   CXC W27 · STICKERS
 
-  The stickers together, then each one large, with its files. Nothing else.
+  The stickers together, then each one with its files beside it. Nothing else.
   Grey desk, black buttons, CXC blue. Atkinson Hyperlegible Mono for the numbers, and Inter Tight 800
   standing in for Alte Haas Grotesk, as on the merch pages. Every letter on a sticker is outlined,
   so the artwork does not depend on a font.
@@ -45,12 +45,12 @@
 @font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:200 800;src:url(data:font/woff2;base64,{{FONT_MONO}}) format('woff2')}
 {{/ALONE}}
 :root{
-  /* the stickers on a grey desk, then each one as large as the screen lets it be, with its files under it */
+  /* the stickers on a grey desk, then each one at a size that leaves the next in view, with its files beside it */
   --grey:#E8E8E8;--smoke:#F7F7F7;--dark:#333130;--black:#101010;--blue:#1B66FF;
   --mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,monospace;
   --grot:'Alte Haas Grotesk','Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
   --pad:clamp(16px,2.6vw,40px);
-  --gap:clamp(72px,11vh,136px);
+  --gap:clamp(48px,7vh,88px);
   --room:210px;                 /* what a sticker leaves of the screen: its buttons, and a first look at the next one */
   --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
@@ -90,15 +90,20 @@ main{padding-bottom:var(--gap)}
 @keyframes slap{from{opacity:0;scale:1.22}60%{opacity:1}}
 .bug{position:absolute;display:block;height:auto;fill:var(--dark);pointer-events:none;rotate:-14deg}
 
-/* ── one sticker, large, and its files ── */
-.st{display:flex;flex-direction:column;align-items:center;margin-top:var(--gap);padding:0 var(--pad);scroll-margin-top:64px}
-.big{width:min(100%,1180px,calc(max(240px,100vh - var(--room)) * var(--ar)))}
-@supports (height:100svh){.big{width:min(100%,1180px,calc(max(240px,100svh - var(--room)) * var(--ar)))}}
+/* ── one sticker, and beside it its name and its files ── */
+/* every sticker sits in a column of the same width, so the files line up down the page; each is no taller than
+   --tall, so a wide one fills its column and a round one stands in the middle of it */
+.st{--side:clamp(260px,24vw,320px);--tall:clamp(240px,56vh,460px);
+  display:grid;grid-template-columns:minmax(0,600px) var(--side);align-items:center;justify-content:center;gap:22px clamp(28px,3.6vw,56px);
+  margin-top:var(--gap);padding:0 var(--pad);scroll-margin-top:64px}
+@supports (height:100svh){.st{--tall:clamp(240px,56svh,460px)}}
+.big{justify-self:center;width:min(100%,calc(var(--tall) * var(--ar)))}
 .big svg{display:block;width:100%;height:auto;overflow:visible}
-.tag{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;width:min(100%,700px);margin-top:32px}
-.tag h2{display:flex;align-items:baseline;gap:12px;font:800 24px/1 var(--grot);letter-spacing:-.025em;white-space:nowrap}
+.tag{display:flex;flex-direction:column;gap:20px;min-width:0}
+.tag h2{display:flex;align-items:baseline;gap:12px;font:800 30px/1.05 var(--grot);letter-spacing:-.03em}
 .tag i{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--blue)}
-.dls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,520px)}
+.tag p{margin-top:-12px;font:400 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dark);opacity:.75}
+.dls{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .exp{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 13px 0 15px;border:0;text-align:left;
   background:var(--black);color:var(--smoke);cursor:pointer;transition:background .15s,opacity .15s}
 .exp .lbl{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
@@ -116,10 +121,13 @@ main{padding-bottom:var(--gap)}
   font:400 12px/1.4 var(--mono);letter-spacing:.06em;padding:12px 16px;max-width:calc(100vw - 32px);transition:opacity .25s,transform .25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-@media (max-width:620px){
-  :root{--gap:64px}
-  .tag{flex-direction:column;align-items:stretch;gap:14px;margin-top:22px}
-  .dls{width:100%}
+/* on a narrow screen the files go back under the sticker, three across */
+@media (max-width:760px){
+  :root{--gap:56px}
+  .st{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .tag{width:min(100%,520px);gap:16px}
+  .tag h2{font-size:24px}
+  .dls{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:420px){
   .exp{padding:0 11px 0 12px}
