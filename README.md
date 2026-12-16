@@ -67,7 +67,8 @@ python tools/build.py --merch ../CXC-MERCH-PORTFOLIO
 ```
 
 - It writes `cxc-stickers.html` there: this page with the portfolio's top bar, its web fonts, and the author and link preview tags read from its `index.html`.
-- It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold. The fan deals 01 to 06; the foil sticker stays out of it, since at 80 mm it would set the height of every picture, and so does 08, since 05 is already there.
+- That page shows only the stickers named in `MERCH` in `tools/build.py`: now Strata, Summit, 0.51 and On Brand. They are numbered 01 to 04 there, in that order, and their downloads carry those numbers, such as `cxc-w27-sticker-01-strata`. They lie on a desk of their own, `MERCH_PILE`. A sticker whose description names one the page leaves out gives another, `alt_alone`, as 06 does for 01.
+- It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold. The fan (`FAN`) deals the four on that page.
 - The live view of the foil sticker is not written there, and the merch page does not link to it.
 - A link from the main page such as `cxc-stickers.html#strata` opens the page with that sticker first.
 

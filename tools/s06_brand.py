@@ -36,4 +36,7 @@ def build():
         art=art, defs=defs, cut=smooth_path(cut, gap=6, sigma=1.0, tol=None), cut_shape=cut,
         kind='The lockup', alt='Sticker 06: the small round white goat from sticker 01, with no ear tag, standing on a large blue CXC logo '
                                'with a hoof on each side of the notch in the X.',
+        # on a page without sticker 01, such as the merch page
+        alt_alone='Sticker 06: a small round white goat with droopy ears, two brown horn stubs, pink cheeks and brown hooves, '
+                  'standing on a large blue CXC logo with a hoof on each side of the notch in the X.',
     )
