@@ -1,4 +1,4 @@
-"""02 · STRATA: the mark, die cut.
+"""01 · STRATA: the mark, die cut.
 
 The logo is the plateau and the ground under it is surveyed in steps: the first contour
 follows the block, and each one down lets go a little more, until the base is a coastline.
@@ -119,7 +119,7 @@ def build():
     cut = body.buffer(22, quad_segs=24).buffer(34, quad_segs=24).buffer(-34, quad_segs=24)
     defs = f'<clipPath id="strata-wall"><path d="{path(wall0.difference(top), 2)}"/></clipPath>'
     return dict(
-        id='strata', anchor='strata', no='02', name='Strata', w=W, h=H,
+        id='strata', anchor='strata', no='01', name='Strata', w=W, h=H,
         art=''.join(art), defs=defs, cut=smooth_path(cut, gap=9, sigma=1.8, tol=0.5), cut_shape=cut,
-        kind='The mark', alt='Sticker 02: the CXC logo as a blue plateau on a dark terraced island, with a pixel goat on the ridge and the coordinates of Waterloo.',
+        kind='The mark', alt='Sticker 01: the CXC logo as a blue plateau on a dark terraced island, with a pixel goat on the ridge and the coordinates of Waterloo.',
     )

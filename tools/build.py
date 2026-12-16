@@ -1,13 +1,12 @@
 """CXC W27 stickers: draw the stickers and write their page.
 
-    python tools/build.py                   the page on its own: ../index.html, and a live view of each foil sticker
-    python tools/build.py --merch FOLDER    the page as one of the merch pages: FOLDER/cxc-stickers.html, with only
-                                            the stickers in MERCH, and a picture of each for the main page there
+    python tools/build.py                   the page on its own: ../index.html
+    python tools/build.py --merch FOLDER    the page as one of the merch pages: FOLDER/cxc-stickers.html,
+                                            and a picture of each sticker for the main page there
 
 Each sticker is a module, named in MODS, whose build() returns its artwork and its cut line.
 This file lays them into the page template (page.html): once together as a pile on the desk,
-then each one with its name, size and download buttons beside it. A sticker printed in foils also returns what its
-live view needs, and gets a page of its own from live.html, where the foils move with the light.
+then each one with its name, size and download buttons beside it.
 
 Units everywhere are tenths of a millimetre: 10 units = 1 mm.
 """
@@ -25,9 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand', 's07_night', 's08_fair']
-# the merch portfolio shows only these, in this order, and numbers them afresh from 01 (see renumber)
-MERCH = ['s02_strata', 's03_summit', 's04_detect', 's06_brand']
+MODS = ['s01_strata', 's02_summit', 's03_detect', 's04_brand']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -48,21 +45,6 @@ def bug_d(cx, cy, cell):
 
 def esc(s):
     return html.escape(s, quote=True)
-
-
-def renumber(sts):
-    """Number the stickers on a page that shows only some of them 01, 02, … in their order there. A description that
-    names a sticker by its number names it by its new one. If it names one the page leaves out, the sticker's
-    alt_alone is used instead: its description naming no other sticker."""
-    new = {st['no']: f'{i:02d}' for i, st in enumerate(sts, 1)}
-    for st in sts:
-        alt = st['alt']
-        if any(no not in new for no in re.findall(r'[Ss]ticker (\d\d)', alt)):
-            assert 'alt_alone' in st, f'{st["id"]} names a sticker the page leaves out, and has no alt_alone'
-            alt = st['alt_alone']
-        st['alt'] = re.sub(r'([Ss]ticker )(\d\d)', lambda m: m.group(1) + new[m.group(2)], alt)
-        st['no'] = new[st['no']]
-    return sts
 
 
 def prepare(st):
@@ -121,12 +103,6 @@ def spot(st, merch):
 
 DL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg>'
 COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg>'
-GO_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 8h11.5M8.6 3.5 13.1 8l-4.5 4.5"/></svg>'
-
-
-def live_file(st):
-    return f'{st["anchor"]}.html'
-
 
 def section(st, merch=False):
     """One sticker, with its name, size and download buttons beside it."""
@@ -134,9 +110,6 @@ def section(st, merch=False):
     vx, vy, vw, vh = st['vb']
     shadow = '' if st.get('backing') == 'clear' else ' filter="url(#lift)"'
     key = f' data-key="{st["anchor"]}"' if merch else ''
-    # the live view is a page of its own beside index.html, so only the page on its own links to it
-    go = (f'\n      <a class="exp go" href="{live_file(st)}" aria-label="See {name} in its foils, moving with the light">'
-          f'<span class="lbl"><b>Foil</b><small>Live view</small></span>{GO_ICON}</a>') if 'live' in st and not merch else ''
     # the sheen that follows the pointer is cut to the sticker's own outline
     cut = quote(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}">'
                 f'<path d="{st["cut"]}"/></svg>', safe='')
@@ -149,27 +122,15 @@ def section(st, merch=False):
     <div class="dls">
       <button class="exp" type="button" data-dl="svg" data-id="{sid}" aria-label="Download {name} as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span>{DL_ICON}</button>
       <button class="exp" type="button" data-dl="png" data-id="{sid}" aria-label="Download {name} as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span>{DL_ICON}</button>
-      <button class="exp ghost" type="button" data-dl="copy" data-id="{sid}" aria-label="Copy {name} as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span>{COPY_ICON}</button>{go}
+      <button class="exp ghost" type="button" data-dl="copy" data-id="{sid}" aria-label="Copy {name} as SVG"><span class="lbl"><b>Copy</b><small>SVG</small></span>{COPY_ICON}</button>
     </div>
   </div>
 </section>'''
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 2270, 1830
+PILE_W, PILE_H = 1560, 1300
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1537, 1519, 4, 1),
-    'goat': (1843, 1004, -6, 2),
-    'summit': (341, 782, 9, 3),
-    'detect': (1784, 382, -3, 4),
-    'ticket': (811, 277, -3, 5),
-    'brand': (458, 1394, 5, 6),
-    'night': (1043, 897, 0, 7),        # square to the page, so the sky stands upright
-    'fair': (1010, 1650, 3, 0),        # the first ticket, at the bottom of the pile
-}
-# the merch page's four lie on a smaller desk, as close together as the eight lie on theirs
-MERCH_PILE_W, MERCH_PILE_H = 1560, 1300
-MERCH_PILE = {
     'strata': (1078, 917, 4, 0),
     'summit': (308, 407, 9, 1),
     'detect': (1038, 337, -3, 2),
@@ -177,25 +138,19 @@ MERCH_PILE = {
 }
 
 
-def desk(merch):
-    return (MERCH_PILE_W, MERCH_PILE_H, MERCH_PILE) if merch else (PILE_W, PILE_H, PILE)
-
-
 def pile(sts, merch=False):
-    W, H, at = desk(merch)
     by = {s['id']: s for s in sts}
-    assert set(at) == set(by), 'the pile places exactly the stickers on the page (MODS, or MERCH on the merch page)'
+    assert set(PILE) == set(by), 'PILE places exactly the stickers in MODS'
     o = []
-    if 'detect' in at:                         # the bug sits on the desk, where the detector is looking
-        cx, cy, rot, _ = at['detect']
-        o.append(f'<svg class="bug" viewBox="-70 -60 140 120" style="left:{n((cx - 70) / W * 100, 3)}%;top:{n((cy - 60 + 10) / H * 100, 3)}%;'
-                 f'width:{n(140 / W * 100, 3)}%" aria-hidden="true"><path d="{bug_d(0, 0, 9)}"/></svg>')
-    for i, (sid, (cx, cy, rot, z)) in enumerate(sorted(at.items(), key=lambda kv: kv[1][3])):
+    cx, cy, rot, _ = PILE['detect']            # the bug sits on the desk, where the detector is looking
+    o.append(f'<svg class="bug" viewBox="-70 -60 140 120" style="left:{n((cx - 70) / PILE_W * 100, 3)}%;top:{n((cy - 60 + 10) / PILE_H * 100, 3)}%;'
+             f'width:{n(140 / PILE_W * 100, 3)}%" aria-hidden="true"><path d="{bug_d(0, 0, 9)}"/></svg>')
+    for i, (sid, (cx, cy, rot, z)) in enumerate(sorted(PILE.items(), key=lambda kv: kv[1][3])):
         st = by[sid]
         vx, vy, vw, vh = st['vb']
         cls = 'pk' + (' clear' if st.get('backing') == 'clear' else '')
         o.append(f'<a class="{cls}" href="#{spot(st, merch)}" draggable="false" aria-label="{st["no"]} {esc(st["name"])}, {esc(st["kind"].lower())}" '
-                 f'style="left:{n((cx - vw / 2) / W * 100, 3)}%;top:{n((cy - vh / 2) / H * 100, 3)}%;width:{n(vw / W * 100, 3)}%;'
+                 f'style="left:{n((cx - vw / 2) / PILE_W * 100, 3)}%;top:{n((cy - vh / 2) / PILE_H * 100, 3)}%;width:{n(vw / PILE_W * 100, 3)}%;'
                  f'aspect-ratio:{n(vw, 1)}/{n(vh, 1)};--r:{rot}deg;--i:{i};z-index:{z}">'
                  f'<svg viewBox="0 0 {n(vw, 2)} {n(vh, 2)}" aria-hidden="true" focusable="false"><use href="#st-{sid}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></svg></a>')
     return ''.join(o)
@@ -234,14 +189,13 @@ def shared_head(folder, text):
 def render(sts, folder=None):
     """The page: on its own, or, given the merch folder, as one of the pages there."""
     merch = folder is not None
-    W, H, _ = desk(merch)
     count = (NUM[len(sts)] if len(sts) < len(NUM) else str(len(sts))).capitalize()
     rep = {
         'COUNT': count,
         'SYMBOLS': ''.join(symbol(s) for s in sts),
         'PILE': pile(sts, merch),
-        'PILE_RATIO': f'{W}/{H}',
-        'PILE_FIT': f'{int((W / H - 0.01) * 100) / 100:.2f}',      # width per height, a hair under
+        'PILE_RATIO': f'{PILE_W}/{PILE_H}',
+        'PILE_FIT': f'{int((PILE_W / PILE_H - 0.01) * 100) / 100:.2f}',      # width per height, a hair under
         'SECTIONS': ''.join(section(s, merch) for s in sts),
     }
     if merch:
@@ -262,19 +216,17 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# It deals the stickers on the merch page (MERCH), left to right as the fan lies. Of four cards the third lies on top,
-# the second under it, then the fourth, and the first at the bottom. So the goat on the logo goes third, where nothing
-# covers it, and the two widest go outside, where their ends show: the clear detector on the left and the black island
-# on the right. The first number is where a sticker sits in the height of its picture: 0 at the head, 1 on the foot.
-# The hexagon stands at the head, behind the goat. The second is empty room at one side of its picture, which moves
-# the sticker half as far the other way in the fan: above zero the room is at the right, below zero at the left. The
-# hexagon leans out to the left and the black island to the right, so that more of each shows and answers the
-# pointer. A foil sticker such as 07 would stay out of the hand: at 80 mm across it is taller than FAN_TALL, and would
-# set the height of every picture.
+# Left to right as the fan lies. Of four cards the third lies on top, the second under it, then the fourth, and the
+# first at the bottom. So the goat on the logo goes third, where nothing covers it, and the two widest go outside,
+# where their ends show: the clear detector on the left and the black island on the right. The first number is where
+# a sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind
+# the goat. The second is empty room at one side of its picture, which moves the sticker half as far the other way in
+# the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
+# black island to the right, so that more of each shows and answers the pointer.
 FAN = [('detect', 1, 0), ('summit', 0, 240), ('brand', 1, 0), ('strata', 1, -80)]
 # How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
-# goats. It is 1.34 times the goat on 01, which the pictures were first sized by, kept to the hundredth so that a
-# picture of a sticker that has not changed comes out as the same file.
+# goat. It is kept to the hundredth as the pictures were first sized, so that a picture of a sticker that has not
+# changed comes out as the same file.
 FAN_TALL = 782.99
 
 
@@ -319,22 +271,6 @@ def cards(sts, folder):
           + ',\n'.join(rows) + '\n    ]\n  }')
 
 
-def live(st):
-    """A sticker's live view: its artwork, the raised lines of its emboss, and the silhouettes each foil is lit through."""
-    art = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {st["w"]} {st["h"]}" class="art" aria-hidden="true">'
-           f'<defs>{st["defs"]}<clipPath id="{st["id"]}-cut"><path d="{st["cut"]}"/></clipPath></defs>'
-           f'<g clip-path="url(#{st["id"]}-cut)">{st["art"]}</g></svg>')
-    rep = {'ART': art, 'EMB': st['live']['emb'], 'SIL': st['live']['sil'], 'NO': st['no'], 'NAME': esc(st['name']),
-           'ALT': esc(st['alt']), 'ANCHOR': st['anchor'], 'FAVICON': favicon(), 'FONT_MONO': b64('AtkinsonHyperlegibleMono-latin.woff2')}
-    with open(os.path.join(HERE, 'live.html'), encoding='utf-8') as f:
-        page = f.read()
-    for k, v in rep.items():
-        page = page.replace('{{' + k + '}}', v)
-    left = re.findall(r'\{\{[#/]?[A-Z_]+\}\}', page)
-    assert not left, left
-    return page
-
-
 def main():
     args = sys.argv[1:]
     folder = None
@@ -345,19 +281,12 @@ def main():
         for need in ('index.html', 'pages.js', 'nav.js', 'nav.css'):
             if not os.path.exists(os.path.join(folder, need)):
                 raise SystemExit(f'{folder} does not look like the merch folder: it has no {need}')
-    sts = [importlib.import_module(m).build() for m in (MERCH if folder else MODS)]
-    sts = [prepare(st) for st in (renumber(sts) if folder else sts)]
+    sts = [prepare(importlib.import_module(m).build()) for m in MODS]
     page = render(sts, folder)
     out = os.path.join(folder, MERCH_FILE) if folder else os.path.join(os.path.dirname(HERE), 'index.html')
     with open(out, 'w', encoding='utf-8') as f:
         f.write(page)
     print(f'wrote {out}  {len(page.encode()) / 1024:.0f} KB')
-    for st in sts if not folder else []:
-        if 'live' in st:
-            out = os.path.join(os.path.dirname(HERE), live_file(st))
-            with open(out, 'w', encoding='utf-8') as f:
-                f.write(live(st))
-            print(f'wrote {out}  {os.path.getsize(out) / 1024:.0f} KB')
     wide = max(len(s['name']) for s in sts)
     for s in sts:
         print(f'  {s["no"]} {s["name"]:{wide}} {s["mm"][0]:.0f} × {s["mm"][1]:.0f} mm')

@@ -425,7 +425,7 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'serif': 'Cinzel-latin.woff2'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2'}
 _faces = {}
 
 
@@ -476,6 +476,6 @@ def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#10
     return f'<path transform="translate({n(x0, 2)} {n(y, 2)}) scale({k:.5f} {-k:.5f})" d="{d}"{fl}{extra}/>'
 
 
-CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'serif': 0.7}   # cap height, in em
+CAP = {'grot': 1490 / 2048, 'mono': 0.668}   # cap height, in em
 XH = {'grot': 1118 / 2048, 'mono': 0.496}    # x-height, in em
 MONO_ADV = 0.632                             # the mono's advance, in em

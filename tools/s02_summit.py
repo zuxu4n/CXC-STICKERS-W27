@@ -1,4 +1,4 @@
-"""03 · SUMMIT: the badge, a standard hex.
+"""02 · SUMMIT: the badge, a standard hex.
 
 A trail map with no names on it: one mountain, tinted by height the way survey sheets are, in
 the CXC blues, with snow at the top. A dotted trail climbs past two waypoints to the summit,
@@ -130,8 +130,8 @@ def build():
             '<stop offset=".5" stop-color="#FFE9A6"/><stop offset=".67" stop-color="#B0FFD6"/><stop offset=".84" stop-color="#8FE3FF"/>'
             '<stop offset="1" stop-color="#8FE3FF"/></linearGradient>')
     return dict(
-        id='summit', anchor='summit', no='03', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
+        id='summit', anchor='summit', no='02', name='Summit', w=W, h=H, bleed=BLEED, holo=True,
         art=''.join(art), defs=f'<clipPath id="summit-hex"><path d="{hex_d(R + BLEED / math.cos(math.radians(30)))}"/></clipPath>' + holo,
         cut=hex_d(), cut_shape=cut,
-        kind='The badge', alt='Sticker 03: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo.',
+        kind='The badge', alt='Sticker 02: a blue hexagon contour map of one mountain. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. Under it, the CXC logo.',
     )
