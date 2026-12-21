@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{#ALONE}}
 <title>CXC Stickers</title>
-<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: the logo as a terraced island, a hexagonal trail map, a clear object-detection box, and a round white goat mascot standing on the logo. The stickers lie in a pile you can drag, and below it each one is shown with its name, size and buttons beside it, to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: the logo as a terraced island, a holographic hexagon demo badge that says I demoed. on a navy sash across a mountain trail map, a clear object-detection box, and a round white goat mascot standing on the logo. The stickers lie in a pile you can drag, and below it each one is shown with its name, size and buttons beside it, to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -191,7 +191,7 @@ main{padding-bottom:var(--gap)}
 (function(){
   var k='';try{k=decodeURIComponent(location.hash.slice(1))}catch(e){}
   var m=document.querySelector('main');if(!k||!m||!window.CSS)return;
-  var s=m.querySelector('section.st[data-key="'+CSS.escape(k)+'"]');if(!s)return;
+  var q=CSS.escape(k),s=m.querySelector('section.st[data-key="'+q+'"],section.st[data-was="'+q+'"]');if(!s)return;
   m.insertBefore(s,m.querySelector('section.st'));
   var p=m.querySelector('.pk[href="#'+s.id+'"]');if(p)p.style.zIndex=9;
 })();

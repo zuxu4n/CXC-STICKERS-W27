@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_strata', 's02_summit', 's03_detect', 's04_brand']
+MODS = ['s01_strata', 's02_demoed', 's03_detect', 's04_brand']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -109,7 +109,8 @@ def section(st, merch=False):
     sid, name = st['id'], esc(st['name'])
     vx, vy, vw, vh = st['vb']
     shadow = '' if st.get('backing') == 'clear' else ' filter="url(#lift)"'
-    key = f' data-key="{st["anchor"]}"' if merch else ''
+    # a sticker that has been renamed still answers to its old name (cxc-stickers.html#summit)
+    key = (f' data-key="{st["anchor"]}"' + (f' data-was="{st["was"]}"' if st.get('was') else '')) if merch else ''
     # the sheen that follows the pointer is cut to the sticker's own outline
     cut = quote(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}">'
                 f'<path d="{st["cut"]}"/></svg>', safe='')
@@ -132,7 +133,7 @@ def section(st, merch=False):
 PILE_W, PILE_H = 1560, 1300
 PILE = {            # centre x, centre y, turn, stacking order
     'strata': (1078, 917, 4, 0),
-    'summit': (308, 407, 9, 1),
+    'demoed': (306, 378, 9, 1),
     'detect': (1038, 337, -3, 2),
     'brand': (418, 912, -4, 3),        # on top, its logo over the end of the island
 }
@@ -223,7 +224,7 @@ def render(sts, folder=None):
 # the goat. The second is empty room at one side of its picture, which moves the sticker half as far the other way in
 # the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
 # black island to the right, so that more of each shows and answers the pointer.
-FAN = [('detect', 1, 0), ('summit', 0, 240), ('brand', 1, 0), ('strata', 1, -80)]
+FAN = [('detect', 1, 0), ('demoed', 0, 420), ('brand', 1, 0), ('strata', 1, -80)]
 # How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
 # goat. It is kept to the hundredth as the pictures were first sized, so that a picture of a sticker that has not
 # changed comes out as the same file.

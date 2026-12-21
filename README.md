@@ -5,11 +5,13 @@ Four sticker drafts for CXC W27, on one page. Open `index.html`.
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
 | 01 | Strata | The mark | Die cut | Gloss white vinyl | 82 × 49 mm |
-| 02 | Summit | The badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
+| 02 | I Demoed | The demo badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 03 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
 | 04 | On Brand | The lockup | Die cut | Matte white vinyl | 70 × 66 mm |
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
+
+02 is the demo badge: one for every hacker who gets up and demos, handed over at the demo table as they step off. The demo is the summit of a trail map, where the goat has planted a flag, and a navy sash across it says *I demoed.* in bare holographic foil. Since it names no year, a roll left over keeps for the next one.
 
 ## The page
 
@@ -22,11 +24,11 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01 and 03. 02 and 04 carry no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01 and 03. On 02 the capitals of *I demoed.* are 4.8 mm tall. 04 carries no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The file for the hex includes 2 mm of bleed past its cut.
 - On 04, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 04 is the goat drawn after the reference, with nothing written on it, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
-- On 02, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white.
+- On 02, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. That includes the words *I demoed.*, the rules along the sash and the two glints, so they flash as the sticker turns.
 - On 03, white ink goes under everything printed except the tint inside the box.
 - The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
