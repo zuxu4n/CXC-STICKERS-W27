@@ -424,8 +424,34 @@ def pixel_goat(x, y, cell, fill, flip=False, extra=''):
     return f'<path d="{"".join(d)}" fill="{fill}"{extra}/>'
 
 
+# ── the MLH letters ───────────────────────────────────────────────────────────────────────
+# Path data in a box 24 wide, from the Simple Icons set (simpleicons.org, CC0). They stand in for the mark as Major
+# League Hacking supplies it: artwork that goes to print should carry their own file, placed where these letters are.
+_MLH = ('M23.769 6.947c.063 0 .119.02.16.063a.225.225 0 0 1 .071.161v7.778a.213.213 0 0 1-.07.161.222.222 0 0 1-.'
+        '161.064H22.07a.228.228 0 0 1-.231-.224v-2.715a.206.206 0 0 0-.063-.154c-.042-.042-.091-.056-.162-.056h-2'
+        '.377a.25.25 0 0 0-.161.056.212.212 0 0 0-.07.154v2.714c0 .147-.078.225-.232.225h-1.683c-.155 0-.232-.078'
+        '-.232-.225V7.171c0-.147.077-.224.232-.224h1.683c.154 0 .231.077.231.224v2.63c0 .148.078.225.232.225h2.37'
+        '7c.064 0 .12-.021.162-.063a.222.222 0 0 0 .063-.162v-2.63a.21.21 0 0 1 .07-.161.222.222 0 0 1 .161-.063z'
+        'm-8.374 6.207c.063 0 .119.02.154.063a.222.222 0 0 1 .063.161v1.55a.234.234 0 0 1-.063.161.206.206 0 0 1-'
+        '.154.064h-5.45c-.154 0-.231-.078-.231-.225V7.171c0-.147.077-.224.231-.224h1.67c.154 0 .23.077.23.224v5.7'
+        '8a.19.19 0 0 0 .07.154c.043.042.099.056.162.056h3.318zm-7.75-6.102c.161.07.301.168.42.288.12.119.21.26.2'
+        '88.42.07.162.105.337.105.52v6.648a.206.206 0 0 1-.063.154.206.206 0 0 1-.154.064H6.649a.181.181 0 0 1-.1'
+        '48-.064.231.231 0 0 1-.056-.154V8.883H5.162v6.045a.231.231 0 0 1-.056.154.191.191 0 0 1-.147.064H3.514a.'
+        '206.206 0 0 1-.155-.064.206.206 0 0 1-.063-.154V8.883H2.013v6.045c0 .147-.07.218-.218.218H.217c-.147 0-.'
+        '217-.07-.217-.218V7.164c0-.147.07-.217.217-.217H7.12c.189 0 .357.035.526.105z')
+_MLH_TOP, _MLH_FOOT = 6.947, 15.174          # where the letters stand in that box
+MLH_AR = 24.0 / (_MLH_FOOT - _MLH_TOP)       # how wide the three letters are for their height
+
+
+def mlh(cx, top, h, fill, extra=''):
+    """The MLH letters, h tall, centred on cx with their top edge at `top`."""
+    k = h / (_MLH_FOOT - _MLH_TOP)
+    return f'<path transform="translate({n(cx - 12 * k, 2)} {n(top - _MLH_TOP * k, 2)}) scale({k:.5f})" d="{_MLH}" fill="{fill}"{extra}/>'
+
+
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'serif': 'Cinzel-latin.woff2'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'serif': 'Cinzel-latin.woff2',
+          'wide': 'Archivo-latin.woff2'}
 _faces = {}
 
 
@@ -442,9 +468,11 @@ def _face(key):
 
 
 def _shape(s, font, wght, ls, feats):
+    """→ (the font, [(glyph, x, y, advance)], the line's width, units per em). `wght` is a weight, or, for a font
+    with more than one axis, all of them: {'wdth': 125, 'wght': 900}."""
     face = _face(font)
     f = hb.Font(face)
-    f.set_variations({'wght': wght})
+    f.set_variations(wght if isinstance(wght, dict) else {'wght': wght})
     buf = hb.Buffer()
     buf.add_str(s)
     buf.guess_segment_properties()
@@ -452,7 +480,7 @@ def _shape(s, font, wght, ls, feats):
     upm = face.upem
     x, glyphs = 0.0, []
     for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
-        glyphs.append((info.codepoint, x + pos.x_offset, pos.y_offset))
+        glyphs.append((info.codepoint, x + pos.x_offset, pos.y_offset, pos.x_advance))
         x += pos.x_advance + ls * upm
     return f, glyphs, (x - ls * upm if glyphs else 0.0), upm
 
@@ -469,13 +497,56 @@ def text(s, x, y, size, font='grot', wght=800, ls=0.0, anchor='start', fill='#10
     k = size / upm
     x0 = x - (w * k if anchor == 'end' else w * k / 2 if anchor == 'middle' else 0)
     pen = SVGPathPen(None, ntos=lambda v: str(int(round(v))))
-    for gid, gx, gy in glyphs:
+    for gid, gx, gy, _ in glyphs:
         f.draw_glyph_with_pen(gid, TransformPen(pen, (1, 0, 0, 1, gx, gy)))
     d = pen.getCommands()
     fl = f' fill="{fill}"' if fill else ''
     return f'<path transform="translate({n(x0, 2)} {n(y, 2)}) scale({k:.5f} {-k:.5f})" d="{d}"{fl}{extra}/>'
 
 
-CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'serif': 0.7}   # cap height, in em
+def _ink(d, step):
+    """A glyph's path data → its ink as a shape, filled the way a renderer fills it: contours that run one way are
+    ink, even where two of them overlap, and those that run the other way are counters."""
+    subs = [q for q in flatten(d, step) if len(q) > 2]
+    area = [sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1])) for q in subs]
+    way = math.copysign(1, max(area, key=abs))
+    ink = unary_union([Polygon(q).buffer(0) for q, ar in zip(subs, area) if ar * way > 0])
+    holes = [Polygon(q).buffer(0) for q, ar in zip(subs, area) if ar * way < 0]
+    return ink.difference(unary_union(holes)) if holes else ink
+
+
+def arc_text(s, cx, cy, r, size, font='grot', wght=800, ls=0.0, fill='#101010', extra=''):
+    """A line of type round a circle about (cx, cy), as one outlined path: its baseline has radius r, every letter
+    stands upright on it, and the middle of the line is at the top of the circle. It is the ink that is centred, not
+    the letters' boxes: the line reaches as far to the left of cx as to the right.
+    → (the path, each letter as a shapely shape)."""
+    f, glyphs, _, upm = _shape(s, font, wght, ls, None)
+    k = size / upm
+    inked = []
+    for gid, gx, _, adv in glyphs:
+        pen = SVGPathPen(None)
+        f.draw_glyph_with_pen(gid, pen)
+        if pen.getCommands():
+            inked.append((gid, gx, adv, _ink(pen.getCommands(), 8.0)))
+    mid = (inked[0][1] + inked[0][3].bounds[0] + inked[-1][1] + inked[-1][3].bounds[2]) / 2
+    for _ in range(8):
+        mats = []
+        for _, gx, adv, _ in inked:
+            t = (gx + adv / 2 - mid) * k / r                       # how far round the circle the letter's middle is
+            c, sn = math.cos(t), math.sin(t)
+            mats.append((k * c, k * sn, k * sn, -k * c, cx + r * sn - adv * k * c / 2, cy - r * c - adv * k * sn / 2))
+        letters = [affinity.affine_transform(g, m) for (_, _, _, g), m in zip(inked, mats)]
+        off = (min(g.bounds[0] for g in letters) + max(g.bounds[2] for g in letters)) / 2 - cx
+        if abs(off) < 0.002:
+            break
+        mid += off / k
+    pen = SVGPathPen(None, ntos=lambda v: n(v, 2))
+    for (gid, _, _, _), (xx, yx, xy, yy, dx, dy) in zip(inked, mats):
+        f.draw_glyph_with_pen(gid, TransformPen(pen, (xx, xy, yx, yy, dx, dy)))
+    fl = f' fill="{fill}"' if fill else ''
+    return f'<path d="{pen.getCommands()}"{fl}{extra}/>', letters
+
+
+CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'serif': 0.7, 'wide': 0.688}   # cap height, in em
 XH = {'grot': 1118 / 2048, 'mono': 0.496}    # x-height, in em
 MONO_ADV = 0.632                             # the mono's advance, in em

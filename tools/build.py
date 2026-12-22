@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_summit', 's04_detect', 's05_ticket', 's06_brand']
+MODS = ['s01_goat', 's02_strata', 's03_demoed', 's04_detect', 's05_ticket', 's06_brand', 's07_foil']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -130,10 +130,11 @@ PILE_W, PILE_H = 2100, 1720
 PILE = {            # centre x, centre y, turn, stacking order
     'strata': (1520, 1170, 4, 1),
     'goat': (430, 400, -6, 2),
-    'summit': (1010, 330, 9, 3),
+    'demoed': (1010, 330, 9, 3),
     'detect': (440, 1030, -3, 4),
     'ticket': (900, 1500, -3, 5),
     'brand': (1650, 430, 5, 6),
+    'foil': (1022, 912, -7, 7),
 }
 
 
@@ -215,17 +216,19 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. Of six cards the fourth lies on top, the third under it, then the fifth, the second,
-# and the outer two at the bottom. So the goat on the logo goes fourth, where nothing covers it, and the goat with the
-# ear tag goes fifth: what shows of it is the side its tag hangs on, and the tag is what tells the two goats apart. The
-# two widest go outside, where their ends show: the ticket on the left, so that the end of it that shows is the one
-# with the place on it, and the clear detector over it, which the ticket shows through. The first number is where a
-# sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind the
-# goats. The second is empty room at one side of its picture, which moves the sticker half as far the other way in
-# the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
-# tagged goat and the black one to the right, so that more of each shows and answers the pointer.
-FAN = [('ticket', 1, 0), ('detect', 1, 0), ('summit', 0, 240), ('brand', 1, 0), ('goat', 1, -160), ('strata', 1, -80)]
-# How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
+# Left to right as the fan lies. Of seven cards the fourth lies on top, then the fifth, the third, the sixth, the
+# second, the seventh, and the first at the bottom. So the goat on the logo goes fourth, where nothing covers it, and
+# the goat with the ear tag goes fifth: what shows of it is the side its tag hangs on, and the tag is what tells the
+# two goats apart. The widest go outside, where their ends show: the ticket on the left, so that the end of it that
+# shows is the one with the place on it, the clear detector over it, which the ticket shows through, and the island
+# on the right. The first number is where a sticker sits in the height of its picture: 0 at the head, 1 on the foot.
+# The two hexagons stand at the head, one each side of the goats, so that both say I DEMOED over the goats' heads.
+# The second number is empty room at one side of its picture, which moves the sticker half as far the other way in
+# the fan: above zero the room is at the right, below zero at the left. The hexagons lean outwards, the one on the
+# right further, because it has the tagged goat to clear. That goat and the island lean to the right, so that more
+# of each shows and answers the pointer.
+FAN = [('ticket', 1, 0), ('detect', 1, 0), ('demoed', 0, 320), ('brand', 1, 0), ('goat', 1, -160), ('foil', 0, -420), ('strata', 1, -80)]
+# How tall a sticker may be in its picture: the tallest of them, and the room the hexagons need to rise clear of the
 # goats. It is 1.34 times the goat on 01, which the pictures were first sized by, kept to the hundredth so that a
 # picture of a sticker that has not changed comes out as the same file.
 FAN_TALL = 782.99

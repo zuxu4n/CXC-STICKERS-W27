@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{#ALONE}}
 <title>CXC Stickers</title>
-<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map, a clear object-detection box, a clear souvenir ticket to Waterloo with a canal quay on it, and the goat again, standing on the logo. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
+<meta name="claude:search" content="{{COUNT}} sticker drafts for the CXC W27 hackathon: a goat mascot, the logo as a terraced island, a hexagonal trail map that says MLH and I DEMOED, a clear object-detection box, a clear souvenir ticket to Waterloo with a canal quay on it, the goat again, standing on the logo, and the hexagon again, with MLH on a header of holographic foil. The stickers lie in a pile you can drag, and below it each one is shown large, with buttons to download it as SVG or PNG or to copy it as SVG. A plain grey page with nothing on it but the stickers and their buttons. A sticker sheet or merch mock-up.">
 <meta name="description" content="{{COUNT}} sticker drafts for CXC W27.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CXC Stickers">
@@ -96,7 +96,7 @@ main{padding-bottom:var(--gap)}
 @supports (height:100svh){.big{width:min(100%,1180px,calc(max(240px,100svh - var(--room)) * var(--ar)))}}
 .big svg{display:block;width:100%;height:auto;overflow:visible}
 .tag{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;width:min(100%,700px);margin-top:32px}
-.tag h2{display:flex;align-items:baseline;gap:12px;font:800 24px/1 var(--grot);letter-spacing:-.025em;white-space:nowrap}
+.tag h2{display:flex;align-items:baseline;gap:12px;font:800 24px/1 var(--grot);letter-spacing:-.025em;word-spacing:.07em;white-space:nowrap}
 .tag i{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--blue)}
 .dls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,520px)}
 .exp{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 13px 0 15px;border:0;text-align:left;
@@ -212,11 +212,11 @@ main{padding-bottom:var(--gap)}
     el.addEventListener('dragstart',function(e){e.preventDefault()});
   });
 
-  // ── holographic foil: the gradient slides as the pointer or the page moves ──
-  var holo=document.getElementById('holo');
-  if(holo){
+  // ── holographic foil: every sticker's gradient slides as the pointer or the page moves ──
+  var holo=$$('[id$="-holo"]');
+  if(holo.length){
     var px=0,py=0,queued=false;
-    var paint=function(){queued=false;var p=px*.34+py*.22+scrollY*.3;holo.setAttribute('gradientTransform','translate('+(p*.84).toFixed(1)+' '+(p*.55).toFixed(1)+')')};
+    var paint=function(){queued=false;var p=px*.34+py*.22+scrollY*.3,t='translate('+(p*.84).toFixed(1)+' '+(p*.55).toFixed(1)+')';holo.forEach(function(g){g.setAttribute('gradientTransform',t)})};
     var ask=function(){if(!queued){queued=true;requestAnimationFrame(paint)}};
     addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;ask()},{passive:true});
     addEventListener('scroll',ask,{passive:true});
@@ -253,6 +253,7 @@ main{padding-bottom:var(--gap)}
     Array.prototype.forEach.call(sym.children,function(n){
       if(n.classList.contains('film'))return;                    // the film's glare is the page's, not the printer's
       if(n.classList.contains('art')&&n.hasAttribute('clip-path')){n=n.cloneNode(true);n.removeAttribute('clip-path')}   // keep the bleed
+      else if(n.tagName==='defs'){n=n.cloneNode(true);$$('[id$="-holo"]',n).forEach(function(g){g.removeAttribute('gradientTransform')})}   // the foil at rest: the same file every time
       out+=S.serializeToString(n);
     });
     var size=px?'width="'+px[0]+'" height="'+px[1]+'"':'width="'+sym.getAttribute('data-w')+'mm" height="'+sym.getAttribute('data-h')+'mm"';
