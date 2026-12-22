@@ -1,6 +1,6 @@
 # CXC W27 stickers
 
-Five sticker drafts for CXC W27, on one page. Open `index.html`.
+Four sticker drafts for CXC W27, on one page. Open `index.html`.
 
 | No. | Sticker | What it is | Cut | Stock | Size |
 |---|---|---|---|---|---|
@@ -8,15 +8,12 @@ Five sticker drafts for CXC W27, on one page. Open `index.html`.
 | 02 | I Demoed | The demo badge | Standard 2 in hex | Holographic vinyl | 44 × 51 mm |
 | 03 | 0.51 | The detector | Kiss cut | Clear vinyl | 76 × 56 mm |
 | 04 | On Brand | The lockup | Die cut | Matte white vinyl | 70 × 66 mm |
-| 05 | Live Demo | I demoed, in one cable | Die cut | Holographic vinyl | 94 × 32 mm |
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
 
 02 is the demo badge: one for every hacker who gets up and demos, handed over at the demo table as they step off. It is a trail map of one mountain with the goat already at the summit, and it borrows two things from MLH's own *I Demoed* hexes so it sits with the ones hackers collect: MLH in a curved cap at the top, and *I DEMOED* on an arch. Since it names no year, a roll left over keeps for the next one.
 
 **Before 02 is printed:** MLH is a trademark of Major League Hacking. The MLH lettering here is redrawn to match their badge, so get their go-ahead for the run and swap in the logo file they supply (`mlh()` in `tools/s02_demoed.py`).
-
-05 says *I demoed* too, but it stands on its own: no hexagon, no MLH, nothing that needs anybody's approval. The words are one display cable. The plug is the I, the cable writes *demoed*, and the goat stands on the m eating the end of it.
 
 ## The page
 
@@ -34,7 +31,6 @@ Only the stickers and their files.
 - On 04, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 04 is the goat drawn after the reference, with nothing written on it, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
 - On 02, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. Those are the frame, the curve under MLH, the contour lines and the snow cap, so they flash as the sticker turns.
-- On 05, only the shell of the plug is bare film. Everything else, the white border included, needs white ink underneath. If the run is on plain white vinyl instead, the shell prints as a pastel gradient. The cable is 1.9 mm thick with a 0.2 mm dark line round it.
 - On 03, white ink goes under everything printed except the tint inside the box.
 - The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
