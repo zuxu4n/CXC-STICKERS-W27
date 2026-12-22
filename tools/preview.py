@@ -3,7 +3,7 @@ import importlib
 import os
 import sys
 
-MODS = {'strata': 's01_strata', 'demoed': 's02_demoed', 'detect': 's03_detect', 'brand': 's04_brand'}
+MODS = {'strata': 's01_strata', 'demoed': 's02_demoed', 'detect': 's03_detect', 'brand': 's04_brand', 'cable': 's05_cable'}
 
 
 def svg(st, pad=40, bg='#E8E8E8', scale=1.0, cutline=False, backing=True):

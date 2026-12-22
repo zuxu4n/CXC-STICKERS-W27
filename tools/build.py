@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_strata', 's02_demoed', 's03_detect', 's04_brand']
+MODS = ['s01_strata', 's02_demoed', 's03_detect', 's04_brand', 's05_cable']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -130,12 +130,13 @@ def section(st, merch=False):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 1560, 1300
+PILE_W, PILE_H = 1560, 1530
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1078, 917, 4, 0),
-    'demoed': (306, 378, 9, 1),
-    'detect': (1038, 337, -3, 2),
-    'brand': (418, 912, -4, 3),        # on top, its logo over the end of the island
+    'strata': (1078, 1162, 4, 0),
+    'demoed': (306, 623, 9, 1),
+    'detect': (1048, 602, -3, 2),
+    'brand': (418, 1157, -4, 3),       # on top, its logo over the end of the island
+    'cable': (752, 196, -3, 4),        # across the top, with nothing over the word
 }
 
 
@@ -217,18 +218,16 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. Of four cards the third lies on top, the second under it, then the fourth, and the
-# first at the bottom. So the goat on the logo goes third, where nothing covers it, and the two widest go outside,
-# where their ends show: the clear detector on the left and the black island on the right. The first number is where
-# a sticker sits in the height of its picture: 0 at the head, 1 on the foot. The hexagon stands at the head, behind
-# the goat. The second is empty room at one side of its picture, which moves the sticker half as far the other way in
-# the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left and the
-# black island to the right, so that more of each shows and answers the pointer.
-FAN = [('detect', 1, 0), ('demoed', 0, 420), ('brand', 1, 0), ('strata', 1, -80)]
-# How tall a sticker may be in its picture: the tallest of them, and the room the hexagon needs to rise clear of the
-# goat. It is kept to the hundredth as the pictures were first sized, so that a picture of a sticker that has not
-# changed comes out as the same file.
-FAN_TALL = 782.99
+# Left to right as the fan lies. Of five cards the third lies on top, then the ones beside it, and the outer two at the
+# bottom. So the goat on the logo goes third, where nothing covers it, and the clear detector and the black island go
+# outside, where their ends show. The first number is where a sticker sits in the height of its picture: 0 at the head,
+# 1 on the foot. The cable stands at the head, above the goat, so that the whole word can be read; the hexagon stands
+# beside the goat's face. The second is empty room at one side of its picture, which moves the sticker half as far the
+# other way in the fan: above zero the room is at the right, below zero at the left. The hexagon leans out to the left
+# and the black island to the right, so that more of each shows and answers the pointer.
+FAN = [('detect', 1, 0), ('demoed', .375, 420), ('brand', 1, 0), ('cable', 0, 120), ('strata', 1, -80)]
+# How tall a picture is: the goat on the logo, and above it the room the cable needs to lie clear of its face.
+FAN_TALL = 940
 
 
 def card(st, height, seat, room=0):
