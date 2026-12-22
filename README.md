@@ -11,7 +11,9 @@ Four sticker drafts for CXC W27, on one page. Open `index.html`.
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
 
-02 is the demo badge: one for every hacker who gets up and demos, handed over at the demo table as they step off. The demo is the summit of a trail map, where the goat has planted a flag, and a navy sash across it says *I demoed.* in bare holographic foil. Since it names no year, a roll left over keeps for the next one.
+02 is the demo badge: one for every hacker who gets up and demos, handed over at the demo table as they step off. It follows the layout of MLH's own *I Demoed* hexes, so it sits with the ones hackers already collect: a dark frame, MLH in a curved cap, *I DEMOED* on an arch, then the event's picture and its name. The picture is a trail map, and the demo is its summit, where the goat has planted a flag. Since it names no year, a roll left over keeps for the next one.
+
+**Before 02 is printed:** MLH is a trademark of Major League Hacking. The MLH lettering here is redrawn to match their badge, so get their go-ahead for the run and swap in the logo file they supply (`mlh()` in `tools/s02_demoed.py`).
 
 ## The page
 
@@ -24,11 +26,11 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01 and 03. On 02 the capitals of *I demoed.* are 4.8 mm tall. 04 carries no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01 and 03. On 02 the letters of *I DEMOED* are 4.7 mm tall and drawn as shapes, not set in a font. 04 carries no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The file for the hex includes 2 mm of bleed past its cut.
 - On 04, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 04 is the goat drawn after the reference, with nothing written on it, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
-- On 02, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. That includes the words *I demoed.*, the rules along the sash and the two glints, so they flash as the sticker turns.
+- On 02, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. Those are the line let into the frame, the island's contour lines and its snow cap, so they flash as the sticker turns. Everything else on it, the pale ground included, needs white ink underneath.
 - On 03, white ink goes under everything printed except the tint inside the box.
 - The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
