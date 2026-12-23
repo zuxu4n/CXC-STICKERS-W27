@@ -150,8 +150,46 @@ main{padding-bottom:var(--gap)}
 }
 {{#MERCH}}
 
-/* ── in the merch folder the top bar (nav.css) sits above the desk, so the pile gives up the bar's height ── */
-.top{padding-top:clamp(8px,1.6vw,24px);--room:calc(224px + 1.6 * clamp(14px,2vw,30px))}
+/* ── in the merch folder the page is one of several, and quick to take in: the desk, and right under it every sticker
+   in one row, each over its name and its files. On a wide screen that is the whole page, without scrolling ── */
+main{display:grid;grid-template-columns:repeat({{N}},minmax(0,1fr));gap:clamp(32px,5vh,48px) clamp(14px,1.7vw,24px);
+  max-width:1640px;margin:0 auto;padding:0 var(--pad) clamp(40px,6vh,64px)}
+/* what the desk leaves of the screen: the top bar (nav.css) above it and the row of stickers below */
+.top{grid-column:1/-1;padding:clamp(4px,.8vw,12px) 0 0;--room:calc(448px + 1.6 * clamp(14px,2vw,30px))}
+.pile{width:min(100%,640px,max(440px,calc((100vh - var(--room)) * {{PILE_FIT}})))}
+@supports (height:100svh){.pile{width:min(100%,640px,max(440px,calc((100svh - var(--room)) * {{PILE_FIT}})))}}
+/* the stickers stand on one line, however tall each is, and their files line up under them */
+.st{--tall:clamp(150px,15vw,200px);grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tall) 1fr;align-items:stretch;gap:16px;
+  margin:0;padding:0;scroll-margin-top:24px;container-type:inline-size}
+.big{align-self:end}
+.st:target .big{animation:hop .55s var(--ease)}      /* pressed on the desk, a sticker answers down here */
+@keyframes hop{35%{translate:0 -12px}}
+.tag{gap:0}
+.tag h2{gap:8px;font-size:20px}
+.tag i{font-size:11px}
+.tag p{margin-top:5px;font-size:10px}
+@container (max-width:219px){.tag p span{display:none}}      /* a narrow one gives its size alone, on one line */
+.dls{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:auto;padding-top:12px}
+.exp{gap:6px;min-height:30px;padding:0 8px 0 9px}
+.exp b{font-size:12.5px}
+.exp small{display:none}
+.exp svg{width:12px;height:12px;stroke-width:2}
+.exp.ghost{box-shadow:inset 0 0 0 1.5px var(--black)}
+/* three across on a narrower screen, with a short last row in the middle; two across on a phone */
+@media (max-width:1179px){
+  main{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .st{--tall:clamp(150px,21vw,220px);grid-column:span 2}
+  .st:nth-last-of-type(2):nth-of-type(3n+1){grid-column:2/span 2}
+  .st:last-of-type:nth-of-type(3n+1){grid-column:3/span 2}
+}
+@media (max-width:699px){
+  main{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+  .st,.st:nth-last-of-type(2):nth-of-type(3n+1),.st:last-of-type:nth-of-type(3n+1){--tall:clamp(110px,34vw,190px);grid-column:auto}
+  .exp{justify-content:center;padding:0 6px}
+  .exp svg{display:none}
+}
+@media (pointer:coarse){.exp{min-height:40px}.exp b{font-size:13.5px}}      /* under a finger */
+@media (prefers-reduced-motion:reduce){.st:target .big{animation:none}}
 {{/MERCH}}
 </style>
 </head>

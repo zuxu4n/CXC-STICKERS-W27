@@ -118,7 +118,7 @@ def section(st, merch=False):
   <div class="big"><div class="tilt"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg><div class="sheen" style="--cut:url('data:image/svg+xml,{cut}')"></div></div></div>
   <div class="tag">
     <h2><i>{st["no"]}</i>{name}</h2>
-    <p>{esc(st.get("kind", ""))} · {st["mm"][0]:.0f} × {st["mm"][1]:.0f} mm</p>
+    <p><span>{esc(st.get("kind", ""))} · </span>{st["mm"][0]:.0f} × {st["mm"][1]:.0f} mm</p>
     <div class="dls">
       <button class="exp" type="button" data-dl="svg" data-id="{sid}" aria-label="Download {name} as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span>{DL_ICON}</button>
       <button class="exp" type="button" data-dl="png" data-id="{sid}" aria-label="Download {name} as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span>{DL_ICON}</button>
@@ -193,6 +193,7 @@ def render(sts, folder=None):
     count = (NUM[len(sts)] if len(sts) < len(NUM) else str(len(sts))).capitalize()
     rep = {
         'COUNT': count,
+        'N': str(len(sts)),
         'SYMBOLS': ''.join(symbol(s) for s in sts),
         'PILE': pile(sts, merch),
         'PILE_RATIO': f'{PILE_W}/{PILE_H}',

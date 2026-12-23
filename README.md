@@ -62,10 +62,11 @@ python tools/build.py --merch ../CXC-MERCH-PORTFOLIO
 ```
 
 - It writes `cxc-stickers.html` there: this page with the portfolio's top bar, its web fonts, and the author and link preview tags read from its `index.html`.
+- The layout there is smaller than here, to match the portfolio's other pages: the pile, and under it all five stickers in one row, each over its name and its files. On a wide screen that is the whole page, without scrolling. The row is three across on a narrower screen and two across on a phone.
 - It writes one picture per sticker to `assets/index/`, for the fan on the portfolio's main page, and prints the entry its `pages.js` should hold. The fan (`FAN`) deals all five.
 - A link from the main page such as `cxc-stickers.html#strata` opens the page with that sticker first.
 
-Change a sticker here, then run both commands, so the two pages stay the same.
+Change a sticker here, then run both commands, so the two pages show the same stickers.
 
 ## Fonts
 
