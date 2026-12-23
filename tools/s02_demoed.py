@@ -1,11 +1,11 @@
-"""03 · I DEMOED: the demo badge, a standard hex.
+"""02 · I DEMOED: the demo badge, a standard hex.
 
 The hex a hacker gets for showing what they built. A trail map of one mountain, tinted by height the way survey
 sheets are, in the CXC blues, with snow at the top. A dotted trail climbs past two waypoints to the summit, where
 the goat already stands. Over the map, MLH and, on an arch under it, I DEMOED, both in white. It is cut to the hex
 that hackathons hand out (1.73 × 2 in, point up), so it tiles with the rest of a laptop lid.
 
-07 is the same badge with MLH on a header of bare foil instead of on the map: draw() makes both.
+05 is the same badge with MLH on a header of bare foil instead of on the map: draw() makes both.
 """
 import functools
 import math
@@ -51,14 +51,14 @@ CAPS = 31.155                          # cap height: 3.1 mm
 APEX = 148.282                         # the baseline where it is highest, on the centre line. It is an arc about the
 #                                        hexagon's bottom point, so the letters fan out the way its top edges do
 MLH_H = 25.474                         # how tall MLH is, printed on the map
-RHO = 235.0                            # 07: the radius of the arc that the header ends in
+RHO = 235.0                            # 05: the radius of the arc that the header ends in
 
 # ── where the map's form lines are left out ───────────────────────────────────────────────
 # They stop short of the lettering and the marks, as the lines of a map stop short of the names on it.
 HALO = 4.5                             # how far a line stays from a letter
 CLOSE = 20.0                           # gaps narrower than twice this, between and inside the letters, hold no line
 JOIN = 30.0                            # the same between the lettering and what stands above it: they are one title
-LANE = 95.0                            # 07: the header counts as part of the title only this far each side of the centre
+LANE = 95.0                            # 05: the header counts as part of the title only this far each side of the centre
 GRAZE = 6.0                            # a line that dips into a clearing for less than this is left whole
 
 
@@ -300,9 +300,9 @@ def draw(sid, mlh_h, header=False):
 def build():
     art, defs = draw('demoed', MLH_H)
     return dict(
-        id='demoed', anchor='demoed', no='03', name='I Demoed', w=W, h=H, bleed=BLEED, holo=True,
+        id='demoed', anchor='demoed', no='02', name='I Demoed', w=W, h=H, bleed=BLEED, holo=True,
         art=art, defs=defs, cut=hex_d(), cut_shape=Polygon(hexagon()),
-        kind='The demo badge', alt='Sticker 03: a blue hexagon contour map of one mountain. At the top, the letters MLH and, on an arch under them, '
+        kind='The demo badge', alt='Sticker 02: a blue hexagon contour map of one mountain. At the top, the letters MLH and, on an arch under them, '
                                    'I DEMOED, in white. A dotted trail climbs past two waypoints to the snowy summit, where a pixel goat stands. '
                                    'Under it, the CXC logo.',
     )

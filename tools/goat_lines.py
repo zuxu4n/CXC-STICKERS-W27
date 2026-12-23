@@ -1,4 +1,4 @@
-"""The goat on sticker 01, as path data.
+"""The goat on sticker 04, On Brand, as path data.
 
 Traced from the reference drawing the design lead supplied, a small picture of a round white goat, and
 then tidied: the pixel steps are relaxed out of the lines, the break in the line over its head is opened

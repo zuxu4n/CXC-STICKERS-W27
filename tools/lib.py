@@ -450,8 +450,7 @@ def mlh(cx, top, h, fill, extra=''):
 
 
 # ── type, set and outlined ────────────────────────────────────────────────────────────────
-_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'serif': 'Cinzel-latin.woff2',
-          'wide': 'Archivo-latin.woff2'}
+_FILES = {'grot': 'InterTight-latin.woff2', 'mono': 'AtkinsonHyperlegibleMono-latin.woff2', 'wide': 'Archivo-latin.woff2'}
 _faces = {}
 
 
@@ -547,6 +546,6 @@ def arc_text(s, cx, cy, r, size, font='grot', wght=800, ls=0.0, fill='#101010', 
     return f'<path d="{pen.getCommands()}"{fl}{extra}/>', letters
 
 
-CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'serif': 0.7, 'wide': 0.688}   # cap height, in em
+CAP = {'grot': 1490 / 2048, 'mono': 0.668, 'wide': 0.688}   # cap height, in em
 XH = {'grot': 1118 / 2048, 'mono': 0.496}    # x-height, in em
 MONO_ADV = 0.632                             # the mono's advance, in em

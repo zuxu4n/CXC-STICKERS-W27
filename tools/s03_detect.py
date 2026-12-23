@@ -1,4 +1,4 @@
-"""04 · 0.51: the detector, on clear vinyl.
+"""03 · 0.51: the detector, on clear vinyl.
 
 The oldest joke in software, scored by a model: feature 0.51, bug 0.49. The middle of the
 sticker is empty and the vinyl is clear, so whatever it is stuck over is what got detected.
@@ -51,7 +51,7 @@ def build():
 
     cut = rrect(0, 0, W, H, 34)
     return dict(
-        id='detect', anchor='detect', no='04', name='0.51', w=W, h=H, backing='clear', aim=(cx, cy),
+        id='detect', anchor='detect', no='03', name='0.51', w=W, h=H, backing='clear', aim=(cx, cy),
         art=''.join(art), defs='', cut=rrect_d(0, 0, W, H, 34), cut_shape=cut,
-        kind='The detector', alt='Sticker 04: an empty object-detection box on clear vinyl, labelled feature 0.51 and bug 0.49.',
+        kind='The detector', alt='Sticker 03: an empty object-detection box on clear vinyl, labelled feature 0.51 and bug 0.49.',
     )

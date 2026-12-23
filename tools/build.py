@@ -6,7 +6,7 @@
 
 Each sticker is a module, named in MODS, whose build() returns its artwork and its cut line.
 This file lays them into the page template (page.html): once together as a pile on the desk,
-then each one large, with its download buttons.
+then each one with its name, size and download buttons beside it.
 
 Units everywhere are tenths of a millimetre: 10 units = 1 mm.
 """
@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 
 from lib import GOAT_COLS, GOAT_PX, GOAT_ROWS, n  # noqa: E402
 
-MODS = ['s01_goat', 's02_strata', 's03_demoed', 's04_detect', 's05_ticket', 's06_brand', 's07_foil']
+MODS = ['s01_strata', 's02_demoed', 's03_detect', 's04_brand', 's05_foil']
 PAD = 14                 # air round the cut line inside each sticker's own viewBox
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
@@ -104,18 +104,21 @@ def spot(st, merch):
 DL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v9.5M3.5 6.8 8 11.2l4.5-4.4M2 14.5h12"/></svg>'
 COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4"/></svg>'
 
-
 def section(st, merch=False):
-    """One sticker, large, and its download buttons."""
+    """One sticker, with its name, size and download buttons beside it."""
     sid, name = st['id'], esc(st['name'])
     vx, vy, vw, vh = st['vb']
     shadow = '' if st.get('backing') == 'clear' else ' filter="url(#lift)"'
     key = f' data-key="{st["anchor"]}"' if merch else ''
+    # the sheen that follows the pointer is cut to the sticker's own outline
+    cut = quote(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}">'
+                f'<path d="{st["cut"]}"/></svg>', safe='')
     return f'''
 <section class="st" id="{spot(st, merch)}"{key} style="--ar:{vw / vh:.4f}">
-  <div class="big"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg></div>
+  <div class="big"><div class="tilt"><svg viewBox="{n(vx, 2)} {n(vy, 2)} {n(vw, 2)} {n(vh, 2)}" role="img" aria-label="{esc(st["alt"])}">{under(st)}<g{shadow}><use href="#st-{sid}" x="{n(vx, 2)}" y="{n(vy, 2)}" width="{n(vw, 2)}" height="{n(vh, 2)}"/></g></svg><div class="sheen" style="--cut:url('data:image/svg+xml,{cut}')"></div></div></div>
   <div class="tag">
     <h2><i>{st["no"]}</i>{name}</h2>
+    <p>{esc(st.get("kind", ""))} · {st["mm"][0]:.0f} × {st["mm"][1]:.0f} mm</p>
     <div class="dls">
       <button class="exp" type="button" data-dl="svg" data-id="{sid}" aria-label="Download {name} as SVG"><span class="lbl"><b>SVG</b><small>Vector</small></span>{DL_ICON}</button>
       <button class="exp" type="button" data-dl="png" data-id="{sid}" aria-label="Download {name} as PNG"><span class="lbl"><b>PNG</b><small>600 dpi</small></span>{DL_ICON}</button>
@@ -126,15 +129,13 @@ def section(st, merch=False):
 
 
 # ── the pile at the top of the page: where each sticker lies on the desk ──────────────────
-PILE_W, PILE_H = 2100, 1720
+PILE_W, PILE_H = 1760, 1340
 PILE = {            # centre x, centre y, turn, stacking order
-    'strata': (1520, 1170, 4, 1),
-    'goat': (430, 400, -6, 2),
-    'demoed': (1010, 330, 9, 3),
-    'detect': (440, 1030, -3, 4),
-    'ticket': (900, 1500, -3, 5),
-    'brand': (1650, 430, 5, 6),
-    'foil': (1022, 912, -7, 7),
+    'strata': (1221, 962, 4, 0),
+    'demoed': (283, 374, 8, 1),
+    'foil': (724.7, 436.1, 8, 2),      # edge to edge with 02 and at its angle, the way hexagons tile on a laptop lid
+    'detect': (1321, 337, -3, 3),      # clear, so the corner of the hexagon under it shows
+    'brand': (521, 947, -4, 4),        # on top, its logo over the end of the island
 }
 
 
@@ -216,21 +217,18 @@ def render(sts, folder=None):
 
 
 # ── the fan on the main merch page: its button for this page deals one picture a sticker, like a hand of cards ──
-# Left to right as the fan lies. Of seven cards the fourth lies on top, then the fifth, the third, the sixth, the
-# second, the seventh, and the first at the bottom. So the goat on the logo goes fourth, where nothing covers it, and
-# the goat with the ear tag goes fifth: what shows of it is the side its tag hangs on, and the tag is what tells the
-# two goats apart. The widest go outside, where their ends show: the ticket on the left, so that the end of it that
-# shows is the one with the place on it, the clear detector over it, which the ticket shows through, and the island
-# on the right. The first number is where a sticker sits in the height of its picture: 0 at the head, 1 on the foot.
-# The two hexagons stand at the head, one each side of the goats, so that both say I DEMOED over the goats' heads.
-# The second number is empty room at one side of its picture, which moves the sticker half as far the other way in
-# the fan: above zero the room is at the right, below zero at the left. The hexagons lean outwards, the one on the
-# right further, because it has the tagged goat to clear. That goat and the island lean to the right, so that more
-# of each shows and answers the pointer.
-FAN = [('ticket', 1, 0), ('detect', 1, 0), ('demoed', 0, 320), ('brand', 1, 0), ('goat', 1, -160), ('foil', 0, -420), ('strata', 1, -80)]
+# Left to right as the fan lies. Of five cards the third lies on top, then the fourth, the second, the fifth, and the
+# first at the bottom. So the goat on the logo goes third, where nothing covers it, with a hexagon at each shoulder,
+# and the two widest go outside, where their ends show: the clear detector on the left and the black island on the
+# right. The first number is where a sticker sits in the height of its picture: 0 at the head, 1 on the foot. The
+# hexagons stand at the head, behind the goat, so that both say I DEMOED over it. The second is empty room at one
+# side of its picture, which moves the sticker half as far the other way in the fan: above zero the room is at the
+# right, below zero at the left. The hexagons lean out, one to each side, and the black island to the right, so that
+# more of each shows and answers the pointer.
+FAN = [('detect', 1, 0), ('demoed', 0, 320), ('brand', 1, 0), ('foil', 0, -320), ('strata', 1, -80)]
 # How tall a sticker may be in its picture: the tallest of them, and the room the hexagons need to rise clear of the
-# goats. It is 1.34 times the goat on 01, which the pictures were first sized by, kept to the hundredth so that a
-# picture of a sticker that has not changed comes out as the same file.
+# goat. It is kept to the hundredth as the pictures were first sized, so that a picture of a sticker that has not
+# changed comes out as the same file.
 FAN_TALL = 782.99
 
 
@@ -256,7 +254,8 @@ def cards(sts, folder):
     except ImportError as e:
         raise SystemExit(f'the pictures for the main page need two more packages ({e.name} is missing):  pip install resvg-py pillow')
     by = {s['id']: s for s in sts}
-    assert sorted(f[0] for f in FAN) == sorted(by), 'FAN deals exactly the stickers in MODS'
+    assert len(FAN) == len({f[0] for f in FAN}) and {f[0] for f in FAN} <= set(by), 'FAN deals stickers in MODS, each once'
+    sts = [by[f[0]] for f in FAN]
     assert max(s['cut_shape'].bounds[3] - s['cut_shape'].bounds[1] for s in sts) <= FAN_TALL, 'FAN_TALL is as tall as the tallest sticker'
     height = FAN_TALL + 2 * CARD_PAD
     os.makedirs(os.path.join(folder, CARD_DIR), exist_ok=True)
