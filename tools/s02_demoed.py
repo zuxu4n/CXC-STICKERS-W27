@@ -39,26 +39,27 @@ CELL = 4.0                             # one pixel of the goat
 STAND = 14.27                          # its hooves are this far under the highest point of the map
 
 # ── the layout ────────────────────────────────────────────────────────────────────────────
-# One unit is what the corners of the logo's box keep from the neatline, 2.07 mm, and everything else keeps whole
-# units: MLH is one unit inside the neatline, the lettering one unit under MLH, two units inside the neatline at each
-# end, and three units over the tip of the goat's horn.
+# MLH and the lettering are spaced by one measure, CLEAR, 2.5 mm. On the map MLH stands that far inside the neatline
+# and that far over the lettering. On its header (05) MLH keeps its own height from the cut and from the header's
+# foot, and the foot is CLEAR over the lettering. APEX and CLEAR are the one pair that does both, so the lettering
+# is in the same place on both: 5.6 mm over the tip of the goat's horn, its ends 4.5 mm inside the neatline.
 MARK_W, MARK_Y = 146.0, 374.0          # the logo: how wide, and where its top edge is
-UNIT = (H - FRAME / COS30 - MARK_W / 2 * TAN30 - (MARK_Y + MARK_W * LOGO_H / LOGO_W)) * COS30
 WORDS = 'I DEMOED'
 FACE = {'wdth': 125, 'wght': 900}      # Archivo at its widest and blackest
-TRACK = 0.05                           # letterspacing, in em
-CAPS = 31.155                          # cap height: 3.1 mm
-APEX = 148.282                         # the baseline where it is highest, on the centre line. It is an arc about the
+TRACK = 0.08                           # letterspacing, in em
+SPACE = 0.33                           # the word space, in em. It is not letterspaced, so that I DEMOED stays one line
+CAPS = 30.0                            # cap height: 3 mm
+APEX = 154.055                         # the baseline where it is highest, on the centre line. It is an arc about the
 #                                        hexagon's bottom point, so the letters fan out the way its top edges do
-MLH_H = 25.474                         # how tall MLH is, printed on the map
+MLH_H = 24.0                           # how tall MLH is: 2.4 mm
+CLEAR = 25.115                         # what MLH and the lettering keep from each other and from the frame
 RHO = 235.0                            # 05: the radius of the arc that the header ends in
 
 # ── where the map's form lines are left out ───────────────────────────────────────────────
-# They stop short of the lettering and the marks, as the lines of a map stop short of the names on it.
+# They stop short of the lettering and the marks, as the lines of a map stop short of the names on it, and none runs
+# between MLH and the lettering: the two are one title, and the space between them is its own.
 HALO = 4.5                             # how far a line stays from a letter
 CLOSE = 20.0                           # gaps narrower than twice this, between and inside the letters, hold no line
-JOIN = 30.0                            # the same between the lettering and what stands above it: they are one title
-LANE = 95.0                            # 05: the header counts as part of the title only this far each side of the centre
 GRAZE = 6.0                            # a line that dips into a clearing for less than this is left whole
 
 
@@ -223,45 +224,41 @@ def _outside(d, off):
     return ''.join(out)
 
 
-def _clearing(letters, above, lane):
-    """Where no form line runs → shape. The lettering with its counters and the gaps between its letters filled in,
-    joined to what stands above it (MLH, or the header MLH is on), and the logo's box, each with HALO round it. With
-    `lane`, the two are joined only that far each side of the centre line: a header reaches to the cut at both ends,
-    and the map beyond the lettering keeps its lines."""
+def _clearing(letters, above):
+    """Where no form line runs → shape. The lettering, with its counters and the gaps between its letters filled in;
+    the title's own space, a tent pitched from the top corners of `above`, the box MLH stands in, to the two ends of
+    the lettering; and the logo's box. All of it with HALO round it."""
     word = unary_union([Polygon(q.exterior) for g in letters for q in (g.geoms if hasattr(g, 'geoms') else [g])])
     word = word.buffer(CLOSE).buffer(-CLOSE)
-    title = unary_union([word, above]).buffer(JOIN).buffer(-JOIN)
-    if lane:
-        title = title.intersection(box(CX - lane, 0, CX + lane, H))
+    under = Point(CX, H).buffer(H - APEX, quad_segs=256)                  # all that lies under the baseline
+    tent = unary_union([word, above]).convex_hull.difference(under)
     mark = box(CX - MARK_W / 2, MARK_Y, CX + MARK_W / 2, MARK_Y + MARK_W * LOGO_H / LOGO_W)
-    return unary_union([unary_union([word, title]).buffer(HALO), mark.buffer(HALO)])
+    return unary_union([word, tent, mark]).buffer(HALO)
 
 
 def _header(foot, grow=BLEED):
     """The header: the top corner of the hexagon, out to the edge of the bleed, down to an arc that hangs lowest on
-    the centre line, at `foot` → (path data, shape)."""
+    the centre line, at `foot` → path data. It is drawn over the map, which runs on under it."""
     top, yc = -grow / COS30, foot - RHO
     a, b, c = 1 + TAN30 ** 2, 2 * TAN30 * (top - yc), (top - yc) ** 2 - RHO ** 2
     x = (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)      # where the arc meets the top edges
     y = top + x * TAN30
-    d = f'M{n(CX, 2)} {n(top, 2)}L{n(CX + x, 2)} {n(y, 2)}A{n(RHO, 2)} {n(RHO, 2)} 0 0 1 {n(CX - x, 2)} {n(y, 2)}Z'
-    return d, Point(CX, yc).buffer(RHO, quad_segs=256).intersection(Polygon(hexagon(R + grow / COS30)))
+    return f'M{n(CX, 2)} {n(top, 2)}L{n(CX + x, 2)} {n(y, 2)}A{n(RHO, 2)} {n(RHO, 2)} 0 0 1 {n(CX - x, 2)} {n(y, 2)}Z'
 
 
-def draw(sid, mlh_h, header=False):
-    """The badge → (artwork, defs). MLH is mlh_h tall. Without `header` it is printed on the map, in white; with it,
-    it stands in navy on a header of bare foil that runs to the cut."""
+def draw(sid, header=False):
+    """The badge → (artwork, defs). Without `header`, MLH is printed on the map, in white; with it, MLH stands in navy
+    on a header of bare foil that runs to the cut."""
     holo = f'url(#{sid}-holo)'
     tints, lines, (sx, sy) = _map()
-    half = mlh_h * MLH_AR / 2
-    if header:                         # MLH one unit inside the cut, and the header's foot one unit under MLH
-        mlh_top = UNIT / COS30 + half * TAN30
-        head_d, above = _header(mlh_top + mlh_h - math.sqrt((RHO - UNIT) ** 2 - half ** 2) + RHO)
-    else:                              # MLH one unit inside the neatline
-        mlh_top = (FRAME + UNIT) / COS30 + half * TAN30
-        above = box(CX - half, mlh_top, CX + half, mlh_top + mlh_h)
-    words, letters = arc_text(WORDS, CX, H, H - APEX, CAPS / CAP['wide'], 'wide', FACE, TRACK, WHT)
-    off = _clearing(letters, above, LANE if header else None)
+    half = MLH_H * MLH_AR / 2
+    if header:                         # MLH its own height inside the cut, and the header's foot as far under MLH
+        mlh_top = MLH_H / COS30 + half * TAN30
+        head_d = _header(mlh_top + MLH_H - math.sqrt((RHO - MLH_H) ** 2 - half ** 2) + RHO)
+    else:                              # MLH as far inside the neatline as it is over the lettering
+        mlh_top = (FRAME + CLEAR) / COS30 + half * TAN30
+    words, letters = arc_text(WORDS, CX, H, H - APEX, CAPS / CAP['wide'], 'wide', FACE, TRACK, WHT, space=SPACE)
+    off = _clearing(letters, box(CX - half, mlh_top, CX + half, mlh_top + MLH_H))
 
     art = [f'<g clip-path="url(#{sid}-hex)">',
            f'<rect x="-40" y="-40" width="{n(W + 80)}" height="{n(H + 80)}" fill="{TINTS[0]}"/>']
@@ -286,7 +283,7 @@ def draw(sid, mlh_h, header=False):
 
     # the marks and the lettering
     art.append(logo(CX - MARK_W / 2, MARK_Y, MARK_W, WHT))
-    art.append(mlh(CX, mlh_top, mlh_h, C['navy'] if header else WHT))
+    art.append(mlh(CX, mlh_top, MLH_H, C['navy'] if header else WHT))
     art.append(words)
 
     defs = (f'<clipPath id="{sid}-hex"><path d="{hex_d(R + BLEED / COS30)}"/></clipPath>'
@@ -298,7 +295,7 @@ def draw(sid, mlh_h, header=False):
 
 
 def build():
-    art, defs = draw('demoed', MLH_H)
+    art, defs = draw('demoed')
     return dict(
         id='demoed', anchor='demoed', no='02', name='I Demoed', w=W, h=H, bleed=BLEED, holo=True,
         art=art, defs=defs, cut=hex_d(), cut_shape=Polygon(hexagon()),

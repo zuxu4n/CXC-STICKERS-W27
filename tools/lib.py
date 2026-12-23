@@ -514,19 +514,22 @@ def _ink(d, step):
     return ink.difference(unary_union(holes)) if holes else ink
 
 
-def arc_text(s, cx, cy, r, size, font='grot', wght=800, ls=0.0, fill='#101010', extra=''):
+def arc_text(s, cx, cy, r, size, font='grot', wght=800, ls=0.0, fill='#101010', extra='', space=None):
     """A line of type round a circle about (cx, cy), as one outlined path: its baseline has radius r, every letter
     stands upright on it, and the middle of the line is at the top of the circle. It is the ink that is centred, not
-    the letters' boxes: the line reaches as far to the left of cx as to the right.
+    the letters' boxes: the line reaches as far to the left of cx as to the right. With `space`, a word space is
+    that wide, in em, with no letterspacing added to either side of it, which would open it too far.
     → (the path, each letter as a shapely shape)."""
     f, glyphs, _, upm = _shape(s, font, wght, ls, None)
     k = size / upm
-    inked = []
+    inked, moved = [], 0.0
     for gid, gx, _, adv in glyphs:
         pen = SVGPathPen(None)
         f.draw_glyph_with_pen(gid, pen)
         if pen.getCommands():
-            inked.append((gid, gx, adv, _ink(pen.getCommands(), 8.0)))
+            inked.append((gid, gx + moved, adv, _ink(pen.getCommands(), 8.0)))
+        elif space is not None:                                    # a word space: its own width, not the font's
+            moved += (space - 2 * ls) * upm - adv
     mid = (inked[0][1] + inked[0][3].bounds[0] + inked[-1][1] + inked[-1][3].bounds[2]) / 2
     for _ in range(8):
         mats = []

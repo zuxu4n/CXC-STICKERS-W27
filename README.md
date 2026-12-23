@@ -12,7 +12,7 @@ Five sticker drafts for CXC W27, on one page. Open `index.html`.
 
 No sticker carries a date or the name of a term, such as W27, so none of them goes out of date.
 
-02 and 05 are one badge, for whoever demoed, drawn two ways. Both say MLH and I DEMOED over the same trail map. On 02 both are printed on the map. On 05, MLH stands on a header of bare foil across the top corner.
+02 and 05 are one badge, for whoever demoed, drawn two ways. Both say MLH and I DEMOED over the same trail map. On 02 both are printed on the map. On 05, MLH stands on a header of bare foil across the top corner. On both, the two are spaced by one measure, 2.5 mm: on 02 MLH is that far inside the neatline and that far over the lettering, and on 05 the header ends that far over the lettering.
 
 ## The page
 
@@ -25,13 +25,13 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 03. On 02 and 05, I DEMOED is in capitals 3.1 mm high. 01 and 04 carry no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 03. On 02 and 05, I DEMOED is in capitals 3 mm high and MLH is 2.4 mm high. 01 and 04 carry no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the two hexes include 2 mm of bleed past their cuts.
 - On 04, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 04 is the goat drawn after the reference, with nothing written on it, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
 - On 02 and 05, the pastel gradient stands in for bare holographic film: those shapes get no ink and no white. They are the snow, the neatline, the thin lines of the map and, on 05, the header behind MLH, which runs past the cut into the bleed.
 - On 02 and 05, the letters MLH are a stand-in, drawn from the Simple Icons set. Before printing, put Major League Hacking's own artwork for their mark in its place, and follow their brand guidelines.
-- On 02 and 05, the thin lines of the map stop about 0.45 mm short of the lettering, MLH and the logo. They are cut there as paths, with no mask.
+- On 02 and 05, the thin lines of the map stop about 0.45 mm short of the lettering, MLH and the logo, and none runs between MLH and the lettering. They are cut there as paths, with no mask.
 - On 03, white ink goes under everything printed except the tint inside the box.
 - The files are artwork only, with no die line. `python tools/preview.py all out/ 1.5 --cut` draws each sticker with its cut line, into a folder that already exists.
 
