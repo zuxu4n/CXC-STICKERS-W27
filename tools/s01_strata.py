@@ -12,7 +12,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 from skimage import measure
 
-from lib import C, logo, logo_d, logo_shape, n, path, pixel_goat, rrect, smooth_path, sweep, text
+from lib import C, logo, logo_d, logo_shape, path, pixel_goat, rrect, smooth_path, sweep
 
 W, H = 880, 480            # 88 × 48 mm artboard
 LW = 600                   # the logo is 60 mm wide
@@ -39,7 +39,7 @@ def _field(plinth):
     lo, mid, hi = noise(150), noise(48), noise(17)
     ramp = np.clip(dist / 32, 0, 1) ** 1.3             # nothing moves at the block's edge
     south = np.clip((Y - (LY + LH * 0.5)) / (LH * 0.9), -0.5, 1.2)
-    lean = 1 + 0.40 * lo + 0.26 * south                # more ground to the south, where the labels go
+    lean = 1 + 0.40 * lo + 0.26 * south                # more ground to the south, the side the island is seen from
     F = dist / np.clip(lean, 0.62, 1.9) + ramp * (12.5 * mid + 4.2 * hi)
     return xs, ys, F
 
@@ -87,12 +87,6 @@ def build():
         art.append(f'<path d="{smooth_path(g, gap=5, sigma=1.0, tol=0.3)}" fill="{tops[i]}" stroke="{C["smoke"]}" '
                    f'stroke-opacity="{".46" if index else ".24"}" stroke-width="{"1.5" if index else "1.1"}"/>')
 
-    # ── survey furniture on the south terraces ────────────────────────────────────────────
-    by = LY + LH + offs[4] + 44
-    art.append(f'<rect x="{n(LX + 2)}" y="{n(by - 12)}" width="11" height="11" fill="{C["blue"]}"/>')
-    art.append(text('WATERLOO, ON', LX + 24, by - 1, 17.5, 'mono', 600, 0.07, fill=C['smoke']))
-    art.append(text("43°28'N 80°32'W", LX + LW - 2, by - 1, 17.5, 'mono', 600, 0.07, 'end', fill=C['smoke']))
-
     # ── the plateau: the logo, exact ──────────────────────────────────────────────────────
     wall0 = sweep(top, 0, H0)
     solid.append(wall0)
@@ -121,5 +115,5 @@ def build():
     return dict(
         id='strata', anchor='strata', no='01', name='Strata', w=W, h=H,
         art=''.join(art), defs=defs, cut=smooth_path(cut, gap=9, sigma=1.8, tol=0.5), cut_shape=cut,
-        kind='The mark', alt='Sticker 01: the CXC logo as a blue plateau on a dark terraced island, with a pixel goat on the ridge and the coordinates of Waterloo.',
+        kind='The mark', alt='Sticker 01: the CXC logo as a blue plateau on a dark terraced island, with a pixel goat on the ridge.',
     )

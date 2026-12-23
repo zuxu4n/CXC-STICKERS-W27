@@ -25,7 +25,7 @@ Only the stickers and their files.
 ## Print notes
 
 - CXC blue, `#1B66FF`, is brighter than CMYK reaches. Ask for a printed proof before the run.
-- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 01 and 03. On 02 and 05, I DEMOED is in capitals 3.1 mm high. 04 carries no lettering, only the logo.
+- Every letter is outlined, so the files need no fonts. The smallest type is 5 pt, on 03. On 02 and 05, I DEMOED is in capitals 3.1 mm high. 01 and 04 carry no lettering, only the logo.
 - Live type stays 2 mm inside every cut. The die cuts carry their own white border. The files for the two hexes include 2 mm of bleed past their cuts.
 - On 04, the goat's line is a brown that is nearly black, `#1A0A05`, not the black of the other stickers, and its cheeks are a soft gradient.
 - 04 is the goat drawn after the reference, with nothing written on it, standing on the logo in CXC blue. Its cut runs round the logo as one block, straight along each side.
